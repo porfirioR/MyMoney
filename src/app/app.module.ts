@@ -50,10 +50,8 @@ import { registerLocaleData } from '@angular/common'
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
 import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
 import { DialogDeleteComponent } from './components/dialog-delete/dialog-delete.component';
-import { ImportMovementComponent } from './components/import-movement/import-movement.component';
-import { DialogUploadMovementComponent } from './components/dialog-upload-movement/dialog-upload-movement.component';
 import { LogoutComponent } from './components/logout/logout.component';
-import { ExportMovementComponent } from './components/export-movement/export-movement.component';
+import { BackupComponent } from './components/backup/backup.component';
 import { UserGuard } from './guards/user.guard';
 import { UserService } from './services/user.service';
 import { NgChartsModule } from 'ng2-charts';
@@ -80,6 +78,7 @@ import { TitleStrategy } from '@angular/router';
 import { PageTitleStrategyService } from './services/page-title-strategy.service';
 import { PageLayoutComponent } from './components/page-layout/page-layout.component';
 import { SkeletonComponent } from './components/skeleton/skeleton.component';
+import { SearchBoxComponent } from './components/search-box/search-box.component';
 
 registerLocaleData(localEs, 'es')
 registerLocaleData(localeEn, 'en')
@@ -100,9 +99,7 @@ registerLocaleData(localeEn, 'en')
     MovementComponent,
     MovementDetailComponent,
     DialogDeleteComponent,
-    ImportMovementComponent,
-    ExportMovementComponent,
-    DialogUploadMovementComponent,
+    BackupComponent,
     LogoutComponent,
     ReportMonthComponent,
     AboutUsComponent,
@@ -116,7 +113,8 @@ registerLocaleData(localeEn, 'en')
     DialogAddMovementComponent,
     DialogCalculatorComponent,
     PageLayoutComponent,
-    SkeletonComponent
+    SkeletonComponent,
+    SearchBoxComponent
   ],
   imports: [
     BrowserModule,
