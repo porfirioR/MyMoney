@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, take } from 'rxjs';
+import { deleteDoc } from '@angular/fire/firestore';
+import { ResourceType } from '../enums/resource-type.enum';
+import { CategoryService } from './category.service';
 import { CategoryType } from '../enums/category-type.enum';
 import { RelatedProgressType } from '../enums/related-progress-type.enum';
 import { SavingDirection } from '../enums/saving-direction.enum';
@@ -46,6 +49,7 @@ export class MoveToSavingService {
     private readonly userService: UserService,
     private readonly userCategoryService: UserCategoryService,
     private readonly configurationService: ConfigurationService,
+    private readonly categoryService: CategoryService,
     private readonly translateService: TranslateService
   ) { }
 
@@ -135,6 +139,27 @@ export class MoveToSavingService {
       this.userService.setUserCategory(request)
       this.userService.setCategoryActive(category.id, false)
     }
+  }
+
+  public isOwn = (category: CategoryModel): boolean => category.owner !== ResourceType.ownerSystem
+
+  // Only own categories that were left empty: one that still has movements (a move that stopped halfway) is kept.
+  // Returns the names of the ones that were kept
+  public deleteCategories = async (categories: CategoryModel[]): Promise<string[]> => {
+    const kept: string[] = []
+    for (const category of categories.filter(this.isOwn)) {
+      if ((await this.getMovements(category)).length > 0) {
+        kept.push(category.name)
+        continue
+      }
+      const userCategory = this.userService.getUserCategories().find(x => x.categoryId === category.id)
+      if (userCategory?.id) {
+        await deleteDoc(this.userCategoryService.getUserCategoryReferenceById(userCategory.id))
+      }
+      await this.categoryService.delete(category.id)
+      this.userService.removeCategory(category.id)
+    }
+    return kept
   }
 
   private getMovements = (category: CategoryModel): Promise<MovementModel[]> =>

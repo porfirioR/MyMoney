@@ -38,6 +38,8 @@ export class MoveToSavingComponent implements OnInit {
   protected result?: MoveToSavingResultModel
   protected hidingOld = false
   protected oldHidden = false
+  protected deletingOld = false
+  protected oldDeleted = false
   protected directions = SavingDirection
   protected numberType = NumberType.English
   protected defaultColor = DEFAULT_ICON_COLOR
@@ -145,6 +147,40 @@ export class MoveToSavingComponent implements OnInit {
 
   protected get hasActiveOldCategories(): boolean {
     return this.movedCategories.some(x => x.active)
+  }
+
+  // System categories are shared by every user: only own ones can be deleted
+  protected get hasOwnOldCategories(): boolean {
+    return !this.oldDeleted && this.movedCategories.some(this.moveToSavingService.isOwn)
+  }
+
+  protected deleteOldCategories = (): void => {
+    if (this.deletingOld) { return }
+    const names = this.movedCategories.filter(this.moveToSavingService.isOwn).map(x => this.translateService.instant(x.name)).join(', ')
+    const dialogRef = this.dialog.open(DialogDeleteComponent, {
+      width: '350px',
+      data: {
+        title: this.translateService.instant('move-to-saving.delete-title'),
+        message: this.translateService.instant('move-to-saving.delete-message', { names })
+      }
+    })
+    dialogRef.afterClosed().pipe(take(1)).subscribe(async (confirmed) => {
+      if (!confirmed) { return }
+      this.deletingOld = true
+      try {
+        const kept = await this.moveToSavingService.deleteCategories(this.movedCategories)
+        this.oldDeleted = true
+        if (kept.length > 0) {
+          this.notificationService.message(this.translateService.instant('move-to-saving.delete-kept', { names: kept.map(x => this.translateService.instant(x)).join(', ') }), undefined, 6000)
+        } else {
+          this.notificationService.message('move-to-saving.deleted')
+        }
+      } catch (e) {
+        this.notificationService.error(e)
+      } finally {
+        this.deletingOld = false
+      }
+    })
   }
 
   protected toNames = (names: Set<string>): string => [...names].join(', ')

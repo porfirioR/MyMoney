@@ -52,6 +52,16 @@
   }
 }
 
+// Add only what is missing or replace with the backup
+.mode-toggle {
+  display: flex;
+  margin: 0.25rem 0 0.5rem;
+
+  .mat-button-toggle {
+    flex: 1;
+  }
+}
+
 .summary {
   margin: 0 0 0.75rem;
   padding-left: 1.25rem;

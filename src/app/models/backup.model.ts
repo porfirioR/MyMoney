@@ -39,6 +39,20 @@ export type BackupMovementModel = Omit<MovementModel, 'date'> & { id: string }
 
 export type BackupRelatedMovementModel = Omit<RelatedMovementModel, 'owner'> & { id: string }
 
+// add: only what this account does not have yet (nothing is overwritten)
+// replace: also overwrites the movements, groups and category settings that already exist
+export type BackupImportMode = 'add' | 'replace'
+
+// Movements of the file compared with this account, by type
+export interface BackupMovementPlanModel {
+  // Not in this account
+  toCreate: BackupMovementModel[]
+  // Already in this account with the same type: written only when replacing
+  existing: BackupMovementModel[]
+  // Already in this account with another type (moved to saving, for example): never written, it would be duplicated
+  moved: number
+}
+
 // What an import is going to write, shown before confirming it
 export interface BackupPlanModel {
   backup: BackupModel
@@ -50,9 +64,9 @@ export interface BackupPlanModel {
   categoryIds: Map<string, string>
   // User data of each category; id is the existing user_categories document, missing when it has to be created
   userCategories: { id?: string, data: BackupUserCategoryModel }[]
-  movements: Record<BackupMovementType, number>
+  movements: Record<BackupMovementType, BackupMovementPlanModel>
   // Movements whose category is neither a system category nor in the file: they keep the id they had
   movementsWithoutCategory: number
-  // Group id in this account; exists = true when the group is already here and is overwritten
+  // Group id in this account; exists = true when the group is already here (overwritten only when replacing)
   groups: { id: string, exists: boolean, data: BackupRelatedMovementModel }[]
 }

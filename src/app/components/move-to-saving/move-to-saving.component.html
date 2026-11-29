@@ -22,14 +22,19 @@
             <mat-icon>warning_amber</mat-icon>
             {{'move-to-saving.mixed-groups' | translate: { names: toNames(result.mixedGroups) } }}
           </p>
-          <p *ngIf="hasActiveOldCategories && !oldHidden">{{'move-to-saving.hide-question' | translate}}</p>
+          <p *ngIf="hasActiveOldCategories && !oldHidden && !oldDeleted">{{'move-to-saving.hide-question' | translate}}</p>
+          <p *ngIf="hasOwnOldCategories">{{'move-to-saving.delete-question' | translate}}</p>
         </mat-card-content>
         <footer class="form-actions">
           <button mat-stroked-button color="primary" type="button" (click)="exit()" [title]="'exit-button' | translate">
             {{'move-to-saving.back' | translate}}
           </button>
-          <button mat-flat-button color="primary" type="button" *ngIf="hasActiveOldCategories && !oldHidden"
-            [disabled]="hidingOld" (click)="hideOldCategories()" [title]="'move-to-saving.hide-button' | translate">
+          <button mat-stroked-button color="warn" type="button" *ngIf="hasOwnOldCategories"
+            [disabled]="hidingOld || deletingOld" (click)="deleteOldCategories()" [title]="'move-to-saving.delete-button' | translate">
+            {{'move-to-saving.delete-button' | translate}}
+          </button>
+          <button mat-flat-button color="primary" type="button" *ngIf="hasActiveOldCategories && !oldHidden && !oldDeleted"
+            [disabled]="hidingOld || deletingOld" (click)="hideOldCategories()" [title]="'move-to-saving.hide-button' | translate">
             {{'move-to-saving.hide-button' | translate}}
           </button>
         </footer>

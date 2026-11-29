@@ -6,7 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, take } from 'rxjs';
 import { CategoryType } from '../../enums/category-type.enum';
 import { MyEventsExportForm } from '../../forms/my-events-export.form';
-import { BackupPlanModel } from '../../models/backup.model';
+import { BACKUP_MOVEMENT_TYPES, BackupImportMode, BackupPlanModel } from '../../models/backup.model';
 import { BackupService } from '../../services/backup.service';
 import { MovementService } from '../../services/movement.service';
 import { MyEventsExportHelper } from '../../services/my-events-export.helper';
@@ -28,6 +28,8 @@ export class BackupComponent {
   // Import backup
   protected fileName?: string
   protected plan?: BackupPlanModel
+  // Adding only what is missing never changes what the account already has
+  protected mode: BackupImportMode = 'add'
   protected errorKey?: string
   protected reading = false
   protected importing = false
@@ -68,8 +70,28 @@ export class BackupComponent {
     return this.plan?.groups.filter(x => !x.exists).length ?? 0
   }
 
-  protected get groupsToReplace(): number {
+  protected get groupsExisting(): number {
     return this.plan?.groups.filter(x => x.exists).length ?? 0
+  }
+
+  protected countMovements = (key: 'toCreate' | 'existing'): number =>
+    this.plan ? BACKUP_MOVEMENT_TYPES.reduce((total, type) => total + this.plan!.movements[type][key].length, 0) : 0
+
+  protected get movedMovements(): number {
+    return this.plan ? BACKUP_MOVEMENT_TYPES.reduce((total, type) => total + this.plan!.movements[type].moved, 0) : 0
+  }
+
+  protected get categorySettingsExisting(): number {
+    return this.plan?.userCategories.filter(x => x.id).length ?? 0
+  }
+
+  // The file has data this account already has: it is the same account or it was imported before
+  protected get overlap(): number {
+    return this.plan ? this.backupService.overlap(this.plan) : 0
+  }
+
+  protected get backupAgeDays(): number {
+    return this.plan ? Math.max(0, Math.floor((Date.now() - new Date(this.plan.backup.exportedAt).getTime()) / 86400000)) : 0
   }
 
   protected exit = (): void => {
@@ -97,6 +119,7 @@ export class BackupComponent {
     if (!file) { return }
     this.fileName = file.name
     this.plan = undefined
+    this.mode = 'add'
     this.errorKey = undefined
     this.finished = false
     this.reading = true
@@ -121,7 +144,7 @@ export class BackupComponent {
       width: '400px',
       data: {
         title: this.translate.instant('backup-messages.confirm-title'),
-        message: this.translate.instant('backup-messages.confirm-message'),
+        message: this.translate.instant(this.mode === 'replace' ? 'backup-messages.confirm-message-replace' : 'backup-messages.confirm-message'),
         confirmText: 'backup-messages.import-button'
       }
     })
@@ -168,7 +191,7 @@ export class BackupComponent {
   private runImport = async (): Promise<void> => {
     this.importing = true
     try {
-      await this.backupService.import(this.plan!, (done, total) => {
+      await this.backupService.import(this.plan!, this.mode, (done, total) => {
         this.done = done
         this.total = total
         this.progress = total === 0 ? 100 : Math.round(done * 100 / total)
