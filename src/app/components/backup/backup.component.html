@@ -35,14 +35,35 @@
             <li>{{'backup-messages.categories-new' | translate: { count: plan.categoriesToCreate.length } }}</li>
             <li *ngIf="plan.categoriesToCreate.length > 0" class="names">{{newCategoryNames}}</li>
             <li>{{'backup-messages.categories-found' | translate: { count: plan.categoriesFound } }}</li>
-            <li>{{'backup-messages.category-settings' | translate: { count: plan.userCategories.length } }}</li>
-            <li>{{'backup-messages.movements' | translate: { income: plan.movements.income, expense: plan.movements.expense, saving: plan.movements.saving } }}</li>
-            <li>{{'backup-messages.groups' | translate: { new: groupsToCreate, replaced: groupsToReplace } }}</li>
+            <li>{{'backup-messages.category-settings' | translate: { new: plan.userCategories.length - categorySettingsExisting, existing: categorySettingsExisting } }}</li>
+            <li>
+              {{'backup-messages.movements' | translate: {
+                income: plan.movements.income.toCreate.length,
+                expense: plan.movements.expense.toCreate.length,
+                saving: plan.movements.saving.toCreate.length
+              } }}
+            </li>
+            <li *ngIf="countMovements('existing') > 0">{{'backup-messages.movements-existing' | translate: { count: countMovements('existing') } }}</li>
+            <li>{{'backup-messages.groups' | translate: { new: groupsToCreate, existing: groupsExisting } }}</li>
+            <!-- Moved to another type after the backup (to saving, for example): importing them would duplicate them -->
+            <li *ngIf="movedMovements > 0" class="warning">
+              {{'backup-messages.movements-moved' | translate: { count: movedMovements } }}
+            </li>
             <li *ngIf="plan.movementsWithoutCategory > 0" class="warning">
               {{'backup-messages.without-category' | translate: { count: plan.movementsWithoutCategory } }}
             </li>
           </ul>
-          <p class="hint">{{'backup-messages.overwrite-hint' | translate}}</p>
+
+          <!-- Only when the file has data this account already has (same account or imported before) -->
+          <p class="warning" *ngIf="overlap > 0">
+            {{'backup-messages.old-data-warning' | translate: { date: (plan.backup.exportedAt | date: 'shortDate'), days: backupAgeDays } }}
+          </p>
+
+          <mat-button-toggle-group class="mode-toggle" [value]="mode" [disabled]="busy" (change)="mode = $event.value">
+            <mat-button-toggle value="add">{{'backup-messages.mode-add' | translate}}</mat-button-toggle>
+            <mat-button-toggle value="replace">{{'backup-messages.mode-replace' | translate}}</mat-button-toggle>
+          </mat-button-toggle-group>
+          <p class="hint">{{(mode === 'add' ? 'backup-messages.mode-add-hint' : 'backup-messages.mode-replace-hint') | translate}}</p>
         </section>
 
         <p class="done" *ngIf="finished">{{'backup-messages.imported' | translate}}</p>

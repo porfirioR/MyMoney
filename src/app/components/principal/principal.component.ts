@@ -13,6 +13,7 @@ import { UserService } from '../../services/user.service';
 import { HelperService } from '../../services/helper.service';
 import { SearchHelper } from '../../services/search.helper';
 import { NotificationService } from '../../services/notification.service';
+import { MoveToSavingService } from '../../services/move-to-saving.service';
 import { SelectYearMonthComponent } from '../select-year-mount/select-year-month.component';
 import { CategoryType } from '../../enums/category-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
@@ -49,12 +50,15 @@ export class PrincipalComponent implements OnInit {
   protected searchCount = 0
   protected searchTotal: number | null = null
   private userCategories: UserCategoryModel[] = []
+  // Shown once to who has categories that look like savings ("Ahorro", "Inversiones"...)
+  protected showMoveToSaving = false
 
   constructor(
     private readonly dialog: MatDialog,
     private readonly movementService: MovementService,
     private readonly userService: UserService,
     private readonly notificationService: NotificationService,
+    private readonly moveToSavingService: MoveToSavingService,
     private readonly translate: TranslateService
   ) {
     this.yearMonth = this.userService.getSelectedYearMonth()
@@ -66,6 +70,7 @@ export class PrincipalComponent implements OnInit {
     this.categories = this.userService.getAllCategories()
     this.userCategories = this.userService.getUserCategories()
     this.numberType = this.userService.item!.userConfiguration.number
+    this.showMoveToSaving = this.moveToSavingService.shouldShowNotice()
     this.loadMovements()
   }
 
@@ -74,6 +79,11 @@ export class PrincipalComponent implements OnInit {
     try {
       localStorage.setItem(HelperService.hideAmountsStorageKey, String(this.hideAmounts))
     } catch { }
+  }
+
+  protected dismissMoveToSaving = (): void => {
+    this.showMoveToSaving = false
+    this.moveToSavingService.dismissNotice().catch((e) => this.notificationService.error(e))
   }
 
   protected openYearMonth = (): void => {

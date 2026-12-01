@@ -26,7 +26,14 @@
     </mat-tab>
     <mat-tab [label]="getTabLabel('Savings', visibleSaving.length)">
       <main id="main-saving" class="fab-space">
-        <p class="tab-hint" *ngIf="!searching">{{'saving-messages.tab-hint' | translate}}</p>
+        <ng-container *ngIf="!searching">
+          <p class="tab-hint">{{'saving-messages.tab-hint' | translate}}</p>
+          <!-- For who already registered savings as expenses or incomes -->
+          <a class="move-link" routerLink="move-to-saving">
+            <mat-icon>move_down</mat-icon>
+            {{'move-to-saving.link' | translate}}
+          </a>
+        </ng-container>
         <p class="tab-hint" *ngIf="searching && visibleSaving.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
         <ng-container *ngFor="let item of visibleSaving">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>

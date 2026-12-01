@@ -4,7 +4,8 @@
       "Bash(sed -i 's|^    \"categories-hint\": \"Opcional: si no elegís ninguna, se muestran todos los movimientos del mes\",$|    \"categories-hint\": \"Opcional: si no elegís ninguna, se buscan todas las categorías\",\\\\n    \"clear-search\": \"Limpiar búsqueda\",\\\\n    \"period\": \"Período\",\\\\n    \"all-dates\": \"Todo\",\\\\n    \"result-count\": \"{{count}} movimientos\",|' es.json)",
       "Bash(sed -i 's|^    \"categories-hint\": \"Optional: if you choose none, every movement of the month is shown\",$|    \"categories-hint\": \"Optional: if you choose none, every category is searched\",\\\\n    \"clear-search\": \"Clear search\",\\\\n    \"period\": \"Period\",\\\\n    \"all-dates\": \"All\",\\\\n    \"result-count\": \"{{count}} movements\",|' en.json)",
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('es.json'\\)\\);JSON.parse\\(require\\('fs'\\).readFileSync\\('en.json'\\)\\);console.log\\('ok'\\)\")",
-      "PowerShell(npx ng build --configuration development 2>&1)"
+      "PowerShell(npx ng build --configuration development 2>&1)",
+      "PowerShell(foreach \\($f in 'en','es'\\) { node -e \"const {execSync}=require\\('child_process'\\);const flat=\\(o,p=''\\)=>Object.entries\\(o\\).flatMap\\(\\([k,v]\\)=>v&&typeof v==='object'?flat\\(v,p+k+'.'\\):[p+k]\\);const g=r=>new Set\\(flat\\(JSON.parse\\(execSync\\('git show '+r+':src/assets/i18n/$f.json'\\).toString\\(\\)\\)\\)\\);const cur=new Set\\(flat\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/$f.json','utf8'\\)\\)\\)\\);for\\(const r of ['HEAD','MERGE_HEAD']\\){console.log\\('$f', r,'missing:',[...g\\(r\\)].filter\\(k=>!cur.has\\(k\\)\\)\\)}\" })"
     ]
   }
 }

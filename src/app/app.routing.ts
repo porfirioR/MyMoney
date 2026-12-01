@@ -5,6 +5,7 @@ import { UpsertCategoryComponent } from './components/upsert-category/upsert-cat
 import { PrincipalComponent } from './components/principal/principal.component';
 import { RegisterMovementComponent } from './components/register-movement/register-movement.component';
 import { LoginComponent } from './components/login/login.component';
+import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
 // Export and import a whole account (backup JSON), and the file that my-events imports (my-events epic #213)
 import { BackupComponent } from './components/backup/backup.component';
@@ -31,6 +32,12 @@ const routes: Routes = [
     canActivate: [UserGuard],
     component: CategoryConfigurationComponent,
     title: 'Category'
+  },
+  {
+    path: 'category/move-to-saving',
+    canActivate: [UserGuard],
+    component: MoveToSavingComponent,
+    title: 'move-to-saving.title'
   },
   {
     path: 'category/new-category/:type',

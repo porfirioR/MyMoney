@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { collection, collectionData, doc, DocumentData, DocumentReference, Firestore, Query, writeBatch } from '@angular/fire/firestore';
 import { firstValueFrom, take } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
+import { CategoryType } from '../enums/category-type.enum';
 import { ResourceType } from '../enums/resource-type.enum';
 import { CategoryModel } from '../models/category.model';
 import { MovementModel } from '../models/movement.model';
 import { UserCategoryRequest } from '../models/user-category-request.model';
 import {
-  BACKUP_FORMAT, BACKUP_MOVEMENT_TYPES, BACKUP_VERSION, BackupModel, BackupMovementModel, BackupMovementType,
+  BACKUP_FORMAT, BACKUP_MOVEMENT_TYPES, BACKUP_VERSION, BackupImportMode, BackupModel, BackupMovementModel, BackupMovementType,
   BackupPlanModel, BackupUserCategoryModel
 } from '../models/backup.model';
 import { CategoryService } from './category.service';
@@ -97,11 +98,15 @@ export class BackupService {
   public plan = async (backup: BackupModel): Promise<BackupPlanModel> => {
     const email = this.userService.getUserEmail()
     const suffix = this.getAccountSuffix(email)
-    const [categories, userCategories, groups] = await Promise.all([
+    const [categories, userCategories, groups, ...currentMovements] = await Promise.all([
       firstValueFrom(this.categoryService.getAll().pipe(take(1))),
       firstValueFrom(this.userCategoryService.getUserCategories().pipe(take(1))),
-      firstValueFrom(this.relatedMovementService.getAll().pipe(take(1)))
+      firstValueFrom(this.relatedMovementService.getAll().pipe(take(1))),
+      ...BACKUP_MOVEMENT_TYPES.map(type => this.getMovements(email, type))
     ])
+    // Where each movement of this account is today: a movement of the file may have changed its type since then
+    const currentType = new Map<string, BackupMovementType>()
+    BACKUP_MOVEMENT_TYPES.forEach((type, index) => currentMovements[index].forEach(x => currentType.set(x.id, type)))
     const categoryIds = new Map<string, string>()
     const existingIds = new Set(categories.map(x => x.id))
     const ownCategories = categories.filter(x => x.owner === email)
@@ -113,7 +118,11 @@ export class BackupService {
       categoriesFound: 0,
       categoryIds,
       userCategories: [],
-      movements: { income: 0, expense: 0, saving: 0 },
+      movements: {
+        income: { toCreate: [], existing: [], moved: 0 },
+        expense: { toCreate: [], existing: [], moved: 0 },
+        saving: { toCreate: [], existing: [], moved: 0 }
+      },
       movementsWithoutCategory: 0,
       groups: []
     }
@@ -143,28 +152,50 @@ export class BackupService {
       .map(data => ({ id: userCategoryIds.get(data.categoryId), data }))
 
     BACKUP_MOVEMENT_TYPES.forEach(type => {
-      plan.movements[type] = backup.movements[type].length
-      plan.movementsWithoutCategory += backup.movements[type].filter(x => !existingIds.has(categoryIds.get(x.categoryId) ?? x.categoryId)).length
+      const movements = plan.movements[type]
+      backup.movements[type].forEach(movement => {
+        const current = currentType.get(movement.id)
+        if (!current) {
+          movements.toCreate.push(movement)
+        } else if (current === type) {
+          movements.existing.push(movement)
+        } else {
+          movements.moved++
+        }
+      })
+      plan.movementsWithoutCategory += movements.toCreate.filter(x => !existingIds.has(categoryIds.get(x.categoryId) ?? x.categoryId)).length
     })
 
     const groupIds = new Set(groups.map(x => x.id))
     plan.groups = backup.relatedMovements.map(data => {
       const id = groupIds.has(data.id) ? data.id : `${data.id}-${suffix}`
-      return { id, exists: groupIds.has(id), data }
+      // Each movement of the group points to the type it has today, so a group never points to a moved movement
+      const related = data.related.map(x => {
+        const current = currentType.get(x['id'])
+        return current ? { ...x, type: this.toCategoryType(current) } : x
+      })
+      return { id, exists: groupIds.has(id), data: { ...data, related } }
     })
     return plan
   }
 
+  // Movements and groups of the file that this account already has: an old file would bring back old data
+  public overlap = (plan: BackupPlanModel): number =>
+    BACKUP_MOVEMENT_TYPES.reduce((total, type) => total + plan.movements[type].existing.length + plan.movements[type].moved, 0)
+      + plan.groups.filter(x => x.exists).length
+
   // Categories first, so a movement never points to a category that is not there yet.
   // When it stops halfway, importing the same file again finishes it without duplicating anything
-  public import = async (plan: BackupPlanModel, progress: (done: number, total: number) => void): Promise<void> => {
+  // Adding never overwrites; replacing overwrites what already exists. Moved movements are never written
+  public import = async (plan: BackupPlanModel, mode: BackupImportMode, progress: (done: number, total: number) => void): Promise<void> => {
     const email = this.userService.getUserEmail()
+    const replace = mode === 'replace'
     const writes: [DocumentReference<DocumentData>, DocumentData][] = []
 
     plan.categoriesToCreate.forEach(x => writes.push([this.getDocument(CollectionType.Categories, x.id), x.data]))
 
     const userCategoryCollection = collection(this.firestore, CollectionType.UserCategories)
-    plan.userCategories.forEach(({ id, data }) => {
+    plan.userCategories.filter(x => replace || !x.id).forEach(({ id, data }) => {
       const request: UserCategoryRequest = {
         category: doc(this.firestore, `${CollectionType.Categories}/${data.categoryId}`),
         active: data.active,
@@ -177,14 +208,18 @@ export class BackupService {
       writes.push([id ? this.getDocument(CollectionType.UserCategories, id) : doc(userCategoryCollection), request])
     })
 
-    BACKUP_MOVEMENT_TYPES.forEach(type => plan.backup.movements[type].forEach(movement => {
-      const { id, ...data } = movement as BackupMovementModel & { date?: unknown }
-      delete data.date
-      data.categoryId = plan.categoryIds.get(data.categoryId) ?? data.categoryId
-      writes.push([doc(this.firestore, `${CollectionType.Movements}/${email}/${type}/${id}`), data])
-    }))
+    BACKUP_MOVEMENT_TYPES.forEach(type => {
+      const { toCreate, existing } = plan.movements[type]
+      const movements = replace ? [...toCreate, ...existing] : toCreate
+      movements.forEach(movement => {
+        const { id, ...data } = movement as BackupMovementModel & { date?: unknown }
+        delete data.date
+        data.categoryId = plan.categoryIds.get(data.categoryId) ?? data.categoryId
+        writes.push([doc(this.firestore, `${CollectionType.Movements}/${email}/${type}/${id}`), data])
+      })
+    })
 
-    plan.groups.forEach(({ id, data }) => {
+    plan.groups.filter(x => replace || !x.exists).forEach(({ id, data }) => {
       const { id: _, ...group } = data
       writes.push([this.getDocument(CollectionType.RelatedMovements, id), { ...group, owner: email }])
     })
@@ -214,6 +249,9 @@ export class BackupService {
     return firstValueFrom(collectionData<MovementModel>(reference as Query<MovementModel>, { idField: 'id' }).pipe(take(1)))
       .then(movements => movements.map(({ date, ...movement }) => movement as BackupMovementModel))
   }
+
+  private toCategoryType = (type: BackupMovementType): CategoryType =>
+    type === 'income' ? CategoryType.income : type === 'expense' ? CategoryType.expense : CategoryType.saving
 
   private getDocument = (collectionType: CollectionType, id: string): DocumentReference<DocumentData> =>
     doc(this.firestore, `${collectionType}/${id}`)
