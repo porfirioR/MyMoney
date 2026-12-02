@@ -31,6 +31,11 @@ export class MoveToSavingService {
   private static readonly yieldWords = ['interes', 'interest', 'rendimiento', 'yield']
   // Ids of the system saving categories (scripts/seed-saving-categories.mjs) and the words that point to each one
   private static readonly targetWords: [string, string[]][] = [
+    // The more specific words first: "fondo de emergencia" is not a mutual fund
+    ['system-saving-emergency', ['emergencia', 'emergency']],
+    ['system-saving-retirement', ['jubil', 'retir', 'pension']],
+    ['system-saving-foreign-currency', ['dolar', 'dollar', 'usd', 'divisa', 'currency']],
+    ['system-saving-crypto', ['cripto', 'crypto', 'bitcoin', 'usdt']],
     ['system-saving-home', ['casa', 'home']],
     ['system-saving-cda', ['cda']],
     ['system-saving-fixed-term', ['plazo', 'fixed']],
@@ -53,7 +58,11 @@ export class MoveToSavingService {
     private readonly translateService: TranslateService
   ) { }
 
-  public isSavingLike = (category: CategoryModel): boolean => this.hasWord(category, MoveToSavingService.savingWords)
+  // The system income "Interest" is paid by others (a loan you gave): it is a real income, not a saving
+  private static readonly notSavingIds = ['system-income-interest']
+
+  public isSavingLike = (category: CategoryModel): boolean =>
+    !MoveToSavingService.notSavingIds.includes(category.id) && this.hasWord(category, MoveToSavingService.savingWords)
 
   // Every expense and income category (also hidden ones), the ones that look like savings first
   public getCandidates = (): CategoryModel[] => {

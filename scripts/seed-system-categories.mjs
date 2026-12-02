@@ -16,18 +16,29 @@ import { readFileSync } from 'node:fs'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 
-// name is a translation key (src/assets/i18n)
+// name is a translation key (src/assets/i18n).
+// Expense and income ones get their color below; saving ones bring theirs and earnsInterest, like the first saving ones
 const newCategories = [
   { id: 'system-expense-supermarket', type: 'Expense', name: 'Supermarket', icon: 'local_grocery_store' },
   { id: 'system-expense-utilities', type: 'Expense', name: 'Utilities', icon: 'bolt' },
   { id: 'system-expense-subscriptions', type: 'Expense', name: 'Subscriptions', icon: 'subscriptions' },
   { id: 'system-expense-pets', type: 'Expense', name: 'Pets', icon: 'pets' },
   { id: 'system-expense-personal-care', type: 'Expense', name: 'Personal care', icon: 'content_cut' },
+  { id: 'system-expense-fuel', type: 'Expense', name: 'Fuel', icon: 'local_gas_station' },
+  { id: 'system-expense-insurance', type: 'Expense', name: 'Insurance', icon: 'shield' },
+  { id: 'system-expense-loan-payments', type: 'Expense', name: 'Loan payments', icon: 'payments' },
+  { id: 'system-expense-children', type: 'Expense', name: 'Children', icon: 'child_care' },
   { id: 'system-income-christmas-bonus', type: 'Income', name: 'Christmas bonus', icon: 'redeem' },
   { id: 'system-income-freelance', type: 'Income', name: 'Freelance', icon: 'work' },
   { id: 'system-income-interest', type: 'Income', name: 'Interest', icon: 'percent' },
   { id: 'system-income-rent', type: 'Income', name: 'Rent income', icon: 'real_estate_agent' },
   { id: 'system-income-gifts', type: 'Income', name: 'Gifts received', icon: 'volunteer_activism' },
+  { id: 'system-income-pension', type: 'Income', name: 'Pension', icon: 'elderly' },
+  { id: 'system-income-family-support', type: 'Income', name: 'Family support', icon: 'diversity_3' },
+  { id: 'system-saving-emergency', type: 'Saving', name: 'Emergency fund', icon: 'health_and_safety', earnsInterest: false, color: '#00897b', backgroundColor: '#b2dfdb' },
+  { id: 'system-saving-foreign-currency', type: 'Saving', name: 'Foreign currency', icon: 'currency_exchange', earnsInterest: true, color: '#43a047', backgroundColor: '#c8e6c9' },
+  { id: 'system-saving-crypto', type: 'Saving', name: 'Cryptocurrencies', icon: 'currency_bitcoin', earnsInterest: true, color: '#fb8c00', backgroundColor: '#ffe0b2' },
+  { id: 'system-saving-retirement', type: 'Saving', name: 'Retirement fund', icon: 'beach_access', earnsInterest: true, color: '#3949ab', backgroundColor: '#c5cae9' },
 ]
 
 // Existing categories whose icon did not represent them (by name, the ids are random)
@@ -79,8 +90,14 @@ for (const { id, ...data } of newCategories) {
     continue
   }
   const document = { ...data, owner: 'system', active: true }
-  console.log(`${existing.has(id) ? 'update' : 'create'} ${data.type.padEnd(7)} ${data.name} (${data.icon})  categories/${id}`)
-  result.set(id, { ...(existing.get(id) ?? {}), ...document })
+  const current = existing.get(id)
+  // Already created by a previous run with the same data: nothing to write
+  if (current && Object.entries(document).every(([key, value]) => current[key] === value)) {
+    console.log(`exists ${data.type.padEnd(7)} ${data.name}  categories/${id}`)
+    continue
+  }
+  console.log(`${current ? 'update' : 'create'} ${data.type.padEnd(7)} ${data.name} (${data.icon})  categories/${id}`)
+  result.set(id, { ...(current ?? {}), ...document })
   addWrite(id, document)
 }
 
@@ -103,8 +120,14 @@ for (const type of ['Expense', 'Income']) {
       console.log(`keep   ${type.padEnd(7)} ${category.name} (${category.color} on ${category.backgroundColor})`)
       return
     }
-    const colors = palette[index % palette.length]
+    // The next color of the palette that neither neighbor in the list already has
+    const neighbors = [categories[index - 1], categories[index + 1]].filter(Boolean).map(([, x]) => x.color)
+    const colors = [...Array(palette.length).keys()]
+      .map(offset => palette[(index + offset) % palette.length])
+      .find(x => !neighbors.includes(x.color))
     console.log(`color  ${type.padEnd(7)} ${category.name} -> ${colors.color} on ${colors.backgroundColor}`)
+    category.color = colors.color
+    category.backgroundColor = colors.backgroundColor
     addWrite(id, colors)
   })
 }
