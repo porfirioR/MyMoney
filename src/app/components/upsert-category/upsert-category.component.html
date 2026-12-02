@@ -41,7 +41,10 @@
         <mat-expansion-panel-header>
           <mat-panel-title>
             <ng-container *ngIf="formGroup.controls.icon.value as icon; else noIcon">
-              <i class="material-icons-outlined notranslate panel-icon">{{icon}}</i>
+              <!-- With the chosen colors, like the preview above -->
+              <span customColor class="category-avatar panel-icon" [color]="formGroup.controls.color.value ?? undefined" [backgroundColor]="formGroup.controls.backgroundColor.value ?? undefined">
+                <i class="material-icons-outlined notranslate">{{icon}}</i>
+              </span>
               {{ 'Change icon' | translate }}
             </ng-container>
             <ng-template #noIcon>

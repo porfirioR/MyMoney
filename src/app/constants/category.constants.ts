@@ -29,12 +29,15 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroupModel[] = [
     IconType.FastFood, IconType.Cake, IconType.Coffee, IconType.Pizza,
     IconType.Restaurant, IconType.Smoking, IconType.RestaurantMenu, IconType.Bar,
     IconType.SportsBar, IconType.BakeryDining, IconType.RoomService,
-    IconType.Grocery, IconType.Delivery
+    IconType.Grocery, IconType.Delivery, IconType.LocalDining, IconType.Brunch,
+    IconType.Lunch, IconType.Dinner, IconType.SetMeal, IconType.Ramen, IconType.Kebab,
+    IconType.IceCream, IconType.WineBar, IconType.Liquor
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Transport, [
     IconType.Gas, IconType.Train, IconType.Toys, IconType.Airport,
     IconType.Bike, IconType.Bus, IconType.Bus2, IconType.Car, IconType.Taxi,
-    IconType.Shipping, IconType.DirectionsBoat
+    IconType.Shipping, IconType.DirectionsBoat, IconType.Motorcycle, IconType.Moped,
+    IconType.ElectricScooter, IconType.EvStation, IconType.CarRepair, IconType.CarWash, IconType.Toll
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Shopping, [
     IconType.ShoppingCart, IconType.Mall, IconType.CreditCard, IconType.Offer,
@@ -47,7 +50,12 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroupModel[] = [
     IconType.Roller, IconType.Audiotrack, IconType.ColorLens, IconType.HotTub,
     IconType.LiveTv, IconType.SportsSoccer, IconType.TheaterComedy,
     IconType.Celebration, IconType.Ticket, IconType.LocalActivity,
-    IconType.Festival, IconType.Groups, IconType.Mic
+    IconType.Festival, IconType.Groups, IconType.Mic,
+    // Dance and other sports
+    IconType.Dance, IconType.Nightlife, IconType.EmojiPeople, IconType.MusicNote, IconType.Piano,
+    IconType.Stadium, IconType.Running, IconType.Hiking, IconType.Basketball, IconType.Volleyball,
+    IconType.MartialArts, IconType.Yoga, IconType.Skateboarding, IconType.ScubaDiving,
+    IconType.Sailing, IconType.Motorsports
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Maps, [
     IconType.Beach, IconType.Ice, IconType.Mountain, IconType.Place,
@@ -57,17 +65,20 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroupModel[] = [
   new CategoryIconGroupModel(CategoryGroupIconType.Medical, [
     IconType.Hospital, IconType.Pharmacy, IconType.Recycling, IconType.Mask,
     IconType.Fitness, IconType.Medication, IconType.HealthAndSafety,
-    IconType.Vaccines, IconType.Dentist, IconType.Spa
+    IconType.Vaccines, IconType.Dentist, IconType.Spa, IconType.Psychology,
+    IconType.Visibility, IconType.MonitorHeart, IconType.Old
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.PersonalCare, [
-    IconType.Checkroom, IconType.ContentCut, IconType.Face
+    IconType.Checkroom, IconType.ContentCut, IconType.Face, IconType.Spa,
+    IconType.FaceRetouching, IconType.Soap, IconType.Wash, IconType.DryCleaning, IconType.Iron
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Family, [
     IconType.Marry, IconType.Child, IconType.Baby, IconType.Pregnant,
     IconType.Diversity, IconType.People, IconType.Hotel,
     IconType.Florist, IconType.Old, IconType.OldWoman,
     IconType.Man, IconType.Woman, IconType.Transgender, IconType.Pets,
-    IconType.Gift, IconType.Donation
+    IconType.Gift, IconType.Donation, IconType.Stroller, IconType.School,
+    IconType.Cake, IconType.Favorite
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Electronic, [
     IconType.Tv, IconType.Print, IconType.Computer, IconType.Kitchen,
@@ -81,7 +92,8 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroupModel[] = [
     IconType.School, IconType.City, IconType.Library,
     IconType.Book, IconType.Poll, IconType.Business, IconType.Inclusive,
     IconType.Pdf, IconType.Attach_file, IconType.Calculate,
-    IconType.NewFolder, IconType.Folder
+    IconType.NewFolder, IconType.Folder, IconType.MenuBook, IconType.Language,
+    IconType.Science, IconType.Brush
   ]),
   new CategoryIconGroupModel(CategoryGroupIconType.Finance, [
     IconType.Savings, IconType.Wallet, IconType.BalanceWallet,
@@ -95,6 +107,8 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroupModel[] = [
   new CategoryIconGroupModel(CategoryGroupIconType.Housing, [
     IconType.Home, IconType.Apartment, IconType.Bolt, IconType.WaterDrop,
     IconType.Wifi, IconType.Power, IconType.CleaningServices, IconType.Laundry,
-    IconType.Handyman, IconType.Build
+    IconType.Handyman, IconType.Build, IconType.KitchenGas, IconType.Plumbing,
+    IconType.Hvac, IconType.Roofing, IconType.PestControl, IconType.Chair, IconType.Bed,
+    IconType.Weekend, IconType.Yard
   ])
 ]

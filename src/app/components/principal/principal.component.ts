@@ -7,7 +7,6 @@ import { GroupDateMovementModel } from '../../models/group-date-movement.model';
 import { MovementModel } from '../../models/movement.model';
 import { YearMonthModel } from '../../models/year-month-model';
 import { SavingTotalsModel } from '../../models/saving-totals.model';
-import { UserCategoryModel } from '../../models/user-category.model';
 import { MovementService } from '../../services/movement.service';
 import { UserService } from '../../services/user.service';
 import { HelperService } from '../../services/helper.service';
@@ -49,7 +48,6 @@ export class PrincipalComponent implements OnInit {
   protected visibleDays: GroupDateMovementModel[] = []
   protected searchCount = 0
   protected searchTotal: number | null = null
-  private userCategories: UserCategoryModel[] = []
   // Shown once to who has categories that look like savings ("Ahorro", "Inversiones"...)
   protected showMoveToSaving = false
 
@@ -68,7 +66,6 @@ export class PrincipalComponent implements OnInit {
   // The user data (categories and configuration) is already loaded by UserGuard
   ngOnInit(): void {
     this.categories = this.userService.getAllCategories()
-    this.userCategories = this.userService.getUserCategories()
     this.numberType = this.userService.item!.userConfiguration.number
     this.showMoveToSaving = this.moveToSavingService.shouldShowNotice()
     this.loadMovements()
@@ -138,10 +135,12 @@ export class PrincipalComponent implements OnInit {
     this.movements.forEach(x => x.date = new Date(x.time))
     this.movements = this.movements.sort((a, b) => b.time - a.time)
     this.movements.forEach((movement: MovementModel) => {
-      const userCategory = this.userCategories.find(x => x.categoryId === movement.categoryId)
-      if (userCategory) {
-        movement.color = userCategory.color
-        movement.backgroundColor = userCategory.backgroundColor
+      // The current color of the category (the user's own one, or the default of a system category);
+      // the color stored in the movement is the one it had when it was created
+      const category = this.categories.find(x => x.id === movement.categoryId)
+      if (category) {
+        movement.color = category.color
+        movement.backgroundColor = category.backgroundColor
       }
       const date = movement.date!
       let dateMovement = this.groupDateMovementList.find(x => x.date.getTime() === date.getTime())

@@ -46,7 +46,7 @@
           <article *ngFor="let row of visibleRows" class="category-row" [class.selected]="row.selected">
             <mat-checkbox color="primary" [checked]="row.selected" [disabled]="moving" (change)="toggleRow(row)">
               <span class="category-label">
-                <span customColor class="mat-custom-icon-button"
+                <span customColor class="category-avatar"
                   [color]="row.category.color"
                   [backgroundColor]="row.category.backgroundColor"
                 >
@@ -69,8 +69,22 @@
               <mat-form-field class="w-100">
                 <mat-label>{{'move-to-saving.target' | translate}}</mat-label>
                 <mat-select [value]="row.target" [compareWith]="compareCategories" [disabled]="moving" (selectionChange)="selectTarget(row, $event.value)">
+                  <!-- The chosen one also shows its icon -->
+                  <mat-select-trigger>
+                    <span class="category-option" *ngIf="row.target as target">
+                      <span customColor class="category-avatar" [color]="target.color" [backgroundColor]="target.backgroundColor">
+                        <i class="material-icons-outlined notranslate">{{target.icon}}</i>
+                      </span>
+                      {{target.name | translate}}
+                    </span>
+                  </mat-select-trigger>
                   <mat-option *ngFor="let saving of savingCategories" [value]="saving">
-                    {{saving.name | translate}}
+                    <span class="category-option">
+                      <span customColor class="category-avatar" [color]="saving.color" [backgroundColor]="saving.backgroundColor">
+                        <i class="material-icons-outlined notranslate">{{saving.icon}}</i>
+                      </span>
+                      {{saving.name | translate}}
+                    </span>
                   </mat-option>
                 </mat-select>
               </mat-form-field>
