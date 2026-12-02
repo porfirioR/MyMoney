@@ -8,6 +8,11 @@ mat-card {
   margin: 1rem;
 }
 
+.empty-categories p {
+  margin: 0;
+  font-size: 14px;
+}
+
 .category-row {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--divider);
@@ -42,14 +47,136 @@ mat-card {
   }
 }
 
+// Under the category, a little inside so it reads as part of it
 .plan {
-  margin: 0.5rem 0 0.25rem 2.5rem;
+  margin: 0.25rem 0 0.25rem 0.25rem;
 }
 
 .count {
   margin: 0 0 0.5rem;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.movements {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+}
+
+// Inside the list the bar uses its width and is lower and flatter than the main search bars
+.movement-search {
+  display: block;
+  margin: 0.25rem 0 0;
+
+  ::ng-deep .search-box {
+    margin: 0.25rem 0;
+  }
+
+  ::ng-deep .search-bar.mat-card {
+    height: 40px;
+    padding-left: 0.75rem;
+    box-shadow: none;
+    border-color: var(--divider);
+  }
+
+  ::ng-deep .search-bar.mat-card.focused {
+    border-color: var(--primary);
+  }
+
+  ::ng-deep input {
+    font-size: 14px;
+  }
+}
+
+.check-all {
+  display: block;
+  margin: 0.5rem 0 0.25rem;
+  font-size: 14px;
+}
+
+.movement-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--divider);
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  // Stays in the category for now
+  &.unchecked .movement-info,
+  &.unchecked .movement-amount {
+    opacity: 0.5;
+  }
+}
+
+.movement-info {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.movement-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.movement-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.movement-amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.partial p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 14px;
+
+  & + p {
+    margin-top: 0.5rem;
+  }
+
+  & .mat-icon {
+    flex-shrink: 0;
+    color: var(--success);
+  }
+
+  &.warning .mat-icon {
+    color: var(--caution);
+  }
+}
+
+.category-search {
+  display: block;
+  margin: 0.75rem 1rem 0;
+}
+
+.empty-search {
+  margin: 0.5rem 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.restore-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 auto 1rem;
 }
 
 .direction-toggle {

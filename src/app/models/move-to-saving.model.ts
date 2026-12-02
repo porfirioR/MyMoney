@@ -6,6 +6,8 @@ export interface MoveToSavingPlanModel {
   category: CategoryModel
   target: CategoryModel
   direction: SavingDirection
+  // Only these movements (by id); the rest stay in the category to move them later to another saving
+  movementIds?: Set<string>
 }
 
 export class MoveToSavingResultModel {

@@ -45,6 +45,9 @@
             </li>
             <li *ngIf="countMovements('existing') > 0">{{'backup-messages.movements-existing' | translate: { count: countMovements('existing') } }}</li>
             <li>{{'backup-messages.groups' | translate: { new: groupsToCreate, existing: groupsExisting } }}</li>
+            <li *ngIf="plan.recurring.toCreate.length + plan.recurring.existing.length > 0">
+              {{'backup-messages.recurring' | translate: { new: plan.recurring.toCreate.length, existing: plan.recurring.existing.length } }}
+            </li>
             <!-- Moved to another type after the backup (to saving, for example): importing them would duplicate them -->
             <li *ngIf="movedMovements > 0" class="warning">
               {{'backup-messages.movements-moved' | translate: { count: movedMovements } }}

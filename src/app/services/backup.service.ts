@@ -9,7 +9,7 @@ import { MovementModel } from '../models/movement.model';
 import { UserCategoryRequest } from '../models/user-category-request.model';
 import {
   BACKUP_FORMAT, BACKUP_MOVEMENT_TYPES, BACKUP_VERSION, BackupImportMode, BackupModel, BackupMovementModel, BackupMovementType,
-  BackupPlanModel, BackupUserCategoryModel
+  BackupPlanModel, BackupRecurringModel, BackupUserCategoryModel
 } from '../models/backup.model';
 import { CategoryService } from './category.service';
 import { UserCategoryService } from './user-category.service';
@@ -38,10 +38,11 @@ export class BackupService {
 
   public build = async (): Promise<BackupModel> => {
     const email = this.userService.getUserEmail()
-    const [categories, userCategories, groups, ...movements] = await Promise.all([
+    const [categories, userCategories, groups, recurring, ...movements] = await Promise.all([
       firstValueFrom(this.categoryService.getAll().pipe(take(1))),
       firstValueFrom(this.userCategoryService.getUserCategories().pipe(take(1))),
       firstValueFrom(this.relatedMovementService.getAll().pipe(take(1))),
+      this.getRecurring(email),
       ...BACKUP_MOVEMENT_TYPES.map(type => this.getMovements(email, type))
     ])
     return {
@@ -64,7 +65,8 @@ export class BackupService {
         expense: movements[1],
         saving: movements[2]
       },
-      relatedMovements: groups.map(({ owner, ...group }) => ({ ...group, id: group.id! }))
+      relatedMovements: groups.map(({ owner, ...group }) => ({ ...group, id: group.id! })),
+      recurring: recurring as BackupRecurringModel[]
     }
   }
 
@@ -88,6 +90,8 @@ export class BackupService {
       && !!backup.movements && BACKUP_MOVEMENT_TYPES.every(type => Array.isArray(backup.movements[type])
         && backup.movements[type].every(x => validId(x?.id) && validId(x.categoryId) && typeof x.time === 'number' && typeof x.amount === 'number'))
       && Array.isArray(backup.relatedMovements) && backup.relatedMovements.every(x => validId(x?.id) && Array.isArray(x.related))
+      && (backup.recurring === undefined || (Array.isArray(backup.recurring)
+        && backup.recurring.every(x => validId(x?.id) && validId(x.categoryId) && typeof x.amount === 'number' && typeof x.day === 'number')))
     if (!valid) {
       throw new Error('backup-messages.invalid-file')
     }
@@ -98,10 +102,11 @@ export class BackupService {
   public plan = async (backup: BackupModel): Promise<BackupPlanModel> => {
     const email = this.userService.getUserEmail()
     const suffix = this.getAccountSuffix(email)
-    const [categories, userCategories, groups, ...currentMovements] = await Promise.all([
+    const [categories, userCategories, groups, currentRecurring, ...currentMovements] = await Promise.all([
       firstValueFrom(this.categoryService.getAll().pipe(take(1))),
       firstValueFrom(this.userCategoryService.getUserCategories().pipe(take(1))),
       firstValueFrom(this.relatedMovementService.getAll().pipe(take(1))),
+      this.getRecurring(email),
       ...BACKUP_MOVEMENT_TYPES.map(type => this.getMovements(email, type))
     ])
     // Where each movement of this account is today: a movement of the file may have changed its type since then
@@ -124,7 +129,8 @@ export class BackupService {
         saving: { toCreate: [], existing: [], moved: 0 }
       },
       movementsWithoutCategory: 0,
-      groups: []
+      groups: [],
+      recurring: { toCreate: [], existing: [] }
     }
 
     backup.categories.forEach(category => {
@@ -176,6 +182,9 @@ export class BackupService {
       })
       return { id, exists: groupIds.has(id), data: { ...data, related } }
     })
+
+    const recurringIds = new Set(currentRecurring.map(x => x.id))
+    ;(backup.recurring ?? []).forEach(x => (recurringIds.has(x.id) ? plan.recurring.existing : plan.recurring.toCreate).push(x))
     return plan
   }
 
@@ -183,6 +192,7 @@ export class BackupService {
   public overlap = (plan: BackupPlanModel): number =>
     BACKUP_MOVEMENT_TYPES.reduce((total, type) => total + plan.movements[type].existing.length + plan.movements[type].moved, 0)
       + plan.groups.filter(x => x.exists).length
+      + plan.recurring.existing.length
 
   // Categories first, so a movement never points to a category that is not there yet.
   // When it stops halfway, importing the same file again finishes it without duplicating anything
@@ -224,6 +234,17 @@ export class BackupService {
       writes.push([this.getDocument(CollectionType.RelatedMovements, id), { ...group, owner: email }])
     })
 
+    // Fixed movements point to the categories and groups of this account
+    const groupIds = new Map(plan.groups.map(x => [x.data.id, x.id]))
+    const recurring = replace ? [...plan.recurring.toCreate, ...plan.recurring.existing] : plan.recurring.toCreate
+    recurring.forEach(({ id, ...data }) => {
+      writes.push([doc(this.firestore, `${CollectionType.Movements}/${email}/recurring/${id}`), {
+        ...data,
+        categoryId: plan.categoryIds.get(data.categoryId) ?? data.categoryId,
+        relatedIds: (data.relatedIds ?? []).map(x => groupIds.get(x) ?? x)
+      }])
+    })
+
     progress(0, writes.length)
     for (let i = 0; i < writes.length; i += BATCH_SIZE) {
       const batch = writeBatch(this.firestore)
@@ -248,6 +269,11 @@ export class BackupService {
     const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/${type}`)
     return firstValueFrom(collectionData<MovementModel>(reference as Query<MovementModel>, { idField: 'id' }).pipe(take(1)))
       .then(movements => movements.map(({ date, ...movement }) => movement as BackupMovementModel))
+  }
+
+  private getRecurring = (email: string): Promise<BackupRecurringModel[]> => {
+    const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/recurring`)
+    return firstValueFrom(collectionData<BackupRecurringModel>(reference as Query<BackupRecurringModel>, { idField: 'id' }).pipe(take(1)))
   }
 
   private toCategoryType = (type: BackupMovementType): CategoryType =>

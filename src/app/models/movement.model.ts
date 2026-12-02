@@ -17,4 +17,6 @@ export interface MovementModel {
   backgroundColor?: string
   // Only saving movements; never stored on incomes and expenses
   direction?: SavingDirection
+  // The fixed movement it was loaded from (or that it created): that month is no longer reminded
+  recurringId?: string
 }

@@ -10,6 +10,7 @@ import { HelperService } from '../../services/helper.service'
 import { UserService } from '../../services/user.service'
 import { NotificationService } from '../../services/notification.service'
 import { SearchHelper } from '../../services/search.helper'
+import { MoveToSavingService } from '../../services/move-to-saving.service'
 
 @Component({
   selector: 'app-category-configuration',
@@ -30,6 +31,7 @@ export class CategoryConfigurationComponent implements OnInit {
   protected visibleIncome: CategoryModel[] = []
   protected visibleExpense: CategoryModel[] = []
   protected visibleSaving: CategoryModel[] = []
+  protected noticeDismissed = false
   private readonly tabs = Object.keys(CategoryType)
 
   constructor(
@@ -37,10 +39,12 @@ export class CategoryConfigurationComponent implements OnInit {
     private readonly activatedRoute: ActivatedRoute,
     private readonly router: Router,
     private readonly translateService: TranslateService,
-    private readonly notificationService: NotificationService
+    private readonly notificationService: NotificationService,
+    private readonly moveToSavingService: MoveToSavingService
   ) { }
 
   ngOnInit(): void {
+    this.noticeDismissed = this.moveToSavingService.isNoticeDismissed()
     const tab = this.activatedRoute.snapshot.queryParamMap.get('tab')
     this.currentTap = this.tabs.includes(tab!) ? tab! : this.tabs[0]
     this.selectedIndex = this.tabs.indexOf(this.currentTap)
@@ -106,6 +110,16 @@ export class CategoryConfigurationComponent implements OnInit {
   // A categoryId means that category left the list
   private refreshList = (categories: CategoryModel[], removedId?: string): CategoryModel[] =>
     this.orderCategoryByActive(removedId ? categories.filter(x => x.id !== removedId) : categories)
+
+  protected restoreNotice = async (): Promise<void> => {
+    try {
+      await this.moveToSavingService.restoreNotice()
+      this.noticeDismissed = false
+      this.notificationService.message('move-to-saving.restored')
+    } catch (e) {
+      this.notificationService.error(e)
+    }
+  }
 
   private orderCategoryByActive = (categories: CategoryModel[]): CategoryModel[] => categories.sort((a, b) => {
     const compareActive = a.active === b.active ? 0 : a.active ? -1 : 1

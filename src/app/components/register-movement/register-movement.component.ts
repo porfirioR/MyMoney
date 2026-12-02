@@ -21,6 +21,7 @@ import { MovementForm } from '../../forms/movement.form';
 import { CalculatorDialogData } from '../../models/calculator-dialog-data';
 import { DialogCalculatorComponent } from '../dialog-calculator/dialog-calculator.component';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
+import { RecurringMovementService } from '../../services/recurring-movement.service';
 
 @Component({
   selector: 'app-register-movement',
@@ -49,6 +50,7 @@ export class RegisterMovementComponent implements OnInit {
     relatedMovements: new FormControl(null),
     direction: new FormControl(SavingDirection.Deposit),
     isLoss: new FormControl(false),
+    repeats: new FormControl(false),
   })
   protected savingDirection = SavingDirection
   protected currentCategories: CategoryModel[] = []
@@ -63,7 +65,7 @@ export class RegisterMovementComponent implements OnInit {
   // Opened as a dialog (e.g. from the annual report) it closes itself instead of navigating back
   protected isDialog = false
   private categoryList!: CategoryModel[]
-  private updateMovement?: MovementModel
+  protected updateMovement?: MovementModel
 
   constructor(
     private readonly movementService: MovementService,
@@ -74,6 +76,7 @@ export class RegisterMovementComponent implements OnInit {
     private relateMovementService: RelatedMovementService,
     private readonly navigationService: NavigationService,
     private readonly notificationService: NotificationService,
+    private readonly recurringMovementService: RecurringMovementService,
     @Optional() private readonly dialogRef?: MatDialogRef<RegisterMovementComponent, boolean>,
     @Optional() @Inject(MAT_DIALOG_DATA) private readonly dialogData?: { movement: MovementModel }
   ) {
@@ -101,6 +104,8 @@ export class RegisterMovementComponent implements OnInit {
         // The app icon shortcuts open this screen with ?type=Income, ?type=Expense or ?type=Saving
         const queryType = this.activatedRoute.snapshot.queryParamMap.get('type')
         const type = Object.values(CategoryType).find(x => x.toLowerCase() === queryType?.toLowerCase()) ?? CategoryType.expense
+        // "Add" in the fixed movements screen opens this form with the option already checked
+        this.formGroup.controls.repeats.setValue(this.activatedRoute.snapshot.queryParamMap.get('recurring') === '1')
         this.formGroup.controls.type.setValue(type, { emitEvent: false })
         this.relatedMovements = this.getGroupsForType(type)
         this.currentCategories = HelperService.categoriesByType(this.categoryList, type, this.getCategoryName)
@@ -185,6 +190,11 @@ export class RegisterMovementComponent implements OnInit {
   protected canYield = (): boolean =>
     !!this.currentCategories.find(x => x.id === this.formGroup.controls.categoryId.value)?.earnsInterest
 
+  // Day of the month the fixed movement will be reminded: the day of the chosen date
+  protected get repeatDay(): number {
+    return this.formGroup.controls.date.value?.getDate() ?? new Date().getDate()
+  }
+
   protected isYield = (): boolean => this.isSavingType() && this.formGroup.controls.direction.value === SavingDirection.Yield
 
   protected save = async (): Promise<void> => {
@@ -207,9 +217,20 @@ export class RegisterMovementComponent implements OnInit {
         request.amount = -Math.abs(request.amount)
       }
     }
+    // Editing keeps the link with its fixed movement (the document is replaced as a whole)
+    if (this.updateMovement?.recurringId) {
+      request.recurringId = this.updateMovement.recurringId
+    }
     // saving stays true until the screen closes, so a second tap cannot duplicate the movement
     this.saving = true
     const oldId = this.updateMovement?.id
+    // A new fixed movement, also from an old movement that is not linked yet: the movement counts as loaded
+    const recurringReference = !request.recurringId && this.formGroup.controls.repeats.value
+      ? this.recurringMovementService.newReference()
+      : undefined
+    if (recurringReference) {
+      request.recurringId = recurringReference.id
+    }
     let movementId: string
     try {
       if (this.updateMovement && request.type !== this.updateMovement.type) {
@@ -228,6 +249,21 @@ export class RegisterMovementComponent implements OnInit {
         Object.assign(this.updateMovement, request, { date: new Date(request.time) })
       } else {
         movementId = (await this.movementService.create(request)).id
+      }
+      if (recurringReference) {
+        await this.recurringMovementService.save({
+          type: request.type,
+          categoryId: request.categoryId,
+          icon: request.icon,
+          memorandum: request.memorandum ?? '',
+          amount: Math.abs(request.amount),
+          direction: request.direction,
+          day: new Date(request.time).getDate(),
+          active: true,
+          relatedIds: this.formGroup.controls.relatedMovements.value ?? [],
+          skippedMonths: [],
+          createdAt: RecurringMovementService.startFrom(request.time)
+        }, recurringReference)
       }
     } catch (e) {
       this.saving = false

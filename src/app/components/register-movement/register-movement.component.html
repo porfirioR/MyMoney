@@ -89,6 +89,19 @@
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker disabled="false"></mat-datepicker>
           </mat-form-field>
+          <!-- New movements and movements not linked yet: the fixed movements screen manages the existing ones -->
+          <section class="repeat-section" *ngIf="!updateMovement?.recurringId">
+            <mat-checkbox color="primary" formControlName="repeats" id="repeats">
+              {{'recurring-messages.repeats' | translate}}
+            </mat-checkbox>
+            <p class="repeat-hint" *ngIf="formGroup.controls.repeats.value">
+              {{'recurring-messages.repeats-hint' | translate: { day: repeatDay } }}
+            </p>
+          </section>
+          <p class="repeat-hint" *ngIf="updateMovement?.recurringId">
+            <mat-icon>event_repeat</mat-icon>
+            {{'recurring-messages.is-recurring' | translate}}
+          </p>
           <mat-form-field appearance="fill" class="w-100" *ngIf="relatedMovements.length > 0">
             <mat-label translate>Related Movements</mat-label>
             <mat-select formControlName="relatedMovements" multiple>

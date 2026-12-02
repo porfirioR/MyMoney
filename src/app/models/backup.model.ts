@@ -1,6 +1,7 @@
 import { CategoryModel } from './category.model'
 import { MovementModel } from './movement.model'
 import { RelatedMovementModel } from './related-movement.model'
+import { RecurringMovementModel } from './recurring-movement.model'
 
 export const BACKUP_FORMAT = 'mymoney-backup'
 export const BACKUP_VERSION = 1
@@ -22,6 +23,8 @@ export interface BackupModel {
   // Each movement keeps its id, so its groups still point to it after the import
   movements: Record<BackupMovementType, BackupMovementModel[]>
   relatedMovements: BackupRelatedMovementModel[]
+  // Fixed movements; missing in files exported before they existed
+  recurring?: BackupRecurringModel[]
 }
 
 export type BackupCategoryModel = Omit<CategoryModel, 'owner'>
@@ -38,6 +41,8 @@ export interface BackupUserCategoryModel {
 export type BackupMovementModel = Omit<MovementModel, 'date'> & { id: string }
 
 export type BackupRelatedMovementModel = Omit<RelatedMovementModel, 'owner'> & { id: string }
+
+export type BackupRecurringModel = RecurringMovementModel & { id: string }
 
 // add: only what this account does not have yet (nothing is overwritten)
 // replace: also overwrites the movements, groups and category settings that already exist
@@ -69,4 +74,6 @@ export interface BackupPlanModel {
   movementsWithoutCategory: number
   // Group id in this account; exists = true when the group is already here (overwritten only when replacing)
   groups: { id: string, exists: boolean, data: BackupRelatedMovementModel }[]
+  // Fixed movements keep their id, like the movements (they live under the email of the account)
+  recurring: { toCreate: BackupRecurringModel[], existing: BackupRecurringModel[] }
 }
