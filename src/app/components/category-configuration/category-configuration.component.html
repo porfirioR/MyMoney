@@ -37,6 +37,11 @@
             </span>
             <mat-icon class="move-arrow">chevron_right</mat-icon>
           </a>
+          <!-- For who chose "Do not ask again" in the main screen -->
+          <button mat-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
+            <mat-icon>notifications_active</mat-icon>
+            {{'move-to-saving.restore' | translate}}
+          </button>
         </ng-container>
         <p class="tab-hint" *ngIf="searching && visibleSaving.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
         <ng-container *ngFor="let item of visibleSaving">

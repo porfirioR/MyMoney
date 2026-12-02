@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { combineLatest, Observable, take } from 'rxjs';
+import { combineLatest, firstValueFrom, Observable, take } from 'rxjs';
 import { CategoryModel } from '../../models/category.model';
 import { GroupDateMovementModel } from '../../models/group-date-movement.model';
 import { MovementModel } from '../../models/movement.model';
@@ -14,6 +14,9 @@ import { SearchHelper } from '../../services/search.helper';
 import { NotificationService } from '../../services/notification.service';
 import { MoveToSavingService } from '../../services/move-to-saving.service';
 import { SelectYearMonthComponent } from '../select-year-mount/select-year-month.component';
+import { DialogLoadRecurringComponent, DialogLoadRecurringData } from '../dialog-load-recurring/dialog-load-recurring.component';
+import { RecurringMovementModel } from '../../models/recurring-movement.model';
+import { RecurringMovementService } from '../../services/recurring-movement.service';
 import { CategoryType } from '../../enums/category-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
 import { environment } from '../../../environments/environment';
@@ -43,6 +46,8 @@ export class PrincipalComponent implements OnInit {
   // Expense categories over or close to their monthly budget; the alert only shows when one of them is above 0
   protected budgetsOver = 0
   protected budgetsNear = 0
+  // Fixed movements of the month still to load (only months up to the current one)
+  protected pendingRecurring: RecurringMovementModel[] = []
   // Search inside the movements of the month only (local, nothing is read again)
   protected searchText = ''
   protected visibleDays: GroupDateMovementModel[] = []
@@ -57,7 +62,8 @@ export class PrincipalComponent implements OnInit {
     private readonly userService: UserService,
     private readonly notificationService: NotificationService,
     private readonly moveToSavingService: MoveToSavingService,
-    private readonly translate: TranslateService
+    private readonly translate: TranslateService,
+    private readonly recurringMovementService: RecurringMovementService
   ) {
     this.yearMonth = this.userService.getSelectedYearMonth()
     this.hideAmounts = HelperService.readHideAmounts()
@@ -67,7 +73,7 @@ export class PrincipalComponent implements OnInit {
   ngOnInit(): void {
     this.categories = this.userService.getAllCategories()
     this.numberType = this.userService.item!.userConfiguration.number
-    this.showMoveToSaving = this.moveToSavingService.shouldShowNotice()
+    this.moveToSavingService.shouldShowNotice().then(show => this.showMoveToSaving = show)
     this.loadMovements()
   }
 
@@ -98,6 +104,19 @@ export class PrincipalComponent implements OnInit {
     })
   }
 
+  // Both notices share one line, so each one uses its short text
+  protected get compactNotices(): boolean {
+    return (this.budgetsOver > 0 || this.budgetsNear > 0) && this.pendingRecurring.length > 0
+  }
+
+  protected openRecurring = (): void => {
+    const data: DialogLoadRecurringData = { pending: this.pendingRecurring, year: this.yearMonth.year, month: this.yearMonth.month }
+    const dialogRef = this.dialog.open(DialogLoadRecurringComponent, { width: '480px', maxWidth: '95vw', autoFocus: false, data })
+    dialogRef.afterClosed().pipe(take(1)).subscribe((changed?: boolean) => {
+      if (changed) { this.loadMovements() }
+    })
+  }
+
   protected onSearch = (text: string): void => {
     this.searchText = text
     this.applySearch()
@@ -124,6 +143,26 @@ export class PrincipalComponent implements OnInit {
       this.movementService.getBySelectedMonth(CategoryType.income, month, year),
       this.movementService.getBySelectedMonth(CategoryType.saving, month, year)
     ]).pipe(take(1))
+  }
+
+  // Future months are not reminded: they are loaded when they come
+  private loadPendingRecurring = async (): Promise<void> => {
+    const { year, month } = this.yearMonth
+    const now = new Date()
+    if (year > now.getFullYear() || (year === now.getFullYear() && month > now.getMonth())) {
+      this.pendingRecurring = []
+      return
+    }
+    try {
+      const recurring = await firstValueFrom(this.recurringMovementService.getAll())
+      // The month may have changed while reading
+      if (this.yearMonth.year !== year || this.yearMonth.month !== month) { return }
+      this.pendingRecurring = this.recurringMovementService.getPending(recurring, this.movements, year, month)
+    } catch (e) {
+      // Without the reminder the screen still works
+      console.error(e)
+      this.pendingRecurring = []
+    }
   }
 
   // Savings show in the list of each day, but they are neither incomes nor expenses
@@ -171,6 +210,7 @@ export class PrincipalComponent implements OnInit {
     this.budgetsNear = budgets.filter(x => x.isNear).length
     this.applySearch()
     this.loading = false
+    this.loadPendingRecurring()
   }
 
   // Days without results are hidden; the totals of each day are those of its results.

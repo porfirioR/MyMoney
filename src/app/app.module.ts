@@ -79,6 +79,9 @@ import { PageTitleStrategyService } from './services/page-title-strategy.service
 import { PageLayoutComponent } from './components/page-layout/page-layout.component';
 import { SkeletonComponent } from './components/skeleton/skeleton.component';
 import { SearchBoxComponent } from './components/search-box/search-box.component';
+import { RecurringMovementsComponent } from './components/recurring-movements/recurring-movements.component';
+import { DialogLoadRecurringComponent } from './components/dialog-load-recurring/dialog-load-recurring.component';
+import { DialogEditRecurringComponent } from './components/dialog-edit-recurring/dialog-edit-recurring.component';
 
 registerLocaleData(localEs, 'es')
 registerLocaleData(localeEn, 'en')
@@ -114,7 +117,10 @@ registerLocaleData(localeEn, 'en')
     DialogCalculatorComponent,
     PageLayoutComponent,
     SkeletonComponent,
-    SearchBoxComponent
+    SearchBoxComponent,
+    RecurringMovementsComponent,
+    DialogLoadRecurringComponent,
+    DialogEditRecurringComponent
   ],
   imports: [
     BrowserModule,

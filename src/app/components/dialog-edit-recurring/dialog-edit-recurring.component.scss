@@ -1,0 +1,12 @@
+.hint {
+  margin: 1rem 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+// Legacy mat-dialog-actions pulls itself 24px down: the buttons keep the same space below as the title above
+.form-actions {
+  min-height: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 1rem 0 0 !important;
+}

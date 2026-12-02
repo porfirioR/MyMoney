@@ -1,0 +1,37 @@
+<h1 matDialogTitle>{{'recurring-messages.load-title' | translate: { month: (date | date: 'MMMM' : '' : language) } }}</h1>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<mat-dialog-content>
+  <p class="intro">{{'recurring-messages.load-intro' | translate}}</p>
+  <article class="row" *ngFor="let row of rows" [class.unselected]="!row.selected">
+    <mat-checkbox color="primary" [(ngModel)]="row.selected" [disabled]="loading" [attr.aria-label]="row.recurring.memorandum"></mat-checkbox>
+    <span customColor class="category-avatar"
+      [color]="getCategory(row.recurring)?.color ?? undefined"
+      [backgroundColor]="getCategory(row.recurring)?.backgroundColor ?? undefined"
+    >
+      <i class="material-icons-outlined notranslate">{{getCategory(row.recurring)?.icon ?? row.recurring.icon}}</i>
+    </span>
+    <span class="info">
+      <span class="name">{{(row.recurring.memorandum || getCategory(row.recurring)?.name || '') | translate}}</span>
+      <span class="detail">
+        {{getDay(row.recurring) | date: 'dd/MM' : '' : language}}
+        · <span [class.expense]="isExpense(row.recurring)" [class.saving]="isSaving(row.recurring)" [class.income]="!isExpense(row.recurring) && !isSaving(row.recurring)">
+          {{(isSaving(row.recurring) ? 'Saving' : isExpense(row.recurring) ? 'Expense' : 'Income') | translate}}
+        </span>
+        <button mat-button type="button" class="skip" [disabled]="loading" (click)="skip(row)" [title]="'recurring-messages.skip' | translate">
+          {{'recurring-messages.skip' | translate}}
+        </button>
+      </span>
+    </span>
+    <input class="amount" type="text" inputmode="numeric" autocomplete="off"
+      [(ngModel)]="row.amount" [mask]="mask" [thousandSeparator]="thousandSeparator"
+      [disabled]="loading || !row.selected" [attr.aria-label]="'Amount' | translate">
+  </article>
+</mat-dialog-content>
+<mat-dialog-actions class="form-actions">
+  <button mat-stroked-button color="primary" type="button" (click)="cancel()" [disabled]="loading" [title]="'cancel-button' | translate">
+    {{'Cancel' | translate}}
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="load()" [disabled]="loading || selectedCount === 0" [title]="'recurring-messages.load-button' | translate: { count: selectedCount }">
+    {{'recurring-messages.load-button' | translate: { count: selectedCount } }}
+  </button>
+</mat-dialog-actions>

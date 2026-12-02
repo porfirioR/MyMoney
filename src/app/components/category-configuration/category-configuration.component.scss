@@ -11,6 +11,13 @@
 }
 
 // Looks like a button: border, icon, title with a short explanation and an arrow
+.restore-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.25rem auto 0.5rem;
+}
+
 .move-link {
   display: flex;
   align-items: center;

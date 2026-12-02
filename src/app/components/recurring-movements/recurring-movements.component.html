@@ -1,0 +1,70 @@
+<app-page-layout title="recurring-messages.title">
+  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+  <main id="main" class="fab-space">
+    <p class="intro">{{'recurring-messages.intro' | translate}}</p>
+    <app-skeleton *ngIf="loading" [cards]="1" [lines]="4"></app-skeleton>
+
+    <ng-container *ngIf="!loading">
+      <section class="empty-state" *ngIf="recurring.length === 0; else list">
+        <mat-icon class="empty-icon">event_repeat</mat-icon>
+        <p>{{'recurring-messages.empty' | translate}}</p>
+        <button mat-flat-button color="primary" type="button" (click)="add()" [title]="'recurring-messages.add' | translate">
+          <mat-icon>add</mat-icon>
+          {{'recurring-messages.add' | translate}}
+        </button>
+      </section>
+
+      <ng-template #list>
+        <mat-card class="recurring-list">
+          <article class="row" *ngFor="let item of recurring" [class.paused]="!item.active">
+            <span customColor class="category-avatar"
+              [color]="getCategory(item)?.color ?? undefined"
+              [backgroundColor]="getCategory(item)?.backgroundColor ?? undefined"
+            >
+              <i class="material-icons-outlined notranslate">{{getCategory(item)?.icon ?? item.icon}}</i>
+            </span>
+            <span class="info">
+              <span class="name">{{(item.memorandum || getCategory(item)?.name || '') | translate}}</span>
+              <span class="detail">
+                {{'recurring-messages.every-month' | translate: { day: item.day } }}
+                <span class="paused-chip" *ngIf="!item.active">{{'recurring-messages.paused-label' | translate}}</span>
+                <span class="paused-chip" *ngIf="item.active && isSkipped(item)">{{'recurring-messages.skipped-label' | translate}}</span>
+              </span>
+            </span>
+            <span class="amount">
+              {{hideAmounts ? '••••••' : (item.amount | number:'' : numberType)}}
+            </span>
+            <button mat-icon-button type="button" [matMenuTriggerFor]="menu" [matMenuTriggerData]="{ item: item }" [title]="'more-options-button' | translate">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </article>
+        </mat-card>
+      </ng-template>
+    </ng-container>
+  </main>
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-item="item">
+      <button mat-menu-item (click)="edit(item)" [title]="'edit-button' | translate">
+        <mat-icon>edit</mat-icon>
+        <span>{{'Edit' | translate}}</span>
+      </button>
+      <button mat-menu-item (click)="toggleActive(item)" [title]="(item.active ? 'recurring-messages.pause' : 'recurring-messages.resume') | translate">
+        <mat-icon>{{item.active ? 'pause_circle' : 'play_circle'}}</mat-icon>
+        <span>{{(item.active ? 'recurring-messages.pause' : 'recurring-messages.resume') | translate}}</span>
+      </button>
+      <button mat-menu-item *ngIf="isSkipped(item)" (click)="remindThisMonth(item)" [title]="'recurring-messages.unskip' | translate">
+        <mat-icon>notifications_active</mat-icon>
+        <span>{{'recurring-messages.unskip' | translate}}</span>
+      </button>
+      <button mat-menu-item class="menu-delete" (click)="delete(item)" [title]="'delete-button' | translate">
+        <mat-icon>delete</mat-icon>
+        <span>{{'Delete' | translate}}</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+
+  <button mat-fab color="primary" class="btn-add" (click)="add()" [disabled]="loading" [title]="'recurring-messages.add' | translate">
+    <mat-icon>add</mat-icon>
+  </button>
+</app-page-layout>

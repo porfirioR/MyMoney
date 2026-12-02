@@ -9,6 +9,7 @@ import { MoveToSavingComponent } from './components/move-to-saving/move-to-savin
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
 // Export and import a whole account (backup JSON), and the file that my-events imports (my-events epic #213)
 import { BackupComponent } from './components/backup/backup.component';
+import { RecurringMovementsComponent } from './components/recurring-movements/recurring-movements.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { ReportMonthComponent } from './components/report-month/report-month.component';
 import { AboutUsComponent } from './components/about-us/about-us.component';
@@ -68,6 +69,12 @@ const routes: Routes = [
     canActivate: [UserGuard],
     component: RegisterMovementComponent,
     title: 'Movement update'
+  },
+  {
+    path: 'recurring-movements',
+    canActivate: [UserGuard],
+    component: RecurringMovementsComponent,
+    title: 'recurring-messages.title'
   },
   {
     path: 'backup',

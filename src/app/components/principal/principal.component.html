@@ -49,18 +49,20 @@
         </footer>
       </mat-card>
       <!-- Shown once: savings registered as expenses or incomes can be moved to the saving type -->
+      <!-- One line, like the other notices: the whole line opens the review, the X stops asking -->
       <section class="move-to-saving" *ngIf="showMoveToSaving">
-        <mat-icon>savings</mat-icon>
-        <p>{{'move-to-saving.notice' | translate}}</p>
-        <footer>
-          <button mat-button type="button" (click)="dismissMoveToSaving()" [title]="'move-to-saving.dismiss' | translate">
-            {{'move-to-saving.dismiss' | translate}}
-          </button>
-          <button mat-flat-button color="primary" type="button" routerLink="/category/move-to-saving" [title]="'move-to-saving.review' | translate">
-            {{'move-to-saving.review' | translate}}
-          </button>
-        </footer>
+        <a class="move-to-saving-link" matRipple routerLink="/category/move-to-saving" [title]="'move-to-saving.notice' | translate">
+          <mat-icon>savings</mat-icon>
+          <span class="move-to-saving-text">{{'move-to-saving.notice-short' | translate}}</span>
+          <strong>{{'move-to-saving.review' | translate}}</strong>
+          <mat-icon class="notice-arrow">chevron_right</mat-icon>
+        </a>
+        <button mat-icon-button type="button" class="move-to-saving-close" (click)="dismissMoveToSaving()" [title]="'move-to-saving.dismiss' | translate" [attr.aria-label]="'move-to-saving.dismiss' | translate">
+          <mat-icon>close</mat-icon>
+        </button>
       </section>
+      <!-- Budget and fixed movements side by side, with short texts when both are shown -->
+      <div class="notices" *ngIf="budgetsOver > 0 || budgetsNear > 0 || pendingRecurring.length > 0">
       <!-- Only shown when a budget needs attention; it opens the expense report of the month -->
       <a class="budget-alert" *ngIf="budgetsOver > 0 || budgetsNear > 0"
         [class.over]="budgetsOver > 0"
@@ -70,14 +72,21 @@
         <mat-icon>{{budgetsOver > 0 ? 'error_outline' : 'warning_amber'}}</mat-icon>
         <span>
           <ng-container *ngIf="budgetsOver > 0; else nearMessage">
-            {{(budgetsOver === 1 ? 'budget-messages.over-one' : 'budget-messages.over-many') | translate: { count: budgetsOver } }}
+            {{(budgetsOver === 1 ? 'budget-messages.over-one' : 'budget-messages.over-many') + (compactNotices ? '-short' : '') | translate: { count: budgetsOver } }}
           </ng-container>
           <ng-template #nearMessage>
-            {{(budgetsNear === 1 ? 'budget-messages.near-one' : 'budget-messages.near-many') | translate: { count: budgetsNear } }}
+            {{(budgetsNear === 1 ? 'budget-messages.near-one' : 'budget-messages.near-many') + (compactNotices ? '-short' : '') | translate: { count: budgetsNear } }}
           </ng-template>
         </span>
-        <mat-icon class="budget-alert-arrow">chevron_right</mat-icon>
+        <mat-icon class="notice-arrow">chevron_right</mat-icon>
       </a>
+      <!-- Fixed movements of the month still to load: they are loaded after reviewing them -->
+      <button type="button" class="recurring-alert" matRipple *ngIf="pendingRecurring.length > 0" (click)="openRecurring()">
+        <mat-icon>event_repeat</mat-icon>
+        <span>{{(pendingRecurring.length === 1 ? 'recurring-messages.pending-one' : 'recurring-messages.pending-many') + (compactNotices ? '-short' : '') | translate: { count: pendingRecurring.length } }}</span>
+        <mat-icon class="notice-arrow">chevron_right</mat-icon>
+      </button>
+      </div>
       <app-search-box *ngIf="groupDateMovementList.length > 0"
         [value]="searchText" (valueChange)="onSearch($event)"
         [count]="searchCount" [total]="searchTotal"

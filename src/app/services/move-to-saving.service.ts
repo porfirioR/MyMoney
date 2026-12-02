@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, take } from 'rxjs';
-import { deleteDoc } from '@angular/fire/firestore';
+import { deleteDoc, getDocs, limit, query, where } from '@angular/fire/firestore';
 import { ResourceType } from '../enums/resource-type.enum';
 import { CategoryService } from './category.service';
 import { CategoryType } from '../enums/category-type.enum';
@@ -11,6 +11,7 @@ import { CategoryModel } from '../models/category.model';
 import { ConfigurationModel } from '../models/configuration.model';
 import { MoveToSavingPlanModel, MoveToSavingResultModel } from '../models/move-to-saving.model';
 import { MovementModel } from '../models/movement.model';
+import { RelatedMovementModel } from '../models/related-movement.model';
 import { UserCategoryModel } from '../models/user-category.model';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../constants/category.constants';
 import { ConfigurationService } from './configuration.service';
@@ -19,6 +20,7 @@ import { MovementService } from './movement.service';
 import { RelatedMovementService } from './related-movement.service';
 import { UserCategoryService } from './user-category.service';
 import { UserService } from './user.service';
+import { RecurringMovementService } from './recurring-movement.service';
 
 // Moves the movements of expense or income categories used as savings ("Ahorro", "Inversiones"...)
 // to a saving category, keeping their ids so the related groups still find them
@@ -47,6 +49,9 @@ export class MoveToSavingService {
   private static readonly defaultTargetId = 'system-saving-free'
   // Each movement is two operations (create in saving, delete the old one) and a batch accepts 500
   private static readonly movementsPerBatch = 250
+  private static readonly groupsPerBatch = 450
+  // Checked once per session: the main screen is opened many times
+  private notice?: Promise<boolean>
 
   constructor(
     private readonly movementService: MovementService,
@@ -55,7 +60,8 @@ export class MoveToSavingService {
     private readonly userCategoryService: UserCategoryService,
     private readonly configurationService: ConfigurationService,
     private readonly categoryService: CategoryService,
-    private readonly translateService: TranslateService
+    private readonly translateService: TranslateService,
+    private readonly recurringMovementService: RecurringMovementService
   ) { }
 
   // The system income "Interest" is paid by others (a loan you gave): it is a real income, not a saving
@@ -90,23 +96,49 @@ export class MoveToSavingService {
     return target?.earnsInterest && this.hasWord(category, MoveToSavingService.yieldWords) ? SavingDirection.Yield : SavingDirection.Withdrawal
   }
 
-  public countMovements = async (category: CategoryModel): Promise<number> =>
-    (await this.getMovements(category)).length
+  public getMovementsOf = (category: CategoryModel): Promise<MovementModel[]> => this.getMovements(category)
 
-  // Shown once in the main screen: only when an active category looks like a saving and there is where to move it
-  public shouldShowNotice = (): boolean => {
-    const configuration = this.userService.item?.userConfiguration
-    return !configuration?.moveToSavingDismissed
-      && this.getSavingCategories().length > 0
-      && this.userService.getActiveCategories().some(x => !HelperService.isSaving(x.type) && this.isSavingLike(x))
+  // Only reads whether there is at least one movement (one document), not all of them
+  public hasMovements = async (category: CategoryModel): Promise<boolean> => {
+    const reference = query(this.movementService.getReference(category.type), where('categoryId', '==', category.id), limit(1))
+    return !(await getDocs(reference)).empty
   }
 
-  public dismissNotice = async (): Promise<void> => {
+  // In the main screen only when an active category that looks like a saving still has movements to move
+  // (an empty "Ahorro" has nothing to review) and there is where to move them
+  public shouldShowNotice = (): Promise<boolean> => {
+    const configuration = this.userService.item?.userConfiguration
+    if (configuration?.moveToSavingDismissed || this.getSavingCategories().length === 0) {
+      return Promise.resolve(false)
+    }
+    this.notice = this.notice ?? (async () => {
+      const candidates = this.userService.getActiveCategories().filter(x => !HelperService.isSaving(x.type) && this.isSavingLike(x))
+      for (const category of candidates) {
+        if (await this.hasMovements(category)) { return true }
+      }
+      return false
+    })().catch(() => {
+      // Without the notice the screen still works; it is checked again next time
+      this.notice = undefined
+      return false
+    })
+    return this.notice
+  }
+
+  public isNoticeDismissed = (): boolean => !!this.userService.item?.userConfiguration?.moveToSavingDismissed
+
+  public dismissNotice = (): Promise<void> => this.setNoticeDismissed(true)
+
+  // The notice shows again in the main screen (only when there is something to move)
+  public restoreNotice = (): Promise<void> => this.setNoticeDismissed(false)
+
+  private setNoticeDismissed = async (dismissed: boolean): Promise<void> => {
     const current = this.userService.item!.userConfiguration
     // Firestore does not accept undefined fields
     const configuration = Object.fromEntries(
-      Object.entries({ ...current, moveToSavingDismissed: true }).filter(([, value]) => value !== undefined)
+      Object.entries({ ...current, moveToSavingDismissed: dismissed }).filter(([, value]) => value !== undefined)
     ) as unknown as ConfigurationModel
+    this.notice = undefined
     const reference = await this.configurationService.upsert(configuration)
     configuration.id = configuration.id ?? reference?.id
     this.userService.setConfiguration(configuration)
@@ -116,8 +148,14 @@ export class MoveToSavingService {
   // movements in the old category and repeats both steps without duplicating anything
   public migrate = async (plans: MoveToSavingPlanModel[]): Promise<MoveToSavingResultModel> => {
     const result = new MoveToSavingResultModel()
+    this.notice = undefined
     for (const plan of plans) {
-      const movements = await this.getMovements(plan.category)
+      const all = await this.getMovements(plan.category)
+      const movements = plan.movementIds ? all.filter(x => plan.movementIds!.has(x.id!)) : all
+      // Fixed movements of the category are reminded as savings from now on, once the whole category is moved
+      if (movements.length === all.length) {
+        await this.moveRecurring(plan)
+      }
       if (movements.length === 0) { continue }
       await this.updateGroups(movements.map(x => x.id!), result)
       await this.moveMovements(movements, plan)
@@ -179,7 +217,12 @@ export class MoveToSavingService {
     const moved = new Set(movementIds)
     const groups = await firstValueFrom(this.relatedMovementService.getAll().pipe(take(1)))
     const affected = groups.filter(x => x.related.some(y => moved.has(y.id)))
-    if (affected.length === 0) { return }
+    for (let i = 0; i < affected.length; i += MoveToSavingService.groupsPerBatch) {
+      await this.updateGroupBatch(affected.slice(i, i + MoveToSavingService.groupsPerBatch), moved, result)
+    }
+  }
+
+  private updateGroupBatch = async (affected: RelatedMovementModel[], moved: Set<string>, result: MoveToSavingResultModel): Promise<void> => {
     const batch = this.relatedMovementService.openBatch()
     affected.forEach(group => {
       const related = group.related.map(x => ({ id: x.id, type: moved.has(x.id) ? CategoryType.saving : x.type }))
@@ -202,18 +245,33 @@ export class MoveToSavingService {
       const batch = this.movementService.openBatch()
       movements.slice(i, i + MoveToSavingService.movementsPerBatch).forEach(movement => {
         const { id, date, color, backgroundColor, categoryName, ...stored } = movement
+        // A yield only fits a saving that earns interest
         const saving: MovementModel = {
           ...stored,
           type: CategoryType.saving,
           categoryId: plan.target.id,
           icon: plan.target.icon,
           amount: Math.abs(movement.amount),
-          direction: plan.direction
+          direction: plan.direction === SavingDirection.Yield && !plan.target.earnsInterest ? SavingDirection.Withdrawal : plan.direction
         }
         batch.set(this.movementService.getMovementDocumentReferenceById(CategoryType.saving, id!), saving)
         batch.delete(this.movementService.getMovementDocumentReferenceById(plan.category.type, id!))
       })
       await batch.commit()
+    }
+  }
+
+  private moveRecurring = async (plan: MoveToSavingPlanModel): Promise<void> => {
+    const recurring = (await firstValueFrom(this.recurringMovementService.getAll()))
+      .filter(x => x.categoryId === plan.category.id)
+    for (const item of recurring) {
+      await this.recurringMovementService.save({
+        ...item,
+        type: CategoryType.saving,
+        categoryId: plan.target.id,
+        icon: plan.target.icon,
+        direction: plan.direction
+      })
     }
   }
 

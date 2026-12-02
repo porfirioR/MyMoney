@@ -42,7 +42,38 @@
 
       <ng-template #form>
         <p class="intro">{{'move-to-saving.intro' | translate}}</p>
+        <!-- Some movements were moved and others stay: the same steps move them to another saving -->
+        <mat-card class="partial" *ngIf="partial">
+          <mat-card-content>
+            <p>
+              <mat-icon>check_circle</mat-icon>
+              {{'move-to-saving.partial-done' | translate: { count: partial.movements } }}
+            </p>
+            <p class="warning" *ngIf="partial.mixedGroups.size">
+              <mat-icon>warning_amber</mat-icon>
+              {{'move-to-saving.mixed-groups' | translate: { names: toNames(partial.mixedGroups) } }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+        <!-- Suggested categories that have nothing left to move: hiding them stops this screen from offering them -->
+        <mat-card class="empty-categories" *ngIf="emptyRows.length > 0">
+          <mat-card-content>
+            <p>{{'move-to-saving.empty-categories' | translate: { names: emptyNames } }}</p>
+          </mat-card-content>
+          <footer class="form-actions">
+            <button mat-stroked-button color="primary" type="button" [disabled]="hidingEmpty || moving" (click)="hideEmpty()" [title]="'move-to-saving.hide-empty' | translate">
+              {{'move-to-saving.hide-empty' | translate}}
+            </button>
+          </footer>
+        </mat-card>
+        <app-search-box class="category-search"
+          label="search-messages.categories-label"
+          countKey="search-messages.categories-count"
+          [value]="searchText" (valueChange)="searchText = $event"
+          [count]="searchCount">
+        </app-search-box>
         <mat-card class="category-list">
+          <p class="empty-search" *ngIf="searching && visibleRows.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
           <article *ngFor="let row of visibleRows" class="category-row" [class.selected]="row.selected">
             <mat-checkbox color="primary" [checked]="row.selected" [disabled]="moving" (change)="toggleRow(row)">
               <span class="category-label">
@@ -62,7 +93,7 @@
             <section class="plan" *ngIf="row.selected">
               <p class="count">
                 <ng-container *ngIf="row.count !== undefined; else counting">
-                  {{'move-to-saving.movements' | translate: { count: row.count } }}
+                  {{'move-to-saving.checked-of' | translate: { checked: row.checked.size, count: row.count } }}
                 </ng-container>
                 <ng-template #counting>{{'move-to-saving.counting' | translate}}</ng-template>
               </p>
@@ -88,20 +119,37 @@
                   </mat-option>
                 </mat-select>
               </mat-form-field>
-              <!-- Incomes from a saving were withdrawals, or the interest it earned -->
-              <ng-container *ngIf="!isExpense(row.category); else depositHint">
-                <mat-button-toggle-group class="direction-toggle" [value]="row.direction" [disabled]="moving" (change)="row.direction = $event.value">
-                  <mat-button-toggle [value]="directions.Withdrawal">{{'saving-direction.withdrawal' | translate}}</mat-button-toggle>
-                  <mat-button-toggle [value]="directions.Yield" *ngIf="canYield(row)">{{'saving-direction.yield' | translate}}</mat-button-toggle>
-                </mat-button-toggle-group>
-                <p class="hint">{{'move-to-saving.income-hint' | translate}}</p>
-              </ng-container>
-              <ng-template #depositHint>
-                <p class="hint">{{'move-to-saving.expense-hint' | translate}}</p>
-              </ng-template>
+              <!-- What the checked movements are in the saving -->
+              <mat-button-toggle-group class="direction-toggle" [value]="row.direction" [disabled]="moving" (change)="row.direction = $event.value">
+                <mat-button-toggle [value]="directions.Deposit">{{'saving-direction.deposit' | translate}}</mat-button-toggle>
+                <mat-button-toggle [value]="directions.Withdrawal">{{'saving-direction.withdrawal' | translate}}</mat-button-toggle>
+                <mat-button-toggle [value]="directions.Yield" *ngIf="canYield(row)">{{'saving-direction.yield' | translate}}</mat-button-toggle>
+              </mat-button-toggle-group>
+              <p class="hint">{{'move-to-saving.direction-hint' | translate}}</p>
+              <!-- Everything checked: unchecking leaves those movements to move them later to another saving -->
+              <section class="movements" *ngIf="(row.movements?.length ?? 0) > 0">
+                <app-search-box class="movement-search" *ngIf="(row.movements?.length ?? 0) > 5"
+                  [value]="row.movementSearch" (valueChange)="row.movementSearch = $event"
+                  label="search-messages.description-amount-label"
+                  [count]="visibleMovements(row).length" [numberType]="numberType">
+                </app-search-box>
+                <mat-checkbox class="check-all" color="primary" [checked]="allChecked(row)" [indeterminate]="someChecked(row)"
+                  [disabled]="moving || visibleMovements(row).length === 0" (change)="toggleAll(row)">
+                  {{(allChecked(row) ? 'move-to-saving.uncheck-all' : 'move-to-saving.check-all') | translate}}
+                </mat-checkbox>
+                <article class="movement-line" *ngFor="let movement of visibleMovements(row); trackBy: trackById" [class.unchecked]="!row.checked.has(movement.id!)">
+                  <mat-checkbox color="primary" [checked]="row.checked.has(movement.id!)" [disabled]="moving"
+                    (change)="toggleMovement(row, movement)" [attr.aria-label]="movement.memorandum"></mat-checkbox>
+                  <span class="movement-info" (click)="!moving && toggleMovement(row, movement)">
+                    <span class="movement-name">{{movement.memorandum || (row.category.name | translate)}}</span>
+                    <span class="movement-detail">{{movement.time | date: 'dd/MM/yyyy'}}</span>
+                  </span>
+                  <span class="movement-amount">{{movement.amount | number: '' : numberType}}</span>
+                </article>
+              </section>
             </section>
           </article>
-          <button mat-button color="primary" type="button" class="show-all" *ngIf="!showAll" (click)="showAll = true">
+          <button mat-button color="primary" type="button" class="show-all" *ngIf="!showAll && !searching" (click)="showAll = true">
             {{'move-to-saving.show-all' | translate}}
           </button>
         </mat-card>
@@ -114,6 +162,11 @@
             {{'move-to-saving.confirm-button' | translate}}{{totalMovements ? ' (' + totalMovements + ')' : ''}}
           </button>
         </footer>
+        <!-- For who chose "Do not ask again" in the main screen -->
+        <button mat-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
+          <mat-icon>notifications_active</mat-icon>
+          {{'move-to-saving.restore' | translate}}
+        </button>
       </ng-template>
     </ng-template>
   </main>

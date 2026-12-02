@@ -19,4 +19,6 @@ export interface MovementForm {
   direction: FormControl<SavingDirection | null>
   // A yield that lost value: the amount is typed positive and stored negative
   isLoss: FormControl<boolean | null>
+  // Only when creating: it also creates a fixed movement that is reminded every month
+  repeats: FormControl<boolean | null>
 }
