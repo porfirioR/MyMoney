@@ -367,3 +367,23 @@ $properties: (top, bottom, left, right);
     }
   }
 }
+// Round category icon (colors from customColor), also used inside select options, which are drawn outside the components
+.category-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+
+  & .material-icons-outlined {
+    font-size: 18px;
+  }
+}
+
+.category-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

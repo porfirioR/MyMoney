@@ -29,9 +29,13 @@
         <ng-container *ngIf="!searching">
           <p class="tab-hint">{{'saving-messages.tab-hint' | translate}}</p>
           <!-- For who already registered savings as expenses or incomes -->
-          <a class="move-link" routerLink="move-to-saving">
-            <mat-icon>move_down</mat-icon>
-            {{'move-to-saving.link' | translate}}
+          <a class="move-link" matRipple routerLink="move-to-saving" [title]="'move-to-saving.title' | translate">
+            <mat-icon class="move-icon">move_down</mat-icon>
+            <span class="move-text">
+              <strong>{{'move-to-saving.title' | translate}}</strong>
+              <span>{{'move-to-saving.link' | translate}}</span>
+            </span>
+            <mat-icon class="move-arrow">chevron_right</mat-icon>
           </a>
         </ng-container>
         <p class="tab-hint" *ngIf="searching && visibleSaving.length === 0">{{'search-messages.no-results-tab' | translate}}</p>

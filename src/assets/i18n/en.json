@@ -388,7 +388,7 @@
   },
   "move-to-saving": {
     "title": "Move to savings",
-    "link": "Did you register savings as expenses or incomes? Move them to Savings",
+    "link": "Did you record savings as expenses or incomes? Move them here",
     "notice": "Did you register your savings or investments as expenses or incomes? You can now move them to Savings so they do not count as expenses.",
     "review": "Review",
     "dismiss": "Do not ask again",
