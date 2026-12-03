@@ -62,7 +62,7 @@
         </button>
       </section>
       <!-- Budget and fixed movements side by side, with short texts when both are shown -->
-      <div class="notices" *ngIf="budgetsOver > 0 || budgetsNear > 0 || pendingRecurring.length > 0">
+      <div class="notices" [class.compact]="compactNotices" *ngIf="budgetsOver > 0 || budgetsNear > 0 || pendingRecurring.length > 0">
       <!-- Only shown when a budget needs attention; it opens the expense report of the month -->
       <a class="budget-alert" *ngIf="budgetsOver > 0 || budgetsNear > 0"
         [class.over]="budgetsOver > 0"

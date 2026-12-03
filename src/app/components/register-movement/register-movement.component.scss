@@ -88,15 +88,18 @@
   margin: 0 0 1rem;
 }
 
+// The icon keeps its width and stays on the first line when the text wraps
 .repeat-hint {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.375rem;
   margin: 0.25rem 0 1rem;
   font-size: 12px;
+  line-height: 18px;
   color: var(--text-secondary);
 
   & .mat-icon {
+    flex-shrink: 0;
     font-size: 18px;
     width: 18px;
     height: 18px;

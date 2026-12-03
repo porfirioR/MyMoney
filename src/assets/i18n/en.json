@@ -18,7 +18,6 @@
   "Mutual fund": "Mutual fund",
   "Difference": "Difference",
   "Search": "Search",
-  "My Money": "My Money",
   "Memorandum": "Memorandum",
   "Memorandum:": "Memorandum:",
   "Cancel": "Cancel",
@@ -486,10 +485,9 @@
   },
   "recurring-messages": {
     "title": "Fixed movements",
-    "intro": "What repeats every month (rent, salary, internet). We remind you on the main screen and you load it with one tap, reviewing the amount first.",
+    "intro": "What repeats every month (rent, salary, internet). We remind you on the main screen and you load it with one tap, reviewing the amount first. To add one, check \"Repeats every month\" when you register a movement.",
     "empty": "You have no fixed movements yet. When you add a movement, check \"Repeats every month\".",
-    "add": "Add fixed movement",
-    "every-month": "Every month, on day {{day}}",
+    "every-month": "On day {{day}} of every month",
     "paused-label": "Paused",
     "skipped-label": "Not this month",
     "unskip": "Remind me this month",
@@ -503,8 +501,7 @@
     "deleted": "The fixed movement was deleted",
     "edit-title": "Edit fixed movement",
     "day": "Day of the month",
-    "day-hint": "If the month does not have that day (for example 31 in February or April), its last day is used",
-    "edit-hint": "The change applies to the next months: the movements you already loaded stay as they are.",
+    "day-hint": "In shorter months, the last day.",
     "updated": "The fixed movement was updated",
     "repeats": "Repeats every month",
     "repeats-hint": "Every month we will remind you to load it on day {{day}} (or the last day of shorter months). You can change it in Fixed movements.",
@@ -514,9 +511,25 @@
     "pending-one-short": "1 fixed to load",
     "pending-many-short": "{{count}} fixed to load",
     "load-title": "Fixed movements of {{month}}",
-    "load-intro": "Review the amounts and uncheck the ones that do not apply. \"Not this month\" stops reminding you until next month; you can undo it in Fixed movements.",
+    "load-intro": "Review the amounts and uncheck the ones that do not apply.",
     "skip": "Not this month",
     "load-button": "Load ({{count}})",
-    "loaded": "{{count}} movements were loaded"
+    "loaded": "{{count}} movements were loaded",
+    "rule-days-before": "We remind you from {{days}} days before that date, never for future months.",
+    "rule-past": "If a previous month is still missing, it is reminded too (at most from the month before you marked it).",
+    "rule-loaded": "The change applies from now on: what you already loaded stays the same.",
+    "skip-title": "Do not load it this month: stops reminding you until next month. You can undo it in Fixed movements.",
+    "detail-label": "Fixed movement:"
+  },
+  "about-messages": {
+    "description": "MyMoney is an app to record your incomes, expenses and savings, organize them by category and see where your money goes with monthly and annual reports, budgets, fixed movements and related movements.",
+    "since": "Personal project in development since {{year}}.",
+    "share-title": "Share MyMoney",
+    "share-hint": "Scan the code to open the app on another phone.",
+    "qr-alt": "QR code to open MyMoney",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copy-error": "It could not be copied: select the link and copy it by hand",
+    "link": "Link"
   }
 }

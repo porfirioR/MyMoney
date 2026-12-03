@@ -22,7 +22,7 @@ export class MovementService {
     const [startTime, endTime] = this.getDateTimeRange(month, year)
 
     const ref = query(this.getReference(category), where('time', '>=', startTime), where('time', '<=', endTime), orderBy('time'))
-    return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' })
+    return this.read(ref as Query<MovementModel>)
   }
 
   public getBySelectedYear = (category: CategoryType, year: number): Observable<MovementModel[]> => {
@@ -34,7 +34,7 @@ export class MovementService {
     const endTime = endDate.getTime()
 
     const ref = query(this.getReference(category), where('time', '>=', startTime), where('time', '<=', endTime), orderBy('time'))
-    return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' })
+    return this.read(ref as Query<MovementModel>)
   }
 
   public create = (model: MovementModel): Promise<DocumentReference> => {
@@ -93,19 +93,19 @@ export class MovementService {
     const endTime = endDate.getTime()
 
     const ref = query(this.getReference(category), where('time', '>=', startTime), where('time', '<=', endTime), orderBy('time'))
-    return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' })
+    return this.read(ref as Query<MovementModel>)
   }
 
   // Every saving movement up to the given time (all of them without it): balances add up every movement since the first one
   public getSavingsUntil = (endTime?: number): Observable<MovementModel[]> => {
     const constraints: QueryConstraint[] = endTime === undefined ? [] : [where('time', '<=', endTime)]
     const ref = query(this.getReference(CategoryType.saving), ...constraints, orderBy('time'))
-    return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' }).pipe(take(1))
+    return this.read(ref as Query<MovementModel>).pipe(take(1))
   }
 
   public getMovementsByCategoryId = (category: CategoryType, categoryId: string): Observable<MovementModel[]> => {
     const ref = query(this.getReference(category), where('categoryId', '==', categoryId), orderBy('time'))
-    return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' })
+    return this.read(ref as Query<MovementModel>)
   }
 
   public getMovementDocumentReferenceById = (type: CategoryType, id: string): DocumentReference<DocumentData> =>
@@ -121,7 +121,7 @@ export class MovementService {
     const requests$: Observable<MovementModel[]>[] = []
     for (let i = 0; i < ids.length; i += chunkSize) {
       const ref = query(this.getReference(category), where(documentId(), 'in', ids.slice(i, i + chunkSize)))
-      requests$.push(collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' }).pipe(take(1)))
+      requests$.push(this.read(ref as Query<MovementModel>).pipe(take(1)))
     }
     return combineLatest(requests$).pipe(map(x => x.flat()))
   }
@@ -160,7 +160,7 @@ export class MovementService {
         constraints.push(where('time', '>=', request.startTime), where('time', '<=', request.endTime))
       }
       const ref = query(this.getReference(type), ...constraints, orderBy('time'))
-      return collectionData<MovementModel>(ref as Query<MovementModel>, { idField: 'id' }).pipe(take(1))
+      return this.read(ref as Query<MovementModel>).pipe(take(1))
     }
     return combineLatest(types.map(byType)).pipe(map(x => x.flat()))
   }
@@ -174,6 +174,15 @@ export class MovementService {
     endDate.setHours(23, 59, 59)
     return [startDate.getTime(), endDate.getTime()]
   }
+
+  // Movements store the icon their category had when they were saved: they show the current one, so changing
+  // the icon of a category (Premios, for example) also changes it in the movements registered before
+  private read = (ref: Query<MovementModel>): Observable<MovementModel[]> =>
+    collectionData<MovementModel>(ref, { idField: 'id' }).pipe(map(movements => {
+      const icons = new Map(this.userService.getAllCategories().map(x => [x.id, x.icon]))
+      movements.forEach(x => x.icon = icons.get(x.categoryId) ?? x.icon)
+      return movements
+    }))
 
   private getDateTimeRange = (month: number, year: number): [number, number] => {
     const startDate = new Date(year, month, 1)

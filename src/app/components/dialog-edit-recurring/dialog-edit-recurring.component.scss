@@ -1,7 +1,27 @@
-.hint {
-  margin: 1rem 0 0;
+// One short line per rule, each with its icon
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 12px;
+  line-height: 16px;
   color: var(--text-secondary);
+
+  & li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  & .mat-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
 }
 
 // Legacy mat-dialog-actions pulls itself 24px down: the buttons keep the same space below as the title above

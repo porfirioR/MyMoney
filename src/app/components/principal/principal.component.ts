@@ -19,7 +19,7 @@ import { RecurringMovementModel } from '../../models/recurring-movement.model';
 import { RecurringMovementService } from '../../services/recurring-movement.service';
 import { CategoryType } from '../../enums/category-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
-import { environment } from '../../../environments/environment';
+import { APP_NAME } from '../../constants/app.constants';
 
 @Component({
   selector: 'app-principal',
@@ -41,7 +41,7 @@ export class PrincipalComponent implements OnInit {
   // Every category (also hidden ones) so old movements still show their name
   protected categories: CategoryModel[] = []
   protected categoryType = CategoryType
-  protected title = environment.title
+  protected title = APP_NAME
   protected numberType = NumberType.English
   // Expense categories over or close to their monthly budget; the alert only shows when one of them is above 0
   protected budgetsOver = 0

@@ -45,8 +45,38 @@ label ~ p {
   }
 }
 
-.notice-arrow {
+// Icons of the notices at the size of the text, so the text keeps the space when two notices share a line
+.notices .mat-icon {
   flex-shrink: 0;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.notices .notice-arrow {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+// Two notices side by side: less padding and a slightly smaller text, so each short text fits in one line
+.notices.compact {
+  & > .budget-alert,
+  & > .recurring-alert {
+    gap: 0.375rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+    font-size: 13px;
+  }
+
+  & span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .notice-arrow {
+    margin-left: -0.125rem;
+  }
 }
 
 .budget-alert {

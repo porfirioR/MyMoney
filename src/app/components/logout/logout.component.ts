@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { environment } from '../../../environments/environment';
+import { APP_NAME } from '../../constants/app.constants';
 
 @Component({
   selector: 'app-logout',
@@ -10,7 +11,7 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./logout.component.scss']
 })
 export class LogoutComponent {
-  protected title = environment.title
+  protected title = APP_NAME
   protected isLoading = false
 
   constructor(

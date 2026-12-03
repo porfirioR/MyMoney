@@ -16,7 +16,7 @@ import { AboutUsComponent } from './components/about-us/about-us.component';
 import { ConfigurationComponent } from './components/configuration/configuration.component';
 import { AnnualReportComponent } from './components/annual-report/annual-report.component';
 import { UserGuard } from './guards/user.guard';
-import { environment } from '../environments/environment';
+import { APP_NAME } from './constants/app.constants';
 import { RelatedMovementsComponent } from './components/related-movements/related-movements.component';
 import { UpsertRelatedMovementComponent } from './components/upsert-related-movement/upsert-related-movement.component';
 import { ConfigResolver } from './resolvers/config.resolver';
@@ -26,7 +26,7 @@ const routes: Routes = [
     path: '',
     component: PrincipalComponent,
     canActivate: [UserGuard],
-    title: environment.title
+    title: APP_NAME
   },
   {
     path: 'category',

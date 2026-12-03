@@ -1,6 +1,6 @@
 {
-  "name": "My Money",
-  "short_name": "My Money",
+  "name": "MyMoney",
+  "short_name": "MyMoney",
   "background_color": "#303030",
   "display": "standalone",
   "scope": "./",

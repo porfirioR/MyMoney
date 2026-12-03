@@ -11,6 +11,8 @@ import { HelperService } from '../../services/helper.service';
 import { NavigationService } from '../../services/navigation.service';
 import { NotificationService } from '../../services/notification.service';
 import { MovementModel } from '../../models/movement.model';
+import { RecurringMovementModel } from '../../models/recurring-movement.model';
+import { RecurringMovementService } from '../../services/recurring-movement.service';
 import { NumberType } from '../../enums/number-type.enum';
 import { LanguageType } from '../../enums/language-type.enum';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
@@ -25,6 +27,8 @@ export class MovementDetailComponent implements OnInit {
   protected numberType = NumberType.English
   protected language = LanguageType.English
   protected relatedMovements: string[] = []
+  // The fixed movement that loaded it (or that it created)
+  protected recurring?: RecurringMovementModel
   protected load = false
   protected deleting = false
   private defaultColor = DEFAULT_ICON_COLOR
@@ -40,6 +44,7 @@ export class MovementDetailComponent implements OnInit {
     private relateMovementService: RelatedMovementService,
     private readonly navigationService: NavigationService,
     private readonly notificationService: NotificationService,
+    private readonly recurringMovementService: RecurringMovementService
   ) { }
 
   async ngOnInit(): Promise<void> {
@@ -62,6 +67,10 @@ export class MovementDetailComponent implements OnInit {
       movement.color = userCategory?.color ?? category?.color ?? this.defaultColor
       movement.backgroundColor = userCategory?.backgroundColor ?? category?.backgroundColor ?? this.defaultBackgroundColor
       this.relatedMovements = relatedMovements.filter(x => x.related.map(y => y.id).includes(movement.id!)).map(x => x.name!)
+      // Only when its fixed movement still exists; without it the detail is shown anyway
+      this.recurring = movement.recurringId
+        ? await this.recurringMovementService.get(movement.recurringId).catch(() => undefined)
+        : undefined
       this.movement = movement
       this.load = true
     } catch (e) {

@@ -1,5 +1,5 @@
 ![Logo](/src/assets/img/project-image.png)
-# My Money
+# MyMoney
 [Web Aplication](https://mymoney-993366.web.app/)
 ## Skills
 HTML, Typescript, CSS

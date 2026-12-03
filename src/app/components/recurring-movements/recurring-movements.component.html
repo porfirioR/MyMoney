@@ -1,6 +1,6 @@
 <app-page-layout title="recurring-messages.title">
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
-  <main id="main" class="fab-space">
+  <main id="main">
     <p class="intro">{{'recurring-messages.intro' | translate}}</p>
     <app-skeleton *ngIf="loading" [cards]="1" [lines]="4"></app-skeleton>
 
@@ -8,10 +8,6 @@
       <section class="empty-state" *ngIf="recurring.length === 0; else list">
         <mat-icon class="empty-icon">event_repeat</mat-icon>
         <p>{{'recurring-messages.empty' | translate}}</p>
-        <button mat-flat-button color="primary" type="button" (click)="add()" [title]="'recurring-messages.add' | translate">
-          <mat-icon>add</mat-icon>
-          {{'recurring-messages.add' | translate}}
-        </button>
       </section>
 
       <ng-template #list>
@@ -26,7 +22,8 @@
             <span class="info">
               <span class="name">{{(item.memorandum || getCategory(item)?.name || '') | translate}}</span>
               <span class="detail">
-                {{'recurring-messages.every-month' | translate: { day: item.day } }}
+                <!-- "El día 25 de cada mes", with the day in bold -->
+                <span [innerHTML]="'recurring-messages.every-month' | translate: { day: '<strong>' + item.day + '</strong>' }"></span>
                 <span class="paused-chip" *ngIf="!item.active">{{'recurring-messages.paused-label' | translate}}</span>
                 <span class="paused-chip" *ngIf="item.active && isSkipped(item)">{{'recurring-messages.skipped-label' | translate}}</span>
               </span>
@@ -63,8 +60,6 @@
       </button>
     </ng-template>
   </mat-menu>
-
-  <button mat-fab color="primary" class="btn-add" (click)="add()" [disabled]="loading" [title]="'recurring-messages.add' | translate">
-    <mat-icon>add</mat-icon>
-  </button>
+  <!-- No add button: a fixed movement is born from a movement ("Repeats every month" when registering it),
+       so this screen only manages the existing ones and never registers a movement by itself -->
 </app-page-layout>

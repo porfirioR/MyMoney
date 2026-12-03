@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { environment } from '../environments/environment';
+import { APP_NAME } from './constants/app.constants';
 import { LanguageType } from './enums/language-type.enum';
 import { LanguageService } from './services/language.service';
 import { ThemeService } from './services/theme.service';
@@ -12,7 +12,7 @@ import { AppUpdateService } from './services/app-update.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  protected title = environment.title
+  protected title = APP_NAME
 
   // ThemeService is injected here so the saved theme is applied before the first screen renders
   constructor(

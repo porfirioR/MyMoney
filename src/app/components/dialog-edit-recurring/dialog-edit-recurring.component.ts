@@ -16,6 +16,7 @@ import { UserService } from '../../services/user.service';
 })
 export class DialogEditRecurringComponent {
   protected days = Array.from({ length: 31 }, (_, i) => i + 1)
+  protected remindDaysBefore = RecurringMovementService.remindDaysBefore
   protected mask = 'separator.0'
   protected thousandSeparator = '.'
   protected saving = false
