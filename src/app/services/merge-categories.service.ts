@@ -94,7 +94,8 @@ export class MergeCategoriesService {
     return moved
   }
 
-  // Colors are saved in the data of the user (user_categories); the budget too when the target had none
+  // Colors and position are saved in the data of the user (user_categories): the target takes the place of the
+  // deleted one in the list, so the order is not lost; the budget too when the target had none
   private copyColors = async (source: CategoryModel, target: CategoryModel): Promise<void> => {
     const userCategory = this.userService.getUserCategories().find(x => x.categoryId === target.id)
     const request = new UserCategoryModel(
@@ -105,7 +106,7 @@ export class MergeCategoriesService {
       undefined,
       source.color ?? target.color,
       source.backgroundColor ?? target.backgroundColor,
-      userCategory?.order ?? target.order ?? 0,
+      source.order ?? userCategory?.order ?? target.order ?? 0,
       target.budget ?? source.budget ?? null
     )
     const reference = await this.userCategoryService.upsertCategory(request)
@@ -116,6 +117,7 @@ export class MergeCategoriesService {
     target.color = request.color
     target.backgroundColor = request.backgroundColor
     target.budget = request.budget ?? null
+    target.order = request.order
   }
 
   // Only the ones left empty; returns the names of the ones kept
