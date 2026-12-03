@@ -1,9 +1,9 @@
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseChartDirective } from 'ng2-charts';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { combineLatest, skip, take } from 'rxjs';
+import { catchError, combineLatest, map, Observable, of, skip, take, tap } from 'rxjs';
 import { ChartConfiguration } from 'chart.js';
 import { LanguageType } from '../../enums/language-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
@@ -19,12 +19,20 @@ import { NotificationService } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatExpansionPanel } from '@angular/material/expansion';
 import { RelatedMovementService } from '../../services/related-movement.service';
 import { RegisterMovementComponent } from '../register-movement/register-movement.component';
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component';
 import { HelperService } from '../../services/helper.service';
 import { SavingTotalsModel } from '../../models/saving-totals.model';
 import { SearchHelper } from '../../services/search.helper';
+import { ComparisonHelper, ComparisonModel } from '../../services/comparison.helper';
+
+// Incomes and expenses of the whole year before: the totals are cut at the same day, the bars use every month
+interface PreviousYearModel {
+  expense: MovementModel[]
+  income: MovementModel[]
+}
 
 @Component({
   selector: 'app-annual-report',
@@ -38,7 +46,6 @@ export class AnnualReportComponent implements OnInit {
   protected greenColor = 'rgb(75, 192, 192)'
   protected neutralColor = 'var(--text-secondary)'
   protected savingColor = 'rgb(54, 162, 235)'
-  private savingBackgroundColor = 'rgba(54, 162, 235, 0.2)'
   protected incomeChartData: ChartConfiguration<'doughnut'>['data'] = {
     labels: [''],
     datasets: [
@@ -57,24 +64,14 @@ export class AnnualReportComponent implements OnInit {
       }
     ]
   }
-  protected monthsChartData: ChartConfiguration['data'] = {
+  // One bar per month with what was left (incomes - expenses): green to the right, red to the left
+  protected monthsChartData: ChartConfiguration<'bar'>['data'] = {
     labels: Object.keys(MonthType).filter((v) => isNaN(Number(v))).map(x => this.translateService.instant(x)),
-    datasets: [{
-      type: 'bar',
-      label: this.translateService.instant(CategoryType.expense),
-      data: [],
-      borderColor: this.redColor,
-      backgroundColor: 'rgba(255, 99, 132, 0.2)'
-    }, {
-      type: 'bar',
-      label: this.translateService.instant(CategoryType.income),
-      data: [],
-      borderColor: this.greenColor,
-      backgroundColor: 'rgba(75, 192, 192, 0.2)',
-      hoverBackgroundColor: this.greenColor,
-      hoverBorderColor: this.greenColor
-    }]
+    datasets: [{ data: [], label: '' }]
   }
+  // Incomes and expenses of each month, for the tooltip of its bar
+  private monthTotals: { income: number, expense: number }[] = []
+  private chartLocale: string = NumberType.English
   protected globalChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
     datasets: [
@@ -128,24 +125,46 @@ export class AnnualReportComponent implements OnInit {
       }
     }
   }, true)
-  protected monthsChart = new ChartModel('scatter', [], {
+  protected monthsChart = new ChartModel('bar', [], {
     responsive: true,
+    indexAxis: 'y',
     scales: {
       x: {
-        beginAtZero: false
-      },
+        beginAtZero: true
+      }
     },
-    indexAxis: 'y',
     plugins: {
       legend: {
-        position: 'top',
+        display: false
       },
       title: {
         display: true,
-        text: this.translateService.instant('Chart separated by months')
+        text: this.translateService.instant('months-chart.title')
+      },
+      subtitle: {
+        display: true,
+        text: this.translateService.instant('months-chart.subtitle'),
+        padding: { bottom: 8 }
+      },
+      tooltip: {
+        displayColors: false,
+        callbacks: {
+          // "Cobraste 22.200.000", "Gastaste 17.000.000", "Te quedaron 5.200.000"
+          label: (item) => {
+            const totals = this.monthTotals[item.dataIndex]
+            if (!totals) { return '' }
+            const format = (amount: number) => new Intl.NumberFormat(this.chartLocale).format(Math.abs(amount))
+            const left = totals.income - totals.expense
+            return [
+              this.translateService.instant('months-chart.income', { amount: format(totals.income) }),
+              this.translateService.instant('months-chart.expense', { amount: format(totals.expense) }),
+              this.translateService.instant(left >= 0 ? 'months-chart.left' : 'months-chart.short', { amount: format(left) })
+            ]
+          }
+        }
       }
     }
-  }, true)
+  }, false)
   protected incomeChart = new ChartModel('doughnut', [], { responsive: true }, true)
   protected expenseChart = new ChartModel('doughnut', [], { responsive: true }, true)
   protected loading: boolean = true
@@ -173,6 +192,17 @@ export class AnnualReportComponent implements OnInit {
   protected visibleSavingGroups: GroupMovementCategoryModel[] = []
   protected searchCount = 0
   protected searchTotal: number | null = null
+  // Against the year before: totals, each category and, if chosen, its bars by month
+  protected comparisons = new Map<string, ComparisonModel>()
+  protected incomeComparison?: ComparisonModel
+  protected expenseComparison?: ComparisonModel
+  protected savedComparison?: ComparisonModel
+  protected previousYearLabel = ''
+  // While the year runs: "Comparado con el mismo tramo de 2025 (1 ene – 3 dic)"
+  protected partialNote = ''
+  // The answer to "how did the year go?", in a few sentences above the charts
+  protected summaryLines: { text: string, good?: boolean, same?: boolean }[] = []
+  private previous?: { year: number, data: PreviousYearModel | null }
 
   constructor(
     private readonly movementService: MovementService,
@@ -190,6 +220,10 @@ export class AnnualReportComponent implements OnInit {
   }
 
   @ViewChildren(BaseChartDirective) private charts?: QueryList<BaseChartDirective>
+  // The details of each total, opened from the header (they are inside *ngIf, so read from the class)
+  @ViewChild('incomePanel') protected incomePanel?: MatExpansionPanel
+  @ViewChild('expensePanel') protected expensePanel?: MatExpansionPanel
+  @ViewChild('savingPanel') protected savingPanel?: MatExpansionPanel
   
   ngOnInit(): void {
     const currentYear = new Date().getFullYear()
@@ -208,7 +242,7 @@ export class AnnualReportComponent implements OnInit {
     return !this.savingTotals.isEmpty
   }
 
-  private subscribeMovements = (expense: MovementModel[], income: MovementModel[], savingsUntilYearEnd: MovementModel[]): void => {
+  private subscribeMovements = (expense: MovementModel[], income: MovementModel[], savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel | null): void => {
     this.expenseAmount = 0
     this.incomeAmount = 0
     this.balance = 0
@@ -217,7 +251,8 @@ export class AnnualReportComponent implements OnInit {
     this.prepareChartDataForExpenseCategory(expense)
     this.prepareChartDataForIncomeCategory(income)
     this.prepareSavings(saving, savingsUntilYearEnd)
-    this.prepareMonthsChartData(expense, income, saving)
+    this.prepareMonthsChartData(expense, income)
+    this.prepareComparison(savingsUntilYearEnd, previous)
     const labels = [this.translateService.instant(CategoryType.income), this.translateService.instant(CategoryType.expense)]
     const data = [this.incomeAmount, this.expenseAmount]
     // The third bar is what went to the savings (deposits - withdrawals)
@@ -274,33 +309,37 @@ export class AnnualReportComponent implements OnInit {
     })
   }
 
-  private prepareMonthsChartData = (expense: MovementModel[], income: MovementModel[], saving: MovementModel[]): void => {
-    const [expenseDataset, incomeDataset] = this.monthsChartData.datasets
-    const savingDataset = this.monthsChartData.datasets[2] ?? {
-      type: 'bar',
-      label: this.translateService.instant(CategoryType.saving),
-      data: [],
-      borderColor: this.savingColor,
-      backgroundColor: this.savingBackgroundColor,
-      hoverBackgroundColor: this.savingColor,
-      hoverBorderColor: this.savingColor
+  // "In which months did I fall short?": what was left each month (incomes - expenses), the current month stronger
+  private prepareMonthsChartData = (expense: MovementModel[], income: MovementModel[]): void => {
+    const now = new Date()
+    const currentMonth = this.year === now.getFullYear() ? now.getMonth() : -1
+    const sumOfMonth = (movements: MovementModel[], month: number): number => movements
+      .filter(x => { const date = new Date(x.time); return date.getFullYear() === this.year && date.getMonth() === month })
+      .reduce((total, x) => total + x.amount, 0)
+    this.monthTotals = []
+    const data: (number | null)[] = []
+    const colors: string[] = []
+    const borders: string[] = []
+    for (let month = 0; month < 12; month++) {
+      const totals = { income: sumOfMonth(income, month), expense: sumOfMonth(expense, month) }
+      this.monthTotals.push(totals)
+      // The months still to come of the current year have no bar
+      const future = this.year > now.getFullYear() || (currentMonth >= 0 && month > currentMonth)
+      const left = totals.income - totals.expense
+      data.push(future ? null : left)
+      const color = left >= 0 ? this.greenColor : this.redColor
+      colors.push(month === currentMonth ? color : color.replace('rgb(', 'rgba(').replace(')', ', 0.6)'))
+      borders.push(color)
     }
-    // The bar of the savings only shows when the year has some
-    this.monthsChartData.datasets = this.hasSavings ? [expenseDataset, incomeDataset, savingDataset] : [expenseDataset, incomeDataset]
-    Object.values(MonthType).filter((v) => !isNaN(Number(v))).map((x)  => {
-      const month = +x
-      const startDate = new Date(this.year, month, 1)
-      startDate.setHours(0, 0, 0)
-      const startTime = startDate.getTime()
-      const endDate = new Date(this.year, month + 1, 0)
-      endDate.setHours(23, 59, 59)
-      const endTime = endDate.getTime()
-      const incomeByMonth = income.filter(x => x.time >= startTime && x.time <= endTime)
-      const expensesByMonth = expense.filter(x => x.time >= startTime && x.time <= endTime)
-      this.monthsChartData.datasets[0].data[month] = expensesByMonth.reduce((a, b) => a + b.amount, 0)
-      this.monthsChartData.datasets[1].data[month] = incomeByMonth.reduce((a, b) => a + b.amount, 0)
-      savingDataset.data[month] = HelperService.getSavingTotals(saving.filter(x => x.time >= startTime && x.time <= endTime)).saved
-    })
+    this.monthsChartData.datasets = [{
+      data,
+      label: this.translateService.instant('months-chart.title'),
+      backgroundColor: colors,
+      hoverBackgroundColor: borders,
+      borderColor: borders,
+      borderWidth: data.map((_, month) => month === currentMonth ? 2 : 0),
+      borderRadius: 4
+    }]
   }
 
   // The URL follows the selected year, so reloading or going back keeps it
@@ -318,14 +357,111 @@ export class AnnualReportComponent implements OnInit {
       // Another year: the previous search would only show empty results. Reloads after editing or deleting keep it
       this.searchText = ''
     }
-    this.getMovementForCategoriesByYear(year).pipe(take(1)).subscribe({
-      next: ([expense, income, saving]) => this.subscribeMovements(expense, income, saving),
+    combineLatest([this.getMovementForCategoriesByYear(year).pipe(take(1)), this.getPreviousYear(year)]).pipe(take(1)).subscribe({
+      next: ([[expense, income, saving], previous]) => this.subscribeMovements(expense, income, saving, previous),
       error: (e) => {
         this.loading = false
         this.refreshing = false
         this.notificationService.error(e)
       }
     })
+  }
+
+  // Read once per year shown: reloads after editing reuse it. Without it the report still works
+  private getPreviousYear = (year: number): Observable<PreviousYearModel | null> => {
+    if (this.previous?.year === year) {
+      return of(this.previous.data)
+    }
+    return combineLatest([
+      this.movementService.getBySelectedYear(CategoryType.expense, year - 1).pipe(take(1)),
+      this.movementService.getBySelectedYear(CategoryType.income, year - 1).pipe(take(1))
+    ]).pipe(
+      take(1),
+      map(([expense, income]): PreviousYearModel | null => ({ expense, income })),
+      tap(data => this.previous = { year, data }),
+      catchError(() => of(null))
+    )
+  }
+
+  // The savings of the year before come from the same reading (every saving up to the end of this year)
+  private prepareComparison = (savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel | null): void => {
+    this.comparisons = new Map()
+    this.incomeComparison = this.expenseComparison = this.savedComparison = undefined
+    this.partialNote = ''
+    this.summaryLines = []
+    if (previous) {
+      this.compareWithPreviousYear(savingsUntilYearEnd, previous)
+    }
+    // The groups are sorted by amount: the first one is the biggest expense
+    const biggest = this.expenseGroupMovementCategoryModel[0]
+    if (biggest) {
+      this.summaryLines.push({ text: this.translateService.instant('compare-messages.biggest-expense', {
+        category: this.translateService.instant(biggest.categoryName),
+        amount: ComparisonHelper.rounded(biggest.amount, this.numberType)
+      }) })
+    }
+  }
+
+  private compareWithPreviousYear = (savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel): void => {
+    const period = ComparisonHelper.previousYear(this.year)
+    this.previousYearLabel = String(this.year - 1)
+    if (period.tooEarly) {
+      this.summaryLines.push({ text: this.translateService.instant('compare-messages.too-early-year') })
+      return
+    }
+    if (period.partial) {
+      this.partialNote = this.translateService.instant('compare-messages.partial-year', {
+        year: this.year - 1,
+        start: ComparisonHelper.dayName(period.date, this.language),
+        end: ComparisonHelper.dayName(period.cutDate, this.language)
+      })
+    }
+    const inPeriod = (x: MovementModel) => x.time >= period.start && x.time <= period.end
+    const before: Record<string, MovementModel[]> = {
+      [CategoryType.expense]: previous.expense.filter(inPeriod),
+      [CategoryType.income]: previous.income.filter(inPeriod),
+      [CategoryType.saving]: savingsUntilYearEnd.filter(inPeriod)
+    }
+    // Same order as the main screen: incomes, expenses, savings
+    const now: [CategoryType, GroupMovementCategoryModel[], number][] = [
+      [CategoryType.income, this.incomeGroupMovementCategoryModel, this.incomeAmount],
+      [CategoryType.expense, this.expenseGroupMovementCategoryModel, this.expenseAmount],
+      [CategoryType.saving, this.savingGroupMovementCategoryModel, this.savingTotals.saved]
+    ]
+    const results = now.map(([type, groups, amount]) => {
+      const previousTotals = ComparisonHelper.totalsByCategory(before[type])
+      groups.forEach(group => {
+        const comparison = ComparisonHelper.compare(group.amount, previousTotals.get(group.categoryId!) ?? 0, type)
+        if (comparison && group.categoryId) {
+          this.comparisons.set(group.categoryId, comparison)
+        }
+      })
+      const total = ComparisonHelper.compare(amount, ComparisonHelper.total(before[type], type), type)
+      if (total) {
+        const currentTotals = new Map(groups.map(x => [x.categoryId!, x.amount]))
+        const causeId = ComparisonHelper.cause(currentTotals, previousTotals, total.kind)
+        const cause = causeId ? this.userService.getAllCategories().find(x => x.id === causeId)?.name : undefined
+        this.summaryLines.push({
+          text: ComparisonHelper.sentence(
+            (key, params) => this.translateService.instant(key, params),
+            total, type, period.partial ? 'partial-year' : 'closed', String(this.year), String(this.year - 1),
+            cause ? this.translateService.instant(cause) : undefined,
+            ComparisonHelper.rounded(amount, this.numberType)
+          ),
+          good: total.good,
+          same: total.kind === 'same'
+        })
+      }
+      return total
+    })
+    ;[this.incomeComparison, this.expenseComparison, this.savedComparison] = results
+  }
+
+  // A total of the header opens its details below and scrolls to them
+  protected openDetails = (panel: MatExpansionPanel | undefined, id: string): void => {
+    if (!panel) { return }
+    panel.open()
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   protected onSearch = (text: string): void => {
@@ -417,7 +553,8 @@ export class AnnualReportComponent implements OnInit {
 
   // Ticks and tooltips of every chart use the configured number format
   private setChartsLocale = (locale: string): void => {
-    [this.globalChart, this.monthsChart, this.incomeChart, this.expenseChart].forEach(x => x.chartOptions = { ...x.chartOptions, locale })
+    this.chartLocale = locale
+    ;[this.globalChart, this.monthsChart, this.incomeChart, this.expenseChart].forEach(x => x.chartOptions = { ...x.chartOptions, locale })
   }
 
   // Incomes and expenses are shown positive; savings with their effect on the balance

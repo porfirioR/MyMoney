@@ -8,11 +8,11 @@
   "expense": "gasto",
   "Savings": "Ahorros",
   "saving": "ahorro",
-  "Home savings": "Ahorro en casa",
+  "Home savings": "En casa",
   "Free savings": "Ahorro libre",
   "Rotating savings": "Rueda de ahorro",
-  "Stocks and bonds": "Acciones y bonos",
-  "Scheduled savings": "Ahorro programado",
+  "Stocks and bonds": "Acciones",
+  "Scheduled savings": "Programado",
   "Fixed-term deposit": "Plazo fijo",
   "CDA": "CDA",
   "Mutual fund": "Fondo mutuo",
@@ -104,18 +104,18 @@
   "Christmas bonus": "Aguinaldo",
   "Freelance": "Honorarios",
   "Interest": "Intereses",
-  "Rent income": "Alquiler cobrado",
-  "Gifts received": "Regalos recibidos",
+  "Rent income": "Alquiler",
+  "Gifts received": "Regalos",
   "Fuel": "Combustible",
   "Insurance": "Seguros",
   "Loan payments": "Cuotas de préstamos",
   "Children": "Hijos",
   "Pension": "Jubilación",
   "Family support": "Ayuda familiar",
-  "Emergency fund": "Fondo de emergencia",
-  "Foreign currency": "Dólares y otras monedas",
-  "Cryptocurrencies": "Criptomonedas",
-  "Retirement fund": "Fondo para la jubilación",
+  "Emergency fund": "Emergencias",
+  "Foreign currency": "Dólares",
+  "Cryptocurrencies": "Cripto",
+  "Retirement fund": "Jubilación",
   "List position": "Posición en la lista",
   "list-position-hint": "Número menor = aparece más arriba. Las nuevas se agregan al final",
   "Choose an icon": "Elegí un ícono",
@@ -296,7 +296,15 @@
     "report-button": "Ver el reporte de ahorros del mes",
     "details": "Detalles de ahorros",
     "balance-at-year-end": "Tenías ahorrado al 31/12/{{year}}",
-    "balance-at-end": "Saldo al cierre"
+    "balance-at-end": "Saldo al cierre",
+    "closes-label": "Se terminó este ahorro (te devolvieron todo)",
+    "closes-loading": "Calculando cuánto tenías guardado…",
+    "closes-hint-amount": "Poné todo lo que te devolvieron, con el interés incluido. Tenías guardado {{balance}}.",
+    "closes-hint-gain": "Tenías guardado {{balance}}, así que ganó {{yield}}. Se carga solo como rendimiento.",
+    "closes-hint-loss": "Tenías guardado {{balance}}, así que perdió {{yield}}. Se carga solo como pérdida.",
+    "closes-hint-same": "Tenías guardado {{balance}}: te devolvieron lo mismo, no ganó nada.",
+    "yields-earned": "Tus ahorros ganaron",
+    "yields-lost": "Tus ahorros perdieron"
   },
   "budget-messages": {
     "label": "Presupuesto mensual (opcional)",
@@ -541,5 +549,71 @@
     "copied": "Enlace copiado",
     "copy-error": "No se pudo copiar: seleccioná el enlace y copialo a mano",
     "link": "Enlace"
+  },
+  "compare-messages": {
+    "words": {
+      "same": "casi lo mismo que",
+      "up-little": "un poco más que",
+      "up-quite": "bastante más que",
+      "almost-double": "casi el doble que",
+      "double": "el doble que",
+      "times": "{{times}} veces más que",
+      "down-little": "un poco menos que",
+      "down-quite": "bastante menos que",
+      "less-half": "menos de la mitad que"
+    },
+    "sentence": {
+      "expense": {
+        "closed": "En {{current}} gastaste {{words}} en {{period}}",
+        "partial-month": "Hasta hoy gastaste {{words}} a esta altura de {{period}}",
+        "partial-year": "En lo que va de {{current}} gastaste {{words}} en el mismo tramo de {{period}}"
+      },
+      "income": {
+        "closed": "En {{current}} cobraste {{words}} en {{period}}",
+        "partial-month": "Hasta hoy cobraste {{words}} a esta altura de {{period}}",
+        "partial-year": "En lo que va de {{current}} cobraste {{words}} en el mismo tramo de {{period}}"
+      },
+      "saving": {
+        "closed": "En {{current}} guardaste {{words}} en {{period}}",
+        "partial-month": "Hasta hoy guardaste {{words}} a esta altura de {{period}}",
+        "partial-year": "En lo que va de {{current}} guardaste {{words}} en el mismo tramo de {{period}}"
+      }
+    },
+    "because": ", sobre todo por {{category}}",
+    "amounts": "{{currentName}}: {{current}} · {{period}}: {{previous}}",
+    "chip": "{{words}} en",
+    "too-early-month": "Recién empieza el mes, todavía es pronto para comparar.",
+    "too-early-year": "Recién empieza el año, todavía es pronto para comparar.",
+    "partial-year": "Comparado con el mismo tramo de {{year}} ({{start}} – {{end}}).",
+    "biggest-expense": "Tu mayor gasto fue {{category}} ({{amount}}).",
+    "summary-title": "Resumen",
+    "amounts-partial": "Hasta hoy: {{current}} · Mismo tramo de {{periodName}}: {{previous}}"
+  },
+  "months-chart": {
+    "title": "¿Cuánto te quedó cada mes?",
+    "subtitle": "Lo que cobraste menos lo que gastaste. En rojo, los meses que gastaste más de lo que cobraste",
+    "income": "Cobraste: {{amount}}",
+    "expense": "Gastaste: {{amount}}",
+    "left": "Te quedó: {{amount}}",
+    "short": "Te faltó: {{amount}}"
+  },
+  "merge-messages": {
+    "title": "Unir categorías",
+    "link": "¿Creaste categorías que ahora ya existen? Pasá sus movimientos y borralas",
+    "intro": "Marcá tus categorías repetidas y elegí a cuál pasan sus movimientos, por ejemplo \"Super\" a \"Supermercado\". Los movimientos mantienen su fecha, monto, memorándum y grupos.",
+    "empty": "No tenés categorías propias de este tipo.",
+    "count": "{{count}} movimientos",
+    "count-one": "1 movimiento",
+    "target": "Pasar a",
+    "confirm-title": "Unir categorías",
+    "confirm-message": "Se van a pasar {{count}} movimientos a las categorías elegidas. ¿Continuar?",
+    "confirm-button": "Unir",
+    "done": "{{count}} movimientos cambiaron de categoría.",
+    "delete-question": "¿Borrar tus categorías que quedaron vacías? Solo se borran si no les quedó ningún movimiento.",
+    "delete-button": "Borrar categorías vacías",
+    "delete-title": "Borrar categorías",
+    "delete-message": "Se van a borrar estas categorías: {{names}}. No se puede deshacer. ¿Continuar?",
+    "delete-one": "Borrar categoría",
+    "deleted-one": "La categoría fue borrada"
   }
 }

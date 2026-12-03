@@ -38,9 +38,9 @@ import { CategoryRowComponent } from './components/category-row/category-row.com
 import { UpsertCategoryComponent } from './components/upsert-category/upsert-category.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RegisterMovementComponent } from './components/register-movement/register-movement.component';
-import { initializeApp,provideFirebaseApp } from '@angular/fire/app';
+import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { provideAuth,getAuth } from '@angular/fire/auth';
-import { provideFirestore,getFirestore } from '@angular/fire/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, provideFirestore } from '@angular/fire/firestore';
 import { LoginComponent } from './components/login/login.component';
 import { MovementComponent } from './components/movement/movement.component';
 
@@ -49,6 +49,7 @@ import localeEn from '@angular/common/locales/en';
 import { registerLocaleData } from '@angular/common'
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
 import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
+import { MergeCategoriesComponent } from './components/merge-categories/merge-categories.component';
 import { DialogDeleteComponent } from './components/dialog-delete/dialog-delete.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { BackupComponent } from './components/backup/backup.component';
@@ -79,6 +80,7 @@ import { PageTitleStrategyService } from './services/page-title-strategy.service
 import { PageLayoutComponent } from './components/page-layout/page-layout.component';
 import { SkeletonComponent } from './components/skeleton/skeleton.component';
 import { SearchBoxComponent } from './components/search-box/search-box.component';
+import { ComparisonChipComponent } from './components/comparison-chip/comparison-chip.component';
 import { RecurringMovementsComponent } from './components/recurring-movements/recurring-movements.component';
 import { DialogLoadRecurringComponent } from './components/dialog-load-recurring/dialog-load-recurring.component';
 import { DialogEditRecurringComponent } from './components/dialog-edit-recurring/dialog-edit-recurring.component';
@@ -90,6 +92,7 @@ registerLocaleData(localeEn, 'en')
 @NgModule({
   declarations: [
     MoveToSavingComponent,
+    MergeCategoriesComponent,
     AppComponent,
     PrincipalComponent,
     SelectYearMonthComponent,
@@ -118,6 +121,7 @@ registerLocaleData(localeEn, 'en')
     PageLayoutComponent,
     SkeletonComponent,
     SearchBoxComponent,
+    ComparisonChipComponent,
     RecurringMovementsComponent,
     DialogLoadRecurringComponent,
     DialogEditRecurringComponent
@@ -169,7 +173,9 @@ registerLocaleData(localeEn, 'en')
     NgxMaskPipe,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
-    provideFirestore(() => getFirestore()),
+    // The data stays in the browser: reloading asks the server only for what changed (fewer reads), and it works offline.
+    // Several tabs open share the same cache
+    provideFirestore(() => initializeFirestore(getApp(), { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })),
     StoreModule.forRoot({}, {}),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !environment.production })
   ],

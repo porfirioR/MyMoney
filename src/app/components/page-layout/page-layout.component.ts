@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, Output, ViewChild } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 
 // Shared toolbar for every screen: side menu screens show the menu button, inner screens show a back button.
@@ -13,6 +13,8 @@ export class PageLayoutComponent {
   @Input() backButton = false
   @Input() year?: number
   @Output() back = new EventEmitter<void>()
+  // title="..." also stays as an attribute of the element, and the browser showed it as a tooltip over the whole screen
+  @HostBinding('attr.title') protected readonly hostTitle = null
   @ViewChild(MatSidenav) private sidenav?: MatSidenav
 
   protected toggleMenu = (): void => {

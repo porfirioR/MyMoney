@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { collection, collectionData, doc, DocumentData, DocumentReference, Firestore, Query, writeBatch } from '@angular/fire/firestore';
+import { collection, doc, DocumentData, DocumentReference, Firestore, Query, writeBatch } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { firstValueFrom, take } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
 import { CategoryType } from '../enums/category-type.enum';
@@ -267,13 +268,13 @@ export class BackupService {
 
   private getMovements = (email: string, type: BackupMovementType): Promise<BackupMovementModel[]> => {
     const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/${type}`)
-    return firstValueFrom(collectionData<MovementModel>(reference as Query<MovementModel>, { idField: 'id' }).pipe(take(1)))
+    return firstValueFrom(serverData<MovementModel>(reference as Query<MovementModel>, { idField: 'id' }).pipe(take(1)))
       .then(movements => movements.map(({ date, ...movement }) => movement as BackupMovementModel))
   }
 
   private getRecurring = (email: string): Promise<BackupRecurringModel[]> => {
     const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/recurring`)
-    return firstValueFrom(collectionData<BackupRecurringModel>(reference as Query<BackupRecurringModel>, { idField: 'id' }).pipe(take(1)))
+    return firstValueFrom(serverData<BackupRecurringModel>(reference as Query<BackupRecurringModel>, { idField: 'id' }).pipe(take(1)))
   }
 
   private toCategoryType = (type: BackupMovementType): CategoryType =>

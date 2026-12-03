@@ -51,7 +51,26 @@
           <mat-checkbox color="primary" formControlName="isLoss" id="isLoss" *ngIf="isYield()">
             {{'saving-messages.is-loss' | translate}}
           </mat-checkbox>
-          <p class="saving-direction-hint">{{('saving-messages.hint-' + formGroup.controls.direction.value) | translate}}</p>
+          <p class="saving-direction-hint" *ngIf="!isClosing()">{{('saving-messages.hint-' + formGroup.controls.direction.value) | translate}}</p>
+          <!-- A CDA that ended: only what came back is asked; what it earned is calculated -->
+          <section class="closing-section" *ngIf="canClose()">
+            <mat-checkbox color="primary" [formControl]="closesSaving" id="closesSaving">
+              {{'saving-messages.closes-label' | translate}}
+            </mat-checkbox>
+            <ng-container *ngIf="closesSaving.value">
+              <p class="saving-direction-hint" *ngIf="savedBalance === undefined">{{'saving-messages.closes-loading' | translate}}</p>
+              <p class="saving-direction-hint" *ngIf="savedBalance !== undefined && closingYield === undefined">
+                {{'saving-messages.closes-hint-amount' | translate: { balance: (savedBalance | number:'' : numberType) } }}
+              </p>
+              <p class="saving-direction-hint" *ngIf="closingYield !== undefined"
+                [class.good]="closingYield > 0" [class.bad]="closingYield < 0">
+                {{('saving-messages.closes-hint-' + (closingYield > 0 ? 'gain' : closingYield < 0 ? 'loss' : 'same')) | translate: {
+                  balance: (savedBalance | number:'' : numberType),
+                  yield: (closingYield < 0 ? -closingYield : closingYield) | number:'' : numberType
+                } }}
+              </p>
+            </ng-container>
+          </section>
         </section>
         <mat-card-content>
           <mat-form-field appearance="fill" class="w-100">
@@ -90,7 +109,7 @@
             <mat-datepicker #picker disabled="false"></mat-datepicker>
           </mat-form-field>
           <!-- New movements and movements not linked yet: the fixed movements screen manages the existing ones -->
-          <section class="repeat-section" *ngIf="!recurringLinked">
+          <section class="repeat-section" *ngIf="!recurringLinked && !isClosing()">
             <mat-checkbox color="primary" formControlName="repeats" id="repeats">
               {{'recurring-messages.repeats' | translate}}
             </mat-checkbox>

@@ -13,6 +13,12 @@
   <main id="main">
     <app-skeleton *ngIf="loading" [cards]="3"></app-skeleton>
     <ng-container *ngIf="!loading">
+      <!-- How the year went, in words, before any chart -->
+      <mat-card class="year-summary" *ngIf="summaryLines.length > 0">
+        <h2>{{'compare-messages.summary-title' | translate}}</h2>
+        <p *ngFor="let line of summaryLines" [class.good]="line.good === true" [class.bad]="line.good === false" [class.same]="line.same">{{line.text}}</p>
+        <p class="comparison-note" *ngIf="partialNote">{{partialNote}}</p>
+      </mat-card>
       <mat-card>
         <canvas baseChart width="150" height="150"
           [data]="globalChartData"
@@ -24,7 +30,8 @@
       </mat-card>
       <mat-card class="mat-card-header">
         <main class="amount-header">
-          <article>
+          <article matRipple role="button" tabindex="0" [title]="'Income details' | translate"
+            (click)="openDetails(incomePanel, 'income-details')" (keydown.enter)="openDetails(incomePanel, 'income-details')">
             <strong class="flex-center">
               {{'Incomes' | translate}}
               <span customColor [color]="greenColor" [backgroundColor]="'transparent'">
@@ -34,9 +41,11 @@
             <p>
               {{incomeAmount | number:'' : numberType}}
             </p>
+            <app-comparison-chip [comparison]="incomeComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
           </article>
           <hr>
-          <article>
+          <article matRipple role="button" tabindex="0" [title]="'Expense details' | translate"
+            (click)="openDetails(expensePanel, 'expense-details')" (keydown.enter)="openDetails(expensePanel, 'expense-details')">
             <strong class="flex-center">
               {{'Expenses' | translate}}
               <span customColor [color]="redColor" [backgroundColor]="'transparent'">
@@ -46,10 +55,12 @@
             <p>
               {{expenseAmount | number:'' : numberType}}
             </p>
+            <app-comparison-chip [comparison]="expenseComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
           </article>
           <hr>
           <!-- Savings are not expenses, but that money is no longer available to spend -->
-          <article>
+          <article matRipple role="button" tabindex="0" [title]="'saving-messages.details' | translate"
+            (click)="openDetails(savingPanel, 'saving-details')" (keydown.enter)="openDetails(savingPanel, 'saving-details')">
             <strong class="flex-center">
               {{'saving-messages.saved' | translate}}
               <span customColor [color]="savingColor" [backgroundColor]="'transparent'">
@@ -59,13 +70,14 @@
             <p>
               {{savingTotals.saved | number:'' : numberType}}
             </p>
+            <app-comparison-chip [comparison]="savedComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
           </article>
         </main>
         <!-- What was left to spend: incomes - expenses - saved -->
         <footer class="saving-summary">
           <span *ngIf="savingTotals.yields">
-            {{'saving-messages.yields' | translate}}
-            <strong>{{savingTotals.yields | number:'' : numberType}}</strong>
+            {{(savingTotals.yields > 0 ? 'saving-messages.yields-earned' : 'saving-messages.yields-lost') | translate}}
+            <strong>{{(savingTotals.yields > 0 ? savingTotals.yields : -savingTotals.yields) | number:'' : numberType}}</strong>
           </span>
           <span class="available">
             {{'saving-messages.available' | translate}}
@@ -92,7 +104,7 @@
         [numberType]="numberType">
       </app-search-box>
       <mat-accordion class="report-details" displayMode="default" [multi]="true" [hideToggle]="false">
-        <mat-expansion-panel [hideToggle]="false" *ngIf="!searching || visibleIncomeGroups.length > 0" [expanded]="searching">
+        <mat-expansion-panel #incomePanel id="income-details" [hideToggle]="false" *ngIf="!searching || visibleIncomeGroups.length > 0" [expanded]="searching">
           <mat-expansion-panel-header class="flex-center">
             {{'Income details' | translate}}
           </mat-expansion-panel-header>
@@ -110,7 +122,7 @@
             </ng-container>
           </mat-accordion>
         </mat-expansion-panel>
-        <mat-expansion-panel [hideToggle]="false" *ngIf="!searching || visibleExpenseGroups.length > 0" [expanded]="searching">
+        <mat-expansion-panel #expensePanel id="expense-details" [hideToggle]="false" *ngIf="!searching || visibleExpenseGroups.length > 0" [expanded]="searching">
           <mat-expansion-panel-header class="flex-center">
             {{'Expense details' | translate}}
           </mat-expansion-panel-header>
@@ -126,7 +138,7 @@
             </ng-container>
           </mat-accordion>
         </mat-expansion-panel>
-        <mat-expansion-panel [hideToggle]="false" *ngIf="hasSavings && (!searching || visibleSavingGroups.length > 0)" [expanded]="searching">
+        <mat-expansion-panel #savingPanel id="saving-details" [hideToggle]="false" *ngIf="hasSavings && (!searching || visibleSavingGroups.length > 0)" [expanded]="searching">
           <mat-expansion-panel-header class="flex-center">
             {{'saving-messages.details' | translate}}
           </mat-expansion-panel-header>
@@ -163,6 +175,11 @@
               {{group.amount | number:'' : numberType}}
             </span>
           </mat-panel-title>
+          <!-- Not while searching: the amount shown is only the one of the results -->
+          <app-comparison-chip *ngIf="!searching && group.categoryId"
+            [comparison]="comparisons.get(group.categoryId)"
+            [period]="previousYearLabel">
+          </app-comparison-chip>
           <!-- Saving categories: what happened in the year and what was kept on December 31 -->
           <p class="saving-breakdown" *ngIf="group.saving as saving">
             <span>{{'saving-messages.deposited' | translate}}: <strong>{{saving.deposited | number:'' : numberType}}</strong></span>
