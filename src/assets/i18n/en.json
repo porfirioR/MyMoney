@@ -8,12 +8,12 @@
   "expense": "expense",
   "Savings": "Savings",
   "saving": "saving",
-  "Home savings": "Savings at home",
-  "Free savings": "Flexible savings",
-  "Rotating savings": "Rotating savings",
-  "Stocks and bonds": "Stocks and bonds",
-  "Scheduled savings": "Scheduled savings",
-  "Fixed-term deposit": "Fixed-term deposit",
+  "Home savings": "At home",
+  "Free savings": "Flexible",
+  "Rotating savings": "Savings circle",
+  "Stocks and bonds": "Stocks",
+  "Scheduled savings": "Scheduled",
+  "Fixed-term deposit": "Fixed term",
   "CDA": "CDA",
   "Mutual fund": "Mutual fund",
   "Difference": "Difference",
@@ -105,18 +105,18 @@
   "Christmas bonus": "Christmas bonus",
   "Freelance": "Freelance",
   "Interest": "Interest",
-  "Rent income": "Rent income",
-  "Gifts received": "Gifts received",
+  "Rent income": "Rent",
+  "Gifts received": "Gifts",
   "Fuel": "Fuel",
   "Insurance": "Insurance",
   "Loan payments": "Loan payments",
   "Children": "Children",
   "Pension": "Pension",
   "Family support": "Family support",
-  "Emergency fund": "Emergency fund",
-  "Foreign currency": "Foreign currency",
-  "Cryptocurrencies": "Cryptocurrencies",
-  "Retirement fund": "Retirement fund",
+  "Emergency fund": "Emergency",
+  "Foreign currency": "Currencies",
+  "Cryptocurrencies": "Crypto",
+  "Retirement fund": "Retirement",
   "List position": "List position",
   "list-position-hint": "Lower numbers appear higher. New categories are added at the end",
   "Choose an icon": "Choose an icon",
@@ -296,7 +296,15 @@
     "report-button": "See the savings report of the month",
     "details": "Savings details",
     "balance-at-year-end": "Saved on 12/31/{{year}}",
-    "balance-at-end": "Year-end balance"
+    "balance-at-end": "Year-end balance",
+    "closes-label": "This saving ended (you got everything back)",
+    "closes-loading": "Calculating how much you had saved…",
+    "closes-hint-amount": "Enter everything you got back, interest included. You had {{balance}} saved.",
+    "closes-hint-gain": "You had {{balance}} saved, so it earned {{yield}}. It is added as a yield by itself.",
+    "closes-hint-loss": "You had {{balance}} saved, so it lost {{yield}}. It is added as a loss by itself.",
+    "closes-hint-same": "You had {{balance}} saved: you got the same back, it earned nothing.",
+    "yields-earned": "Your savings earned",
+    "yields-lost": "Your savings lost"
   },
   "budget-messages": {
     "label": "Monthly budget (optional)",
@@ -531,5 +539,71 @@
     "copied": "Link copied",
     "copy-error": "It could not be copied: select the link and copy it by hand",
     "link": "Link"
+  },
+  "compare-messages": {
+    "words": {
+      "same": "about the same as",
+      "up-little": "a bit more than",
+      "up-quite": "quite a bit more than",
+      "almost-double": "almost twice as much as",
+      "double": "twice as much as",
+      "times": "{{times}} times as much as",
+      "down-little": "a bit less than",
+      "down-quite": "quite a bit less than",
+      "less-half": "less than half as much as"
+    },
+    "sentence": {
+      "expense": {
+        "closed": "In {{current}} you spent {{words}} in {{period}}",
+        "partial-month": "So far you spent {{words}} at this point of {{period}}",
+        "partial-year": "So far in {{current}} you spent {{words}} in the same part of {{period}}"
+      },
+      "income": {
+        "closed": "In {{current}} you earned {{words}} in {{period}}",
+        "partial-month": "So far you earned {{words}} at this point of {{period}}",
+        "partial-year": "So far in {{current}} you earned {{words}} in the same part of {{period}}"
+      },
+      "saving": {
+        "closed": "In {{current}} you saved {{words}} in {{period}}",
+        "partial-month": "So far you saved {{words}} at this point of {{period}}",
+        "partial-year": "So far in {{current}} you saved {{words}} in the same part of {{period}}"
+      }
+    },
+    "because": ", mostly because of {{category}}",
+    "amounts": "{{currentName}}: {{current}} · {{period}}: {{previous}}",
+    "chip": "{{words}} in",
+    "too-early-month": "The month has just started, it is too early to compare.",
+    "too-early-year": "The year has just started, it is too early to compare.",
+    "partial-year": "Compared with the same part of {{year}} ({{start}} – {{end}}).",
+    "biggest-expense": "Your biggest expense was {{category}} ({{amount}}).",
+    "summary-title": "Summary",
+    "amounts-partial": "So far: {{current}} · Same part of {{periodName}}: {{previous}}"
+  },
+  "months-chart": {
+    "title": "How much was left each month?",
+    "subtitle": "What you earned minus what you spent. In red, the months you spent more than you earned",
+    "income": "You earned: {{amount}}",
+    "expense": "You spent: {{amount}}",
+    "left": "Left over: {{amount}}",
+    "short": "Short by: {{amount}}"
+  },
+  "merge-messages": {
+    "title": "Merge categories",
+    "link": "Did you create categories that now already exist? Move their movements and delete them",
+    "intro": "Check your repeated categories and choose where their movements go, for example \"Super\" to \"Supermarket\". Movements keep their date, amount, memorandum and groups.",
+    "empty": "You have no own categories of this type.",
+    "count": "{{count}} movements",
+    "count-one": "1 movement",
+    "target": "Move to",
+    "confirm-title": "Merge categories",
+    "confirm-message": "{{count}} movements will be moved to the chosen categories. Continue?",
+    "confirm-button": "Merge",
+    "done": "{{count}} movements changed category.",
+    "delete-question": "Delete your categories that were left empty? They are only deleted if no movement is left.",
+    "delete-button": "Delete empty categories",
+    "delete-title": "Delete categories",
+    "delete-message": "These categories will be deleted: {{names}}. This cannot be undone. Continue?",
+    "delete-one": "Delete category",
+    "deleted-one": "The category was deleted"
   }
 }

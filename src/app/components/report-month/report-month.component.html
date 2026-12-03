@@ -7,11 +7,11 @@
     <main id="main">
       <mat-card>
         <mat-button-toggle-group class="type-toggle" formControlName="type" [attr.aria-label]="'Type:' | translate">
-          <mat-button-toggle class="expense" [value]="categoryType.expense">
-            {{categoryType.expense | translate}}
-          </mat-button-toggle>
           <mat-button-toggle class="income" [value]="categoryType.income">
             {{categoryType.income | translate}}
+          </mat-button-toggle>
+          <mat-button-toggle class="expense" [value]="categoryType.expense">
+            {{categoryType.expense | translate}}
           </mat-button-toggle>
           <mat-button-toggle class="saving" [value]="categoryType.saving">
             {{categoryType.saving | translate}}
@@ -26,6 +26,12 @@
           <p>{{'movement-messages.empty-report' | translate}}</p>
         </section>
         <ng-template #report>
+          <!-- Against the previous month, in words, first of all (while the month runs, up to the same day) -->
+          <section class="comparison-summary" *ngIf="summary"
+            [class.good]="summaryGood === true" [class.bad]="summaryGood === false" [class.same]="summarySame">
+            <p>{{summary}}</p>
+            <p class="detail" *ngIf="summaryDetail && !hideAmounts">{{summaryDetail}}</p>
+          </section>
           <!-- Savings of the month: deposited, withdrawn and earned -->
           <mat-card class="saving-totals" *ngIf="isSaving">
             <article>
@@ -75,6 +81,11 @@
                       {{group.amount | number:'' : numberType}}
                     </span>
                   </mat-panel-title>
+                  <!-- Not while searching: the amount shown is only the one of the results -->
+                  <app-comparison-chip *ngIf="!searching && group.categoryId"
+                    [comparison]="comparisons.get(group.categoryId)"
+                    [period]="previousShort">
+                  </app-comparison-chip>
                   <p class="saving-breakdown" *ngIf="group.saving as saving">
                     <span>{{'saving-messages.deposited' | translate}}: <strong>{{saving.deposited | number:'' : numberType}}</strong></span>
                     <span *ngIf="saving.withdrawn">{{'saving-messages.withdrawn' | translate}}: <strong>{{saving.withdrawn | number:'' : numberType}}</strong></span>

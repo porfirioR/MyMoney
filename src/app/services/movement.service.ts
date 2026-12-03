@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { addDoc, collection, collectionData, CollectionReference, deleteDoc, doc, DocumentData, documentId, DocumentReference, Firestore, orderBy, Query, query, QueryConstraint, setDoc, where, WriteBatch, writeBatch } from '@angular/fire/firestore';
+import { addDoc, collection, CollectionReference, deleteDoc, doc, DocumentData, documentId, DocumentReference, Firestore, orderBy, Query, query, QueryConstraint, setDoc, where, WriteBatch, writeBatch } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { combineLatest, firstValueFrom, map, Observable, of, take } from 'rxjs';
 import { CategoryType } from '../enums/category-type.enum';
 import { CollectionType } from '../enums/collection-type.enum';
@@ -96,6 +97,12 @@ export class MovementService {
     return this.read(ref as Query<MovementModel>)
   }
 
+  // Movements of a range of time (the previous month or year, to compare)
+  public getBetween = (category: CategoryType, startTime: number, endTime: number): Observable<MovementModel[]> => {
+    const ref = query(this.getReference(category), where('time', '>=', startTime), where('time', '<=', endTime), orderBy('time'))
+    return this.read(ref as Query<MovementModel>).pipe(take(1))
+  }
+
   // Every saving movement up to the given time (all of them without it): balances add up every movement since the first one
   public getSavingsUntil = (endTime?: number): Observable<MovementModel[]> => {
     const constraints: QueryConstraint[] = endTime === undefined ? [] : [where('time', '<=', endTime)]
@@ -178,7 +185,7 @@ export class MovementService {
   // Movements store the icon their category had when they were saved: they show the current one, so changing
   // the icon of a category (Premios, for example) also changes it in the movements registered before
   private read = (ref: Query<MovementModel>): Observable<MovementModel[]> =>
-    collectionData<MovementModel>(ref, { idField: 'id' }).pipe(map(movements => {
+    serverData<MovementModel>(ref, { idField: 'id' }).pipe(map(movements => {
       const icons = new Map(this.userService.getAllCategories().map(x => [x.id, x.icon]))
       movements.forEach(x => x.icon = icons.get(x.categoryId) ?? x.icon)
       return movements

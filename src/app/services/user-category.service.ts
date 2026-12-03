@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { addDoc, collection, collectionData, CollectionReference, doc, DocumentData, DocumentReference, Firestore, orderBy, Query, query, setDoc, where } from '@angular/fire/firestore';
+import { addDoc, collection, CollectionReference, doc, DocumentData, DocumentReference, Firestore, orderBy, Query, query, setDoc, where } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { Observable } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
 import { UserCategoryRequest } from '../models/user-category-request.model';
@@ -39,7 +40,7 @@ export class UserCategoryService {
 
   public getUserCategories = (): Observable<UserCategoryModel[]> => {
     const ref = query(this.getReference(), where('email', '==', this.userService.getUserEmail()), orderBy('active'))
-    return collectionData<UserCategoryModel>(ref as Query<UserCategoryModel>, { idField: 'id' })
+    return serverData<UserCategoryModel>(ref as Query<UserCategoryModel>, { idField: 'id' })
   }
 
   private getReference = (): CollectionReference => {

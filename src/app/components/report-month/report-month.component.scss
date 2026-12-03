@@ -158,6 +158,44 @@ form {
 }
 
 // Deposited / withdrawn / yields of a saving category, under its name
+// The answer to "how did it go?", under the chart: a sentence and, in small, the rounded amounts.
+// The bar on the left is green or red when it is good or bad news
+.comparison-summary {
+  margin: 0.5rem 1rem;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-left: 3px solid var(--divider);
+
+  & p {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  & .detail {
+    margin-top: 0.15rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  &.good {
+    border-left-color: var(--success);
+  }
+
+  &.bad {
+    border-left-color: var(--danger);
+  }
+
+  // About the same: neither good nor bad news
+  &.same {
+    border-left-color: var(--saving);
+  }
+}
+
+// Under the amount of the category, aligned to the right like the amount
+app-comparison-chip {
+  align-self: flex-end;
+  text-align: right;
+}
+
 .saving-breakdown {
   display: flex;
   flex-wrap: wrap;

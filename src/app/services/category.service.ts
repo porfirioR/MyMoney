@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { addDoc, collection, collectionData, CollectionReference, deleteDoc, doc, DocumentReference, Firestore, orderBy, Query, query, setDoc, where } from '@angular/fire/firestore';
+import { addDoc, collection, CollectionReference, deleteDoc, doc, DocumentReference, Firestore, orderBy, Query, query, setDoc, where } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
@@ -22,7 +23,7 @@ export class CategoryService {
       this.router.navigate([''])
     }
     const ref = query(this.getReference(), where('owner', 'in', [ ResourceType.ownerSystem, this.email ]), orderBy('type'))
-    return collectionData<CategoryModel>(ref as Query<CategoryModel>, { idField: 'id' })
+    return serverData<CategoryModel>(ref as Query<CategoryModel>, { idField: 'id' })
   }
 
   public delete = (id: string): Promise<void> => {

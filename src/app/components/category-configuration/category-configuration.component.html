@@ -10,6 +10,15 @@
   <mat-tab-group mat-stretch-tabs mat-align-tabs="center" *ngIf="!loading" [selectedIndex]="selectedIndex" (selectedTabChange)="tabChanged($event)">
     <mat-tab [label]="getTabLabel(categoryType.income, visibleIncome.length)">
       <main id="main-income" class="fab-space">
+        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
+        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.income }" *ngIf="!searching && hasOwn(categoryType.income)" [title]="'merge-messages.title' | translate">
+          <mat-icon class="move-icon">merge</mat-icon>
+          <span class="move-text">
+            <strong>{{'merge-messages.title' | translate}}</strong>
+            <span>{{'merge-messages.link' | translate}}</span>
+          </span>
+          <mat-icon class="move-arrow">chevron_right</mat-icon>
+        </a>
         <p class="tab-hint" *ngIf="searching && visibleIncome.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
         <ng-container *ngFor="let item of visibleIncome">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>
@@ -18,6 +27,15 @@
     </mat-tab>
     <mat-tab [label]="getTabLabel(categoryType.expense, visibleExpense.length)">
       <main id="main-expense" class="fab-space">
+        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
+        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.expense }" *ngIf="!searching && hasOwn(categoryType.expense)" [title]="'merge-messages.title' | translate">
+          <mat-icon class="move-icon">merge</mat-icon>
+          <span class="move-text">
+            <strong>{{'merge-messages.title' | translate}}</strong>
+            <span>{{'merge-messages.link' | translate}}</span>
+          </span>
+          <mat-icon class="move-arrow">chevron_right</mat-icon>
+        </a>
         <p class="tab-hint" *ngIf="searching && visibleExpense.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
         <ng-container *ngFor="let item of visibleExpense">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>
@@ -43,6 +61,15 @@
             {{'move-to-saving.restore' | translate}}
           </button>
         </ng-container>
+        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
+        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.saving }" *ngIf="!searching && hasOwn(categoryType.saving)" [title]="'merge-messages.title' | translate">
+          <mat-icon class="move-icon">merge</mat-icon>
+          <span class="move-text">
+            <strong>{{'merge-messages.title' | translate}}</strong>
+            <span>{{'merge-messages.link' | translate}}</span>
+          </span>
+          <mat-icon class="move-arrow">chevron_right</mat-icon>
+        </a>
         <p class="tab-hint" *ngIf="searching && visibleSaving.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
         <ng-container *ngFor="let item of visibleSaving">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>

@@ -38,6 +38,13 @@
   margin: 5px 6px 5px 6px;
   align-items: center;
   font-size: 10px;
+
+  // A long name goes to a second line instead of pushing the icons apart
+  & label {
+    max-width: 5.5rem;
+    line-height: 1.2;
+    text-align: center;
+  }
 }
 
 .button-mat-prefix {
@@ -84,6 +91,22 @@
 }
 
 // "Repeats every month" and what it means
+// "The saving ended" and what it earned, under the kind of saving movement
+.closing-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  & .good {
+    color: var(--success);
+  }
+
+  & .bad {
+    color: var(--danger);
+  }
+}
+
 .repeat-section {
   margin: 0 0 1rem;
 }

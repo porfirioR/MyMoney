@@ -6,7 +6,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
-import { combineLatest, skip, take } from 'rxjs';
+import { catchError, combineLatest, Observable, of, skip, take, tap } from 'rxjs';
 import { NumberType } from '../../enums/number-type.enum';
 import { CategoryType } from '../../enums/category-type.enum';
 import { LanguageType } from '../../enums/language-type.enum';
@@ -28,6 +28,7 @@ import { RelatedMovementService } from '../../services/related-movement.service'
 import { RegisterMovementComponent } from '../register-movement/register-movement.component';
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component';
 import { SearchHelper } from '../../services/search.helper';
+import { ComparisonHelper, ComparisonModel } from '../../services/comparison.helper';
 
 @Component({
   selector: 'app-report-month',
@@ -72,6 +73,17 @@ export class ReportMonthComponent implements OnInit {
   protected visibleGroups: GroupMovementCategoryModel[] = []
   protected searchCount = 0
   protected searchTotal: number | null = null
+  // Against the previous month, in words: each category and one sentence for the type
+  protected comparisons = new Map<string, ComparisonModel>()
+  protected summary = ''
+  // "17 M vs 12,2 M en noviembre", under the sentence
+  protected summaryDetail = ''
+  protected summaryGood?: boolean
+  protected summarySame = false
+  // "nov", for the categories
+  protected previousShort = ''
+  // The previous month is read once per month and type: reloads after editing reuse it
+  private previous?: { key: string, movements: MovementModel[] | null }
 
   constructor(
     private readonly activatedRoute: ActivatedRoute,
@@ -122,8 +134,11 @@ export class ReportMonthComponent implements OnInit {
       // Reloads after editing or deleting keep it
       this.searchText = ''
     }
-    this.movementService.getBySelectedMonth(type!, this.yearMonth?.month!, this.yearMonth?.year!).pipe(take(1)).subscribe({
-      next: (movements) => {
+    combineLatest([
+      this.movementService.getBySelectedMonth(type!, this.yearMonth?.month!, this.yearMonth?.year!).pipe(take(1)),
+      this.getPreviousMonth(type!)
+    ]).pipe(take(1)).subscribe({
+      next: ([movements, previous]) => {
         this.isSaving = HelperService.isSaving(type!)
         movements.sort((a, b) => a.categoryId.localeCompare(b.categoryId))
         this.groupMovementCategoryModel = this.groupByCategoryName(movements)
@@ -139,6 +154,7 @@ export class ReportMonthComponent implements OnInit {
         this.chartData.datasets[0].data = chartGroups.map(chartAmount)
         // New reference, so the chart already drawn is redrawn with the new values
         this.chartData = { ...this.chartData }
+        this.prepareComparison(type!, movements, previous)
         this.applySearch()
         this.loading = false
         this.refreshing = false
@@ -148,6 +164,63 @@ export class ReportMonthComponent implements OnInit {
         this.notificationService.error(e)
       }
     })
+  }
+
+  // Without the previous month the report still works, only without comparing
+  private getPreviousMonth = (type: CategoryType): Observable<MovementModel[] | null> => {
+    const period = ComparisonHelper.previousMonth(this.yearMonth.year, this.yearMonth.month)
+    const key = `${type}|${period.start}|${period.end}`
+    if (this.previous?.key === key) {
+      return of(this.previous.movements)
+    }
+    return this.movementService.getBetween(type, period.start, period.end).pipe(
+      // Saved, so a reload after editing does not read it again
+      tap(movements => this.previous = { key, movements }),
+      catchError(() => of(null))
+    )
+  }
+
+  private prepareComparison = (type: CategoryType, movements: MovementModel[], previous: MovementModel[] | null): void => {
+    this.comparisons = new Map()
+    this.summary = this.summaryDetail = ''
+    this.summaryGood = undefined
+    this.summarySame = false
+    if (!previous) { return }
+    const period = ComparisonHelper.previousMonth(this.yearMonth.year, this.yearMonth.month)
+    // The first days of the month say nothing yet: no sentence of more or less, no categories
+    if (period.tooEarly) {
+      this.summary = this.translate.instant('compare-messages.too-early-month')
+      return
+    }
+    this.previousShort = ComparisonHelper.monthName(period.date, this.language, true)
+    const previousName = ComparisonHelper.monthName(period.date, this.language)
+    const currentName = ComparisonHelper.monthName(new Date(this.yearMonth.year, this.yearMonth.month, 1), this.language)
+    const previousTotals = ComparisonHelper.totalsByCategory(previous)
+    const currentTotals = ComparisonHelper.totalsByCategory(movements)
+    this.groupMovementCategoryModel.forEach(group => {
+      const comparison = ComparisonHelper.compare(group.amount, previousTotals.get(group.categoryId!) ?? 0, type)
+      if (comparison && group.categoryId) {
+        this.comparisons.set(group.categoryId, comparison)
+      }
+    })
+    const total = ComparisonHelper.compare(ComparisonHelper.total(movements, type), ComparisonHelper.total(previous, type), type)
+    if (!total) { return }
+    const causeId = ComparisonHelper.cause(currentTotals, previousTotals, total.kind)
+    const cause = causeId ? this.userService.getAllCategories().find(x => x.id === causeId)?.name : undefined
+    this.summary = ComparisonHelper.sentence(
+      (key, params) => this.translate.instant(key, params),
+      total, type, period.partial ? 'partial-month' : 'closed', currentName, previousName,
+      cause ? this.translate.instant(cause) : undefined
+    )
+    this.summaryDetail = this.translate.instant(period.partial ? 'compare-messages.amounts-partial' : 'compare-messages.amounts', {
+      current: ComparisonHelper.rounded(total.current, this.numberType),
+      previous: ComparisonHelper.rounded(total.previous, this.numberType),
+      currentName: ComparisonHelper.capitalize(currentName),
+      period: ComparisonHelper.capitalize(previousName),
+      periodName: previousName
+    })
+    this.summaryGood = total.good
+    this.summarySame = total.kind === 'same'
   }
 
   protected onSearch = (text: string): void => {

@@ -22,6 +22,7 @@ import { CalculatorDialogData } from '../../models/calculator-dialog-data';
 import { DialogCalculatorComponent } from '../dialog-calculator/dialog-calculator.component';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
 import { RecurringMovementService } from '../../services/recurring-movement.service';
+import { NumberType } from '../../enums/number-type.enum';
 
 @Component({
   selector: 'app-register-movement',
@@ -68,6 +69,13 @@ export class RegisterMovementComponent implements OnInit {
   protected updateMovement?: MovementModel
   // The movement belongs to a fixed movement that still exists
   protected recurringLinked = false
+  // "The saving ended": the amount is all that came back, and what it earned is loaded by itself as a yield
+  protected closesSaving = new FormControl(false, { nonNullable: true })
+  // What the saving had up to the date of the movement; undefined while it is read
+  protected savedBalance?: number
+  protected numberType: string = NumberType.English
+  // Every saving movement, read once: the same query of the annual report, that needs no extra index
+  private allSavings?: MovementModel[]
 
   constructor(
     private readonly movementService: MovementService,
@@ -87,6 +95,7 @@ export class RegisterMovementComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     [this.mask, this.thousandSeparator] = HelperService.getMarkValues(this.userService.item!.userConfiguration)
+    this.numberType = this.userService.item!.userConfiguration.number ?? NumberType.English
     this.inputCharacter = this.translate.instant(InputType.Characters)
     this.inputDigit = this.translate.instant(InputType.Digits)
     this.categoryList = this.userService.getActiveCategories()
@@ -155,6 +164,10 @@ export class RegisterMovementComponent implements OnInit {
     this.formGroup.controls.date.valueChanges.subscribe({
       next: (date) => this.setDate(date!)
     })
+    // The balance of the saving follows the chosen saving and date
+    this.closesSaving.valueChanges.subscribe(() => this.loadSavedBalance())
+    this.formGroup.controls.categoryId.valueChanges.subscribe(() => this.loadSavedBalance())
+    this.formGroup.controls.time.valueChanges.subscribe(() => this.loadSavedBalance())
     this.loading = false
   }
 
@@ -202,6 +215,37 @@ export class RegisterMovementComponent implements OnInit {
 
   protected isYield = (): boolean => this.isSavingType() && this.formGroup.controls.direction.value === SavingDirection.Yield
 
+  // Only new withdrawals of savings that generate interest (CDA, plazo fijo...) can end the saving
+  protected canClose = (): boolean => !this.updateMovement && this.isSavingType()
+    && this.formGroup.controls.direction.value === SavingDirection.Withdrawal && this.canYield()
+
+  protected isClosing = (): boolean => this.canClose() && this.closesSaving.value
+
+  // What came back minus what was saved: positive it earned, negative it lost
+  protected get closingYield(): number | undefined {
+    const amount = this.formGroup.controls.amount.value
+    return this.savedBalance === undefined || !amount ? undefined : amount - this.savedBalance
+  }
+
+  private loadSavedBalance = async (): Promise<void> => {
+    const categoryId = this.formGroup.controls.categoryId.value
+    if (!this.closesSaving.value || !categoryId) { return }
+    this.savedBalance = undefined
+    try {
+      this.allSavings ??= await firstValueFrom(this.movementService.getSavingsUntil())
+      // Another saving may have been chosen while it was read
+      if (categoryId !== this.formGroup.controls.categoryId.value) { return }
+      const time = this.formGroup.controls.time.value ?? Date.now()
+      // Until the end of the chosen day: a yield loaded that same day counts
+      const endOfDay = time + 24 * 60 * 60 * 1000 - 1
+      const movements = this.allSavings.filter(x => x.categoryId === categoryId && x.time <= endOfDay)
+      this.savedBalance = movements.reduce((total, x) => total + HelperService.getSavingEffect(x), 0)
+    } catch (e) {
+      this.closesSaving.setValue(false)
+      this.notificationService.error(e)
+    }
+  }
+
   protected save = async (): Promise<void> => {
     if (this.formGroup.invalid || this.saving) { return }
     const request: MovementModel = {
@@ -230,9 +274,14 @@ export class RegisterMovementComponent implements OnInit {
     this.saving = true
     const oldId = this.updateMovement?.id
     // A new fixed movement, also from an old movement that is not linked yet: the movement counts as loaded
-    const recurringReference = !request.recurringId && this.formGroup.controls.repeats.value
+    const closing = this.isClosing()
+    // An ended saving does not repeat
+    const recurringReference = !request.recurringId && this.formGroup.controls.repeats.value && !closing
       ? this.recurringMovementService.newReference()
       : undefined
+    // What the saving earned (or lost) goes in as a yield of the same day, together with the withdrawal
+    const closingYield = closing ? this.closingYield : undefined
+    let yieldId: string | undefined
     if (recurringReference) {
       request.recurringId = recurringReference.id
     }
@@ -252,6 +301,15 @@ export class RegisterMovementComponent implements OnInit {
         await this.movementService.update(request)
         movementId = oldId!
         Object.assign(this.updateMovement, request, { date: new Date(request.time) })
+      } else if (closingYield) {
+        const batch = this.movementService.openBatch()
+        const yieldReference = doc(this.movementService.getReference(request.type))
+        const withdrawalReference = doc(this.movementService.getReference(request.type))
+        batch.set(yieldReference, { ...request, direction: SavingDirection.Yield, amount: closingYield })
+        batch.set(withdrawalReference, request)
+        await batch.commit()
+        yieldId = yieldReference.id
+        movementId = withdrawalReference.id
       } else {
         movementId = (await this.movementService.create(request)).id
       }
@@ -277,6 +335,10 @@ export class RegisterMovementComponent implements OnInit {
     }
     try {
       await this.saveRelatedMovements(oldId, movementId, request.type)
+      // The groups that follow the saving also get its yield
+      if (yieldId) {
+        await this.saveRelatedMovements(undefined, yieldId, request.type)
+      }
       this.notificationService.message(`Movement was ${oldId ? 'updated' : 'created'}`)
     } catch (e) {
       // The movement is already saved: show the error and close instead of allowing a duplicate save

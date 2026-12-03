@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { arrayRemove, arrayUnion, collection, collectionData, CollectionReference, deleteDoc, deleteField, doc, DocumentReference, Firestore, getDoc, Query, query, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { arrayRemove, arrayUnion, collection, CollectionReference, deleteDoc, deleteField, doc, DocumentReference, Firestore, getDoc, Query, query, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { CategoryType } from '../enums/category-type.enum';
 import { firstValueFrom, Observable, take } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
@@ -50,7 +51,7 @@ export class RecurringMovementService {
   }
 
   public getAll = (): Observable<RecurringMovementModel[]> =>
-    collectionData<RecurringMovementModel>(this.getReference() as Query<RecurringMovementModel>, { idField: 'id' }).pipe(take(1))
+    serverData<RecurringMovementModel>(this.getReference() as Query<RecurringMovementModel>, { idField: 'id' }).pipe(take(1))
 
   // A new reference, so the movement that creates it can point to it before saving both
   public newReference = (): DocumentReference => doc(this.getReference())
@@ -66,7 +67,7 @@ export class RecurringMovementService {
     const types = [CategoryType.expense, CategoryType.income, CategoryType.saving]
     const linked = await Promise.all(types.map(type => {
       const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/${type.toLowerCase()}`)
-      return firstValueFrom(collectionData(query(reference, where('recurringId', '==', id)), { idField: 'id' }).pipe(take(1)))
+      return firstValueFrom(serverData(query(reference, where('recurringId', '==', id)), { idField: 'id' }).pipe(take(1)))
         .then(movements => movements.map(x => doc(reference, x['id'])))
     }))
     const references = linked.flat()

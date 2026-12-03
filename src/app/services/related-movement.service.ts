@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CollectionType } from '../enums/collection-type.enum';
-import { CollectionReference, DocumentData, DocumentReference, Firestore, Query, WriteBatch, addDoc, collection, collectionData, deleteDoc, doc, documentId, orderBy, query, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { CollectionReference, DocumentData, DocumentReference, Firestore, Query, WriteBatch, addDoc, collection, deleteDoc, doc, documentId, orderBy, query, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { serverData } from './server-data.helper';
 import { Router } from '@angular/router';
 import { UserService } from './user.service';
 import { Observable, firstValueFrom, map } from 'rxjs';
@@ -25,7 +26,7 @@ export class RelatedMovementService {
       this.router.navigate([''])
     }
     const ref = query(this.getReference(), where('owner', '==', this.email))
-    return collectionData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' })
+    return serverData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' })
   }
 
   public getRelatedMovementsShowingInMovements = (): Observable<RelatedMovementModel[]> => {
@@ -34,12 +35,12 @@ export class RelatedMovementService {
       this.router.navigate([''])
     }
     const ref = query(this.getReference(), where('owner', '==', this.email), where('showInUpsertMovement', '==', true), orderBy('owner'))
-    return collectionData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' })
+    return serverData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' })
   }
 
   public getById = (id: string): Observable<RelatedMovementModel> => {
     const ref = query(this.getReference(), where('owner', '==', this.userService.getUserEmail()), where(documentId(), '==', id))
-    return collectionData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' }).pipe(map(x => Array.isArray(x) ? (x as RelatedMovementModel[])[0]! : x!))
+    return serverData<RelatedMovementModel>(ref as Query<RelatedMovementModel>, { idField: 'id' }).pipe(map(x => Array.isArray(x) ? (x as RelatedMovementModel[])[0]! : x!))
   }
 
   public create = (model: RelatedMovementModel): Promise<DocumentReference> => {

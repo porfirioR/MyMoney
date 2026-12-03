@@ -127,4 +127,9 @@ export class CategoryConfigurationComponent implements OnInit {
   })
 
   private getName = (name: string): string => this.translateService.instant(name)
+
+  protected hasOwn = (type: CategoryType): boolean => {
+    const categories = type === CategoryType.income ? this.incomeCategory : type === CategoryType.saving ? this.savingCategory : this.expenseCategory
+    return categories.some(this.moveToSavingService.isOwn)
+  }
 }

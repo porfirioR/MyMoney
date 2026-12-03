@@ -158,6 +158,73 @@ canvas {
 }
 
 // Space between each title and its icon in the totals
+// Under each total: "+8% vs 2025"
+// Away from the dividers, so the text does not touch them
+.amount-header app-comparison-chip {
+  justify-content: center;
+  width: 100%;
+  margin-top: -0.5rem;
+  padding: 0 0.5rem;
+  box-sizing: border-box;
+}
+
+// "En 2026 gastaste bastante menos que en 2025, sobre todo por Salud." A colored mark tells good from bad news
+.year-summary h2 {
+  margin: 0 0 0.75rem;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.year-summary p {
+  margin: 0 0 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--divider);
+  font-size: 15px;
+
+  &.good {
+    border-left-color: var(--success);
+  }
+
+  &.bad {
+    border-left-color: var(--danger);
+  }
+
+  // About the same: neither good nor bad news
+  &.same {
+    border-left-color: var(--saving);
+  }
+
+  &.comparison-note {
+    margin: 0;
+    padding-left: 0;
+    border-left: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+}
+
+// Under the amount of the category, aligned to the right like the amount
+.group-header app-comparison-chip {
+  align-self: flex-end;
+  text-align: right;
+}
+
+// Each total is centered in its block and opens its details below
+.amount-header article {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+
+  & strong.flex-center {
+    justify-content: center;
+  }
+}
+
 .amount-header strong.flex-center {
   gap: 0.25rem;
 }
