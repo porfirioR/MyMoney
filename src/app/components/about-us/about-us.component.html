@@ -2,16 +2,43 @@
   <main id="main">
     <mat-card>
       <mat-card-content>
-        <mat-list>
-          <mat-list-item>{{'Project name' | translate}}: {{title}}</mat-list-item>
-          <mat-list-item>
-            Github:
-            <a href="https://github.com/porfirioR/MyMoney" target="_blank" rel="noopener">
-              {{'Github page' | translate}}
-            </a>
-          </mat-list-item>
-          <mat-list-item>{{'Author' | translate}}: Porfirio Perez</mat-list-item>
-        </mat-list>
+        <!-- What the app is for; the year is the one of the first commit of the repository (July 2022) -->
+        <p class="description">{{'about-messages.description' | translate}}</p>
+        <p class="since">{{'about-messages.since' | translate: { year: 2022 } }}</p>
+        <!-- Label and value per line, all at the size of the description -->
+        <dl class="info">
+          <div>
+            <dt>{{'Project name' | translate}}:</dt>
+            <dd>{{title}}</dd>
+          </div>
+          <div>
+            <dt>Github:</dt>
+            <dd>
+              <a href="https://github.com/porfirioR/MyMoney" target="_blank" rel="noopener">{{'Github page' | translate}}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{{'Author' | translate}}:</dt>
+            <dd>Porfirio Perez</dd>
+          </div>
+          <div class="url-row">
+            <dt>{{'about-messages.link' | translate}}:</dt>
+            <dd>
+              <a class="url" [href]="appUrl" target="_blank" rel="noopener">{{appUrl}}</a>
+              <button mat-icon-button type="button" class="copy-button" (click)="copyUrl()" [title]="'about-messages.copy' | translate" [attr.aria-label]="'about-messages.copy' | translate">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+    <!-- Share the app: a static QR (white background, green code, the icon in the middle) -->
+    <mat-card class="share">
+      <mat-card-content>
+        <h2>{{'about-messages.share-title' | translate}}</h2>
+        <p class="share-hint">{{'about-messages.share-hint' | translate}}</p>
+        <img class="qr" src="assets/img/share-qr.svg" width="200" height="200" [alt]="'about-messages.qr-alt' | translate">
       </mat-card-content>
     </mat-card>
   </main>

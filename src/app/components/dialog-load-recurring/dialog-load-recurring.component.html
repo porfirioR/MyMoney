@@ -17,10 +17,12 @@
         · <span [class.expense]="isExpense(row.recurring)" [class.saving]="isSaving(row.recurring)" [class.income]="!isExpense(row.recurring) && !isSaving(row.recurring)">
           {{(isSaving(row.recurring) ? 'Saving' : isExpense(row.recurring) ? 'Expense' : 'Income') | translate}}
         </span>
-        <button mat-button type="button" class="skip" [disabled]="loading" (click)="skip(row)" [title]="'recurring-messages.skip' | translate">
-          {{'recurring-messages.skip' | translate}}
-        </button>
       </span>
+      <!-- A secondary action, written as a link under the date: only the amount looks like a field -->
+      <button type="button" class="skip" [disabled]="loading" (click)="skip(row)" [title]="'recurring-messages.skip-title' | translate">
+        <mat-icon>event_busy</mat-icon>
+        {{'recurring-messages.skip' | translate}}
+      </button>
     </span>
     <input class="amount" type="text" inputmode="numeric" autocomplete="off"
       [(ngModel)]="row.amount" [mask]="mask" [thousandSeparator]="thousandSeparator"

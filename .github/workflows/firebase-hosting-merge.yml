@@ -34,7 +34,7 @@ jobs:
               measurementId: '${{ secrets.FIREBASE_MEASUREMENT_ID }}',
             },
             header: 'Date(dd/MM/yyyy),Expense/Income,Category,Memorandum,Amount',
-            title: 'My Money'
+            title: 'MyMoney'
           };
           EOF
       - run: npm ci --legacy-peer-deps && npm run prod

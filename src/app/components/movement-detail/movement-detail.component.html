@@ -43,6 +43,12 @@
           <label translate>Amount:</label>
           <span [class.saving-amount]="!!movement.direction">{{getSignedAmount(movement) | number:'' : numberType}}</span>
         </p>
+        <!-- Plain text like the other lines: its amount and day are changed in Fixed movements -->
+        <p id="recurring" *ngIf="recurring">
+          <label>{{'recurring-messages.detail-label' | translate}}</label>
+          <span>{{'recurring-messages.every-month' | translate: { day: recurring.day } }}</span>
+          <span *ngIf="!recurring.active"> ({{'recurring-messages.paused-label' | translate | lowercase}})</span>
+        </p>
         <dl id="related-movement" *ngIf="relatedMovements.length > 0">
           <dt translate>Related Movements:</dt>
           <dd *ngFor="let relatedMovement of relatedMovements">-{{relatedMovement}}</dd>

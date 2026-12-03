@@ -18,7 +18,6 @@
   "Mutual fund": "Fondo mutuo",
   "Difference": "Diferencia",
   "Search": "Buscar",
-  "My Money": "Mi dinero",
   "Memorandum": "Memorándum",
   "Memorandum:": "Memorándum:",
   "Cancel": "Cancelar",
@@ -496,10 +495,9 @@
   },
   "recurring-messages": {
     "title": "Movimientos fijos",
-    "intro": "Lo que se repite todos los meses (alquiler, sueldo, internet). Te avisamos en el inicio y lo cargás con un toque, revisando antes el monto.",
+    "intro": "Lo que se repite todos los meses (alquiler, sueldo, internet). Te avisamos en el inicio y lo cargás con un toque, revisando antes el monto. Para agregar uno, marcá \"Se repite cada mes\" al registrar un movimiento.",
     "empty": "Todavía no tenés movimientos fijos. Al cargar un movimiento, marcá \"Se repite cada mes\".",
-    "add": "Agregar movimiento fijo",
-    "every-month": "Todos los meses, el día {{day}}",
+    "every-month": "El día {{day}} de cada mes",
     "paused-label": "Pausado",
     "skipped-label": "Este mes no",
     "unskip": "Volver a avisar este mes",
@@ -513,8 +511,7 @@
     "deleted": "El movimiento fijo fue borrado",
     "edit-title": "Editar movimiento fijo",
     "day": "Día del mes",
-    "day-hint": "Si el mes no tiene ese día (por ejemplo 31 en febrero o en abril), se usa el último día del mes",
-    "edit-hint": "El cambio vale para los próximos meses: los movimientos que ya cargaste quedan como están.",
+    "day-hint": "En los meses más cortos, el último día.",
     "updated": "El movimiento fijo fue actualizado",
     "repeats": "Se repite cada mes",
     "repeats-hint": "Todos los meses te vamos a recordar cargarlo el día {{day}} (si el mes no tiene ese día, el último día del mes). Lo podés cambiar en Movimientos fijos.",
@@ -524,9 +521,25 @@
     "pending-one-short": "1 fijo para cargar",
     "pending-many-short": "{{count}} fijos para cargar",
     "load-title": "Movimientos fijos de {{month}}",
-    "load-intro": "Revisá los montos y destildá los que no correspondan. \"Este mes no\" deja de avisarte hasta el mes que viene; lo podés deshacer en Movimientos fijos.",
+    "load-intro": "Revisá los montos y destildá los que no correspondan.",
     "skip": "Este mes no",
     "load-button": "Cargar ({{count}})",
-    "loaded": "Se cargaron {{count}} movimientos"
+    "loaded": "Se cargaron {{count}} movimientos",
+    "rule-days-before": "Te avisamos desde {{days}} días antes de esa fecha, nunca de meses futuros.",
+    "rule-past": "Si falta cargar un mes anterior, también te avisa (como máximo desde el mes anterior a cuando lo marcaste).",
+    "rule-loaded": "El cambio vale desde ahora: lo que ya cargaste queda igual.",
+    "skip-title": "No cargarlo este mes: deja de avisarte hasta el mes que viene. Se deshace en Movimientos fijos.",
+    "detail-label": "Movimiento fijo:"
+  },
+  "about-messages": {
+    "description": "MyMoney es una app para registrar tus ingresos, gastos y ahorros, organizarlos por categoría y ver en qué se va tu plata con reportes mensuales y anuales, presupuestos, movimientos fijos y movimientos relacionados.",
+    "since": "Proyecto personal en desarrollo desde {{year}}.",
+    "share-title": "Compartí MyMoney",
+    "share-hint": "Escaneá el código para abrir la app en otro celular.",
+    "qr-alt": "Código QR para abrir MyMoney",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "copy-error": "No se pudo copiar: seleccioná el enlace y copialo a mano",
+    "link": "Enlace"
   }
 }

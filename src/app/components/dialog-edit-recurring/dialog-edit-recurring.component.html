@@ -20,7 +20,12 @@
       </mat-select>
       <mat-hint>{{'recurring-messages.day-hint' | translate}}</mat-hint>
     </mat-form-field>
-    <p class="hint">{{'recurring-messages.edit-hint' | translate}}</p>
+    <!-- When it is reminded, in three short lines instead of a paragraph -->
+    <ul class="rules">
+      <li><mat-icon>notifications</mat-icon>{{'recurring-messages.rule-days-before' | translate: { days: remindDaysBefore } }}</li>
+      <li><mat-icon>history</mat-icon>{{'recurring-messages.rule-past' | translate}}</li>
+      <li><mat-icon>edit_note</mat-icon>{{'recurring-messages.rule-loaded' | translate}}</li>
+    </ul>
   </mat-dialog-content>
   <mat-dialog-actions class="form-actions">
     <button mat-stroked-button color="primary" type="button" (click)="cancel()" [disabled]="saving" [title]="'cancel-button' | translate">

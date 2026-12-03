@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { arrayRemove, arrayUnion, collection, collectionData, CollectionReference, deleteDoc, doc, DocumentReference, Firestore, Query, setDoc, updateDoc, writeBatch } from '@angular/fire/firestore';
+import { arrayRemove, arrayUnion, collection, collectionData, CollectionReference, deleteDoc, deleteField, doc, DocumentReference, Firestore, getDoc, Query, query, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { CategoryType } from '../enums/category-type.enum';
 import { firstValueFrom, Observable, take } from 'rxjs';
 import { CollectionType } from '../enums/collection-type.enum';
 import { MovementModel } from '../models/movement.model';
@@ -30,11 +31,22 @@ export class RecurringMovementService {
     return new Date(year, month, Math.min(recurring.day, lastDay)).getTime()
   }
 
-  // The first month reminded: the month of the movement that creates it, or this month when that movement
-  // is older (marking an old movement does not fill the months in between with reminders)
+  // A month is reminded from these days before its date, so it does not show the whole month before it is paid
+  public static readonly remindDaysBefore = 5
+
+  // The first month reminded is the one after the movement that creates it (that movement already counts as loaded).
+  // Marking an old movement reaches back to the previous month at most, so months already registered by hand
+  // are not filled with reminders
   public static startFrom = (time: number): number => {
     const now = new Date()
-    return Math.max(time, new Date(now.getFullYear(), now.getMonth(), 1).getTime())
+    return Math.max(time, new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime())
+  }
+
+  // Past months always; the current one from a few days before its date; future months never
+  public static isDue = (recurring: RecurringMovementModel, year: number, month: number, now = new Date()): boolean => {
+    const remindFrom = new Date(RecurringMovementService.getTime(recurring, year, month))
+    remindFrom.setDate(remindFrom.getDate() - RecurringMovementService.remindDaysBefore)
+    return remindFrom.getTime() <= now.getTime()
   }
 
   public getAll = (): Observable<RecurringMovementModel[]> =>
@@ -48,7 +60,32 @@ export class RecurringMovementService {
     return setDoc(reference ?? doc(this.getReference(), id), this.clean(data))
   }
 
-  public delete = (id: string): Promise<void> => deleteDoc(doc(this.getReference(), id))
+  // The movements it loaded stay, but they stop pointing to it: otherwise they still look fixed when edited
+  public delete = async (id: string): Promise<void> => {
+    const email = this.userService.getUserEmail()
+    const types = [CategoryType.expense, CategoryType.income, CategoryType.saving]
+    const linked = await Promise.all(types.map(type => {
+      const reference = collection(this.firestore, `${CollectionType.Movements}/${email}/${type.toLowerCase()}`)
+      return firstValueFrom(collectionData(query(reference, where('recurringId', '==', id)), { idField: 'id' }).pipe(take(1)))
+        .then(movements => movements.map(x => doc(reference, x['id'])))
+    }))
+    const references = linked.flat()
+    for (let i = 0; i < references.length; i += 450) {
+      const batch = writeBatch(this.firestore)
+      references.slice(i, i + 450).forEach(x => batch.update(x, { recurringId: deleteField() }))
+      await batch.commit()
+    }
+    await deleteDoc(doc(this.getReference(), id))
+  }
+
+  public exists = async (id: string): Promise<boolean> =>
+    (await getDoc(doc(this.getReference(), id))).exists()
+
+  // Undefined when it was deleted
+  public get = async (id: string): Promise<RecurringMovementModel | undefined> => {
+    const snapshot = await getDoc(doc(this.getReference(), id))
+    return snapshot.exists() ? { ...(snapshot.data() as RecurringMovementModel), id: snapshot.id } : undefined
+  }
 
   public skipMonth = (id: string, key: string): Promise<void> =>
     updateDoc(doc(this.getReference(), id), { skippedMonths: arrayUnion(key) })
@@ -56,13 +93,15 @@ export class RecurringMovementService {
   public unskipMonth = (id: string, key: string): Promise<void> =>
     updateDoc(doc(this.getReference(), id), { skippedMonths: arrayRemove(key) })
 
-  // The ones of the month still to load: active, created that month or before, not skipped and not loaded yet
+  // The ones of the month still to load: active, created that month or before, already due (or about to be),
+  // not skipped and not loaded yet. Each one is dated in the month being viewed
   public getPending = (recurring: RecurringMovementModel[], movements: MovementModel[], year: number, month: number): RecurringMovementModel[] => {
     const key = RecurringMovementService.monthKey(year, month)
     const monthEnd = new Date(year, month + 1, 0, 23, 59, 59).getTime()
     const loaded = new Set(movements.map(x => x.recurringId).filter(Boolean))
     return recurring
-      .filter(x => x.active && x.createdAt <= monthEnd && !x.skippedMonths?.includes(key) && !loaded.has(x.id))
+      .filter(x => x.active && x.createdAt <= monthEnd && !x.skippedMonths?.includes(key) && !loaded.has(x.id)
+        && RecurringMovementService.isDue(x, year, month))
       .sort((a, b) => a.day - b.day)
   }
 

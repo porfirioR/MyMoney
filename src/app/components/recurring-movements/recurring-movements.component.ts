@@ -59,10 +59,6 @@ export class RecurringMovementsComponent implements OnInit {
     return items.sort((a, b) => Number(b.active) - Number(a.active) || order(a) - order(b) || a.day - b.day)
   }
 
-  protected add = (): void => {
-    this.router.navigate(['register-movement'], { queryParams: { recurring: 1 } })
-  }
-
   protected edit = (recurring: RecurringMovementModel): void => {
     const dialogRef = this.dialog.open(DialogEditRecurringComponent, {
       width: '420px',

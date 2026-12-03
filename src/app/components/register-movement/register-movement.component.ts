@@ -66,6 +66,8 @@ export class RegisterMovementComponent implements OnInit {
   protected isDialog = false
   private categoryList!: CategoryModel[]
   protected updateMovement?: MovementModel
+  // The movement belongs to a fixed movement that still exists
+  protected recurringLinked = false
 
   constructor(
     private readonly movementService: MovementService,
@@ -99,6 +101,9 @@ export class RegisterMovementComponent implements OnInit {
           return
         }
         this.title = 'Movement update'
+        // A fixed movement deleted before its movements were unlinked leaves them pointing to nothing
+        this.recurringLinked = !!this.updateMovement.recurringId
+          && await this.recurringMovementService.exists(this.updateMovement.recurringId).catch(() => true)
         this.patchFormGroup(this.updateMovement)
       } else {
         // The app icon shortcuts open this screen with ?type=Income, ?type=Expense or ?type=Saving
@@ -218,8 +223,8 @@ export class RegisterMovementComponent implements OnInit {
       }
     }
     // Editing keeps the link with its fixed movement (the document is replaced as a whole)
-    if (this.updateMovement?.recurringId) {
-      request.recurringId = this.updateMovement.recurringId
+    if (this.recurringLinked) {
+      request.recurringId = this.updateMovement!.recurringId
     }
     // saving stays true until the screen closes, so a second tap cannot duplicate the movement
     this.saving = true
@@ -309,7 +314,8 @@ export class RegisterMovementComponent implements OnInit {
     const relatedMovementIds = this.relatedMovements.filter(x => x.related.map(y => y.id).includes(movement.id!)).map(x => x.id!)
     this.formGroup.patchValue({
       type: movement.type,
-      icon: movement.icon,
+      // The current icon of the category: the movement may have been saved with an older one
+      icon: currentCategory?.icon ?? movement.icon,
       categoryId: movement.categoryId,
       memorandum: movement.memorandum ?? '',
       date: movement.date,
