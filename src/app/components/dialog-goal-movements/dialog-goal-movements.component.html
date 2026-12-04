@@ -1,0 +1,121 @@
+<h2 class="dialog-title">{{'groups.add-title' | translate}}</h2>
+<form [formGroup]="formGroup">
+  <!-- The search box first: description, category or amount -->
+  <section class="filters">
+    <app-search-box class="dialog-search"
+      label="groups.search-placeholder"
+      countKey="related-movement-messages.result-count"
+      [value]="formGroup.controls.text.value ?? ''" (valueChange)="setText($event)"
+      [count]="filteredMovements.length" [numberType]="numberType">
+    </app-search-box>
+
+    <mat-button-toggle-group class="period-toggle" formControlName="period" (change)="choosePeriod()" [attr.aria-label]="'related-movement-messages.period' | translate">
+      <mat-button-toggle value="month">{{'Month' | translate}}</mat-button-toggle>
+      <mat-button-toggle value="year">{{'Year' | translate}}</mat-button-toggle>
+      <mat-button-toggle value="all">{{'related-movement-messages.all-dates' | translate}}</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <div class="date-nav" *ngIf="formGroup.controls.period.value !== 'all'">
+      <button mat-icon-button type="button" [disabled]="!canMove(-1)" (click)="movePeriod(-1)" [title]="'groups.previous' | translate">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <strong>{{periodLabel}}</strong>
+      <button mat-icon-button type="button" [disabled]="!canMove(1)" (click)="movePeriod(1)" [title]="'groups.next' | translate">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <button mat-button color="primary" type="button" class="category-toggle" (click)="showCategories = !showCategories">
+      <mat-icon>filter_list</mat-icon>
+      {{(selectedCategories.length ? 'groups.categories-count' : 'groups.filter-categories') | translate: { count: selectedCategories.length } }}
+    </button>
+    <mat-form-field appearance="outline" class="w-100 category-field" *ngIf="showCategories">
+      <mat-chip-list #chipList [attr.aria-label]="'Categories' | translate">
+        <mat-chip *ngFor="let category of selectedCategories" (removed)="remove(category.id)">
+          <span customColor class="category-avatar chip-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">
+            <i class="material-icons-outlined notranslate">{{category.icon}}</i>
+          </span>
+          {{category.name | translate}}
+          <button matChipRemove [title]="'Delete' | translate"><mat-icon>cancel</mat-icon></button>
+        </mat-chip>
+        <input #categoryInput formControlName="category"
+          [placeholder]="'groups.category-placeholder' | translate"
+          [matAutocomplete]="auto"
+          [matChipInputFor]="chipList"
+          (matChipInputTokenEnd)="add($event)" />
+      </mat-chip-list>
+      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectedCategory($event)">
+        <mat-optgroup *ngFor="let group of filteredCategoryGroups | async" [label]="group.label | translate">
+          <mat-option *ngFor="let category of group.categories" [value]="category.id">
+            <span class="category-option">
+              <span customColor class="category-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">
+                <i class="material-icons-outlined notranslate">{{category.icon}}</i>
+              </span>
+              {{category.name | translate}}
+            </span>
+          </mat-option>
+        </mat-optgroup>
+      </mat-autocomplete>
+    </mat-form-field>
+  </section>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="searching"></mat-progress-bar>
+  <!-- Only the results scroll: the search stays on top and the buttons at the bottom -->
+  <section class="results">
+    <p class="result-count" *ngIf="!searching && filteredMovements.length && !formGroup.controls.text.value">
+      {{'related-movement-messages.result-count' | translate: { count: filteredMovements.length } }}
+    </p>
+    <ng-container *ngIf="movements.length; else emptyMovement">
+      <!-- Options are hidden instead of removed so the text filter does not lose the selection -->
+      <mat-selection-list formControlName="selectedMovement">
+        <mat-list-option color="primary" checkboxPosition="after" *ngFor="let movement of movements" [value]="movement.id"
+          [class.is-hidden]="!filteredMovements.includes(movement)">
+          <span class="option-row">
+            <span customColor class="category-avatar"
+              [color]="movement.color"
+              [backgroundColor]="movement.backgroundColor"
+              [title]="(movement.categoryName ?? '') | translate"
+            >
+              <i class="material-icons-outlined notranslate">{{movement.icon}}</i>
+            </span>
+            <span class="option-text">
+              <span class="option-memorandum">{{movement.memorandum ?? '' | translate}}</span>
+              <span class="option-date">
+                {{movement.date | date:'d MMM y':'':language}}
+                <span class="saving-direction" [attr.data-direction]="movement.direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
+              </span>
+            </span>
+            <span class="option-amount" [class.income]="!isExpense(movement) && !isSaving(movement)" [class.saving-amount]="isSaving(movement)">
+              {{getSignedAmount(movement) | number:'':numberType}}
+            </span>
+          </span>
+        </mat-list-option>
+      </mat-selection-list>
+      <p class="empty-filter" *ngIf="filteredMovements.length === 0">
+        <mat-icon>search_off</mat-icon>
+        {{'groups.no-results' | translate}}
+      </p>
+    </ng-container>
+    <ng-template #emptyMovement>
+      <p class="empty-filter" *ngIf="!searching && formGroup.controls.period.value === 'all' && !hasTextForAllDates(); else noResults">
+        <mat-icon>search</mat-icon>
+        {{'related-movement-messages.all-dates-hint' | translate: { count: minTextAllDates } }}
+      </p>
+      <ng-template #noResults>
+        <p class="empty-filter" *ngIf="!searching">
+          <mat-icon>search_off</mat-icon>
+          {{'groups.no-results' | translate}}
+        </p>
+      </ng-template>
+    </ng-template>
+  </section>
+
+  <footer class="dialog-actions">
+    <button mat-stroked-button color="primary" type="button" (click)="cancelAddition()" [title]="'cancel-button' | translate">
+      {{'Cancel' | translate}}
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="selected.size === 0" (click)="save()" [title]="'groups.add' | translate">
+      {{'groups.add-selected' | translate: { count: selected.size } }}
+    </button>
+  </footer>
+</form>

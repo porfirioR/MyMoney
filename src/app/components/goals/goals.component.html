@@ -1,0 +1,114 @@
+<app-page-layout title="groups.title">
+  <main id="main" class="fab-space">
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+    <app-skeleton *ngIf="loading" [cards]="3" [lines]="2"></app-skeleton>
+
+    <ng-container *ngIf="!loading">
+      <section class="empty-state" *ngIf="relatedMovements.length === 0">
+        <mat-icon class="empty-icon">flag</mat-icon>
+        <p>{{'groups.empty' | translate}}</p>
+        <button mat-flat-button color="primary" routerLink="new" [title]="'groups.new' | translate">
+          <mat-icon>add</mat-icon>
+          {{'groups.new' | translate}}
+        </button>
+      </section>
+
+      <section class="groups">
+        <ng-container *ngFor="let related of visibleGroups; let i = index; trackBy: trackByRelated">
+          <h3 class="finished-title" *ngIf="isFirstFinished(i)">{{'related-movement-messages.finished-title' | translate}}</h3>
+          <!-- The whole card opens the group; the menu and the buttons inside do not -->
+          <mat-card class="group" matRipple role="button" tabindex="0" [class.finished]="!!related.finishedAt"
+            (click)="open(related)" (keydown.enter)="open(related)" *ngIf="summaries.get(related.id!) as summary">
+            <header class="group-header">
+              <span class="type-icon" [ngClass]="typeOf(related)">
+                <mat-icon>{{iconOf(related)}}</mat-icon>
+              </span>
+              <span class="group-title">
+                <strong>{{related.name}}</strong>
+                <small>
+                  {{('groups.type.' + typeOf(related)) | translate}} ·
+                  {{(summary.count === 1 ? 'groups.count-one' : 'groups.count') | translate: { count: summary.count } }}
+                </small>
+              </span>
+              <button mat-icon-button class="group-menu" [matMenuTriggerFor]="groupMenu"
+                (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" [title]="'more-options-button' | translate">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #groupMenu="matMenu" xPosition="before">
+                <!-- A finished goal is never offered: the option only makes sense while it is open -->
+                <button mat-menu-item *ngIf="!related.finishedAt && !related.showInUpsertMovement" (click)="setShownInMovement(related, true)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>{{'groups.show-option' | translate}}</span>
+                </button>
+                <button mat-menu-item *ngIf="!related.finishedAt && related.showInUpsertMovement" (click)="setShownInMovement(related, false)">
+                  <mat-icon>visibility_off</mat-icon>
+                  <span>{{'groups.hide-option' | translate}}</span>
+                </button>
+                <button mat-menu-item *ngIf="!related.finishedAt" (click)="setFinished(related, true)">
+                  <mat-icon>task_alt</mat-icon>
+                  <span>{{'related-movement-messages.finish' | translate}}</span>
+                </button>
+                <button mat-menu-item *ngIf="related.finishedAt" (click)="setFinished(related, false)">
+                  <mat-icon>restore</mat-icon>
+                  <span>{{'related-movement-messages.reopen' | translate}}</span>
+                </button>
+                <button mat-menu-item class="menu-delete" (click)="deleteRelatedMovement(related)">
+                  <mat-icon>delete_outline</mat-icon>
+                  <span>{{'Delete' | translate}}</span>
+                </button>
+              </mat-menu>
+            </header>
+
+            <app-goal-summary [summary]="summary" [numberType]="numberType"></app-goal-summary>
+
+            <p class="hint warning" *ngIf="isMixed(related)">
+              <mat-icon>info_outline</mat-icon>
+              {{(summary.isSaving ? 'related-movement-messages.mixed-saving' : 'related-movement-messages.mixed-other') | translate}}
+            </p>
+            <div class="hint-action" *ngIf="missingYield(related) as item">
+              <p class="hint warning">
+                <mat-icon>warning_amber</mat-icon>
+                {{'missing-yield.group-message' | translate: { amount: (item.amount | number:'' : numberType) } }}
+              </p>
+              <button mat-stroked-button color="primary" type="button" [disabled]="addingYield"
+                (click)="$event.stopPropagation(); addMissingYield(related, item)">
+                {{'missing-yield.button' | translate: { amount: (item.amount | number:'' : numberType) } }}
+              </button>
+            </div>
+            <button mat-stroked-button color="primary" type="button" class="finish-suggestion"
+              *ngIf="summary.goal > 0 && summary.remaining <= 0 && !related.finishedAt && !missingYield(related)"
+              (click)="$event.stopPropagation(); setFinished(related, true)">
+              <mat-icon>task_alt</mat-icon>
+              {{'related-movement-messages.finish-suggestion' | translate}}
+            </button>
+
+            <footer class="group-footer">
+              <span class="finished-chip" *ngIf="related.finishedAt">
+                <mat-icon>task_alt</mat-icon>
+                {{'groups.finished-on' | translate: { date: (related.finishedAt | date:'d MMM y':'':language) } }}
+              </span>
+              <span class="footer-info" *ngIf="!related.finishedAt">
+                <span *ngIf="summary.lastDate">{{'groups.last' | translate: { date: (summary.lastDate | date:'d MMM y':'':language) } }}</span>
+                <span class="shown-in" *ngIf="related.showInUpsertMovement" [title]="'groups.shown-hint' | translate">
+                  <mat-icon>visibility</mat-icon>
+                  {{'groups.shown-in' | translate}}
+                  <span class="type-tag" *ngFor="let type of shownIn(related)" [ngClass]="type">{{('groups.tag.' + type) | translate}}</span>
+                </span>
+              </span>
+              <mat-icon class="chevron">chevron_right</mat-icon>
+            </footer>
+          </mat-card>
+        </ng-container>
+      </section>
+
+      <!-- Finished groups are kept as a record, folded at the end -->
+      <button mat-button color="primary" type="button" class="toggle-finished" *ngIf="finishedCount > 0" (click)="showFinished = !showFinished">
+        <mat-icon>{{showFinished ? 'expand_less' : 'expand_more'}}</mat-icon>
+        {{(showFinished ? 'related-movement-messages.hide-finished' : 'related-movement-messages.show-finished') | translate: { count: finishedCount } }}
+      </button>
+    </ng-container>
+  </main>
+  <button mat-fab color="primary" class="btn-add" routerLink="new" [disabled]="loading" [title]="'groups.new' | translate">
+    <mat-icon>add</mat-icon>
+  </button>
+</app-page-layout>

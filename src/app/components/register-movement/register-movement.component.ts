@@ -357,10 +357,10 @@ export class RegisterMovementComponent implements OnInit {
     }
   }
 
-  private getGroupsForType = (type: CategoryType | string): RelatedMovementModel[] => {
-    const isSaving = HelperService.isSaving(type)
-    return this.groupsShownInMovement.filter(x => HelperService.isSavingGroup(x) === isSaving)
-  }
+  // Each goal only where it is shown: savings, expenses, incomes or both (see HelperService.getRelatedMovementTypes)
+  private getGroupsForType = (type: CategoryType | string): RelatedMovementModel[] =>
+    this.groupsShownInMovement.filter(x => HelperService.getRelatedMovementTypes(HelperService.getRelatedProgressType(x))
+      .some(y => y.toLowerCase() === String(type).toLowerCase()))
 
   private setDate = (date: Date): void => {
     const dateCopy = new Date(date.getTime())
@@ -392,7 +392,8 @@ export class RegisterMovementComponent implements OnInit {
   }
 
   // Each group is written once with its final list. Groups offered in the form follow the selection;
-  // the others keep the movement if they had it (with the new id when the type changed)
+  // the others keep the movement if they had it (with the new id and type when the type changed).
+  // A group left with only savings becomes a saving group, and one left without savings stops being one
   private saveRelatedMovements = async (oldId: string | undefined, newId: string, type: CategoryType): Promise<void> => {
     const groups = await firstValueFrom(this.relateMovementService.getAll().pipe(take(1)))
     const selectableIds = this.relatedMovements.map(x => x.id!)
@@ -401,15 +402,15 @@ export class RegisterMovementComponent implements OnInit {
     let changes = 0
     groups.forEach(group => {
       const wasIncluded = !!oldId && group.related.some(x => x.id === oldId)
-      // A movement that changed between saving and income/expense leaves the groups of the other kind
-      const sameKind = HelperService.isSavingGroup(group) === HelperService.isSaving(type)
-      const include = selectableIds.includes(group.id!) ? selectedIds.includes(group.id!) : wasIncluded && sameKind
-      if ((!wasIncluded && !include) || (wasIncluded && include && oldId === newId)) { return }
+      const include = selectableIds.includes(group.id!) ? selectedIds.includes(group.id!) : wasIncluded
+      const oldType = group.related.find(x => x.id === oldId)?.type
+      if ((!wasIncluded && !include) || (wasIncluded && include && oldId === newId && oldType === type)) { return }
       const related = group.related.filter(x => x.id !== oldId).map(x => ({ id: x.id, type: x.type }))
       if (include) {
         related.push({ id: newId, type })
       }
-      batch.update(this.relateMovementService.getReferenceById(group.id!), { related })
+      const progressType = HelperService.getProgressTypeFor(group, related)
+      batch.update(this.relateMovementService.getReferenceById(group.id!), progressType === group.progressType ? { related } : { related, progressType })
       changes++
     })
     if (changes > 0) {

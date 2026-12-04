@@ -155,21 +155,22 @@ export class BackupComponent {
     })
   }
 
-  // Every movement of the range (income and expense, all categories) as the JSON that my-events imports
+  // Every movement of the range (incomes, expenses and savings, all categories) as the JSON that my-events imports
   protected exportForMyEvents = async (): Promise<void> => {
     if (this.formGroup.invalid) { return }
     const startDate = new Date(this.formGroup.controls.startDate.value!)
     const endDate = new Date(this.formGroup.controls.endDate.value!)
     this.exportingMyEvents = true
     try {
-      const [incomes, expenses, relatedGroups] = await Promise.all([
+      const [incomes, expenses, savings, relatedGroups] = await Promise.all([
         firstValueFrom(this.movementService.getMovementToExport(CategoryType.income, new Date(startDate), new Date(endDate)).pipe(take(1))),
         firstValueFrom(this.movementService.getMovementToExport(CategoryType.expense, new Date(startDate), new Date(endDate)).pipe(take(1))),
+        firstValueFrom(this.movementService.getMovementToExport(CategoryType.saving, new Date(startDate), new Date(endDate)).pipe(take(1))),
         firstValueFrom(this.relatedMovementService.getAll().pipe(take(1))),
       ])
       const report = MyEventsExportHelper.build({
         categories: this.userService.getAllCategories(),
-        movements: [...incomes, ...expenses],
+        movements: [...incomes, ...expenses, ...savings],
         relatedGroups: relatedGroups.map(g => ({ ...g, related: g.related.map(r => ({ id: r['id'] })) })),
         from: MyEventsExportHelper.toLocalDate(startDate),
         to: MyEventsExportHelper.toLocalDate(endDate),

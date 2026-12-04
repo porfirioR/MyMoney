@@ -1,0 +1,222 @@
+// The dialog is a column: search on top, results in the remaining height (the only part that scrolls),
+// buttons always visible at the bottom
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.filters {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// The search bar of the app, without its outer margins and without shadow inside the dialog
+.dialog-search ::ng-deep .search-box {
+  margin: 0;
+}
+
+.dialog-search ::ng-deep .search-bar.mat-card {
+  height: 44px;
+  box-shadow: none;
+  border-color: var(--divider);
+}
+
+.dialog-search ::ng-deep .search-bar.mat-card.focused {
+  border-color: var(--primary);
+}
+
+.dialog-search ::ng-deep .summary {
+  margin: 0.5rem 0 0;
+}
+
+// The category field: no space for a label or hints, chips and text vertically centered
+.category-field ::ng-deep {
+  & .mat-form-field-wrapper {
+    padding-bottom: 0;
+    margin: 0;
+  }
+
+  & .mat-form-field-infix {
+    padding: 0.4rem 0;
+    border-top: 0;
+  }
+
+  & .mat-form-field-outline {
+    top: 0;
+  }
+
+  & .mat-chip-list-wrapper {
+    margin: 0;
+    gap: 0.25rem;
+
+    & input.mat-chip-input {
+      flex: 1 0 140px;
+      height: 32px;
+      margin: 0;
+    }
+
+    & .mat-chip {
+      margin: 0;
+    }
+  }
+}
+
+// Month / Year / All as one segmented control
+.period-toggle.mat-button-toggle-group {
+  display: flex;
+  border-radius: 8px;
+
+  & .mat-button-toggle {
+    flex: 1;
+  }
+
+  & .mat-button-toggle-checked {
+    background: var(--active-bg);
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  & ::ng-deep .mat-button-toggle-label-content {
+    line-height: 2.25rem;
+  }
+}
+
+// "‹ Diciembre 2026 ›"
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  & strong {
+    font-size: 15px;
+    font-weight: 500;
+  }
+}
+
+.category-toggle {
+  align-self: flex-start;
+
+  & .mat-icon {
+    margin-right: 0.25rem;
+  }
+}
+
+// Inside a selected category chip, the avatar sits on the left like Material's own
+.chip-avatar {
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+
+  & .material-icons-outlined {
+    font-size: 15px;
+  }
+}
+
+::ng-deep .mat-option-text {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--divider);
+}
+
+.result-count {
+  margin: 0.5rem 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+// Two-line options need more height than the default list item
+.mat-list-option {
+  height: auto !important;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--divider);
+
+  & ::ng-deep .mat-list-item-content {
+    padding: 0 4px !important;
+  }
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+}
+
+.option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.option-memorandum {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.option-amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+
+  &.income {
+    color: var(--success);
+  }
+}
+
+.empty-filter {
+  margin: 2rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+
+  & .mat-icon {
+    display: block;
+    margin: 0 auto 0.5rem;
+    color: var(--text-disabled);
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1rem;
+  padding-top: 0.5rem;
+
+  & > button {
+    flex: 1;
+    height: 2.75rem;
+  }
+}

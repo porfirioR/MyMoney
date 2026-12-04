@@ -1,27 +1,31 @@
 <article class="row-category" [class.inactive]="!category.active">
-  <button mat-icon-button
-    [title]="(category.active ? 'hide-category-button' : 'show-category-button') | translate"
-    [disabled]="saving"
-    (click)="toggleActive()"
-  >
-    <mat-icon [ngClass]="{ 'icon-color-green': !category.active }">
-      {{ category.active ? 'visibility' : 'visibility_off' }}
-    </mat-icon>
-  </button>
   <span class="order-number">{{hasOrder ? category.order : ''}}</span>
-  <button mat-mini-fab customColor
-    [color]="category.color"
-    [backgroundColor]="category.backgroundColor"
-    [title]="'icon-category-button' | translate"
-  >
-    <i class="material-icons-outlined notranslate">{{category.icon}}</i>
-  </button>
-  <span class="category-name">
-    {{category.name | translate}}
-    <span class="mine-chip" *ngIf="isOwnCategory">{{ 'Mine' | translate }}</span>
+  <!-- The category opens it too, not only the pencil -->
+  <a class="category-link" matRipple [routerLink]="['edit-category', category.id]" [title]="'edit-category-button' | translate">
+    <span customColor class="category-avatar"
+      [color]="category.color"
+      [backgroundColor]="category.backgroundColor"
+    >
+      <i class="material-icons-outlined notranslate">{{category.icon}}</i>
+    </span>
+    <span class="category-name">
+      {{category.name | translate}}
+      <span class="mine-chip" *ngIf="isOwnCategory">{{ 'Mine' | translate }}</span>
+    </span>
+  </a>
+  <!-- Actions on the right: show / hide (primary color while it shows, crossed out and gray while hidden) and edit -->
+  <span class="actions">
+    <button mat-icon-button class="visibility" type="button"
+      [class.hidden]="!category.active"
+      [title]="(category.active ? 'hide-category-button' : 'show-category-button') | translate"
+      [disabled]="saving"
+      (click)="toggleActive()"
+    >
+      <mat-icon>{{ category.active ? 'visibility' : 'visibility_off' }}</mat-icon>
+    </button>
+    <a mat-icon-button class="edit" [routerLink]="['edit-category', category.id]" [title]="'edit-category-button' | translate">
+      <mat-icon>edit</mat-icon>
+    </a>
   </span>
-  <button mat-icon-button [routerLink]="['edit-category', category.id]" [title]="'edit-category-button' | translate">
-    <mat-icon>edit</mat-icon>
-  </button>
 </article>
 <mat-divider></mat-divider>

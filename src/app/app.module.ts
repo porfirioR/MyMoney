@@ -38,9 +38,9 @@ import { CategoryRowComponent } from './components/category-row/category-row.com
 import { UpsertCategoryComponent } from './components/upsert-category/upsert-category.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RegisterMovementComponent } from './components/register-movement/register-movement.component';
-import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { provideAuth,getAuth } from '@angular/fire/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, provideFirestore } from '@angular/fire/firestore';
+import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { LoginComponent } from './components/login/login.component';
 import { MovementComponent } from './components/movement/movement.component';
 
@@ -48,8 +48,7 @@ import localEs from '@angular/common/locales/es'
 import localeEn from '@angular/common/locales/en';
 import { registerLocaleData } from '@angular/common'
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
-import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
-import { MergeCategoriesComponent } from './components/merge-categories/merge-categories.component';
+import { MoveMovementsComponent } from './components/move-movements/move-movements.component';
 import { DialogDeleteComponent } from './components/dialog-delete/dialog-delete.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { BackupComponent } from './components/backup/backup.component';
@@ -68,10 +67,10 @@ import { AnnualReportComponent } from './components/annual-report/annual-report.
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { NgxMaskDirective, NgxMaskPipe, provideEnvironmentNgxMask } from 'ngx-mask';
-import { RelatedMovementsComponent } from './components/related-movements/related-movements.component';
-import { UpsertRelatedMovementComponent } from './components/upsert-related-movement/upsert-related-movement.component';
-import { RelatedMovementDetailComponent } from './components/related-movement-detail/related-movement-detail.component';
-import { DialogAddMovementComponent } from './components/dialog-add-movement/dialog-add-movement.component';
+import { GoalsComponent } from './components/goals/goals.component';
+import { GoalDetailComponent } from './components/goal-detail/goal-detail.component';
+import { GoalSummaryComponent } from './components/goal-summary/goal-summary.component';
+import { DialogGoalMovementsComponent } from './components/dialog-goal-movements/dialog-goal-movements.component';
 import { MatLegacyChipsModule as MatChipsModule } from '@angular/material/legacy-chips';
 import { MatLegacyAutocompleteModule as MatAutocompleteModule } from '@angular/material/legacy-autocomplete';
 import { DialogCalculatorComponent } from './components/dialog-calculator/dialog-calculator.component';
@@ -91,8 +90,7 @@ registerLocaleData(localeEn, 'en')
 
 @NgModule({
   declarations: [
-    MoveToSavingComponent,
-    MergeCategoriesComponent,
+    MoveMovementsComponent,
     AppComponent,
     PrincipalComponent,
     SelectYearMonthComponent,
@@ -113,10 +111,10 @@ registerLocaleData(localeEn, 'en')
     CustomColorDirective,
     EnumArrayLoopPipe,
     AnnualReportComponent,
-    RelatedMovementsComponent,
-    UpsertRelatedMovementComponent,
-    RelatedMovementDetailComponent,
-    DialogAddMovementComponent,
+    GoalsComponent,
+    GoalDetailComponent,
+    GoalSummaryComponent,
+    DialogGoalMovementsComponent,
     DialogCalculatorComponent,
     PageLayoutComponent,
     SkeletonComponent,
@@ -173,9 +171,9 @@ registerLocaleData(localeEn, 'en')
     NgxMaskPipe,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
-    // The data stays in the browser: reloading asks the server only for what changed (fewer reads), and it works offline.
-    // Several tabs open share the same cache
-    provideFirestore(() => initializeFirestore(getApp(), { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })),
+    // Memory cache only (the default). The cache in the browser (persistentLocalCache) left some screens loading
+    // forever on the first visit: every query waited for the server while the cache in IndexedDB synchronized
+    provideFirestore(() => getFirestore()),
     StoreModule.forRoot({}, {}),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !environment.production })
   ],

@@ -1,0 +1,339 @@
+.mat-card {
+  margin: 1rem;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  & button {
+    margin: -0.5rem -0.75rem -0.5rem 0;
+  }
+}
+
+.summary-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  & strong {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & small {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+}
+
+// The kind of the group at a glance: saving blue, payment red, collection green, event orange
+.type-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--active-bg);
+
+  &.saving {
+    color: var(--saving);
+    background: var(--saving-bg);
+  }
+
+  &.expense {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  &.income {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  &.balance {
+    color: var(--caution);
+    background: color-mix(in srgb, var(--caution) 14%, transparent);
+  }
+}
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+
+  &.warning {
+    color: var(--caution);
+  }
+
+  &.info {
+    color: var(--primary);
+  }
+
+  & .mat-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.hint-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+
+  & button {
+    line-height: 2rem;
+  }
+}
+
+.finish-suggestion {
+  align-self: flex-start;
+  line-height: 2rem;
+
+  & .mat-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 0.25rem;
+    font-size: 18px;
+  }
+}
+
+.data h2 {
+  margin: 0 0 1rem;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.purpose-label {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+// Two cards per row on phones; the chosen one gets the border and soft background of its kind
+.purposes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.purpose {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  & .mat-icon {
+    color: var(--text-secondary);
+  }
+
+  & .purpose-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    & strong {
+      font-size: 14px;
+    }
+
+    & span {
+      font-size: 12px;
+      line-height: 1.3;
+      color: var(--text-secondary);
+    }
+  }
+
+  &.selected {
+    border-color: var(--primary);
+    background: var(--active-bg);
+
+    & .mat-icon {
+      color: var(--primary);
+    }
+
+    &.saving .mat-icon {
+      color: var(--saving);
+    }
+
+    &.expense .mat-icon {
+      color: var(--danger);
+    }
+
+    &.income .mat-icon {
+      color: var(--success);
+    }
+
+    &.balance .mat-icon {
+      color: var(--caution);
+    }
+  }
+}
+
+// "Se carga en: Gasto" at the bottom of each card
+.purpose-shown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.shown-hint {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+// The goal hint wraps to two lines on phones; its area has a fixed height, so the field reserves the extra line
+.goal-field {
+  margin-bottom: 1.5rem;
+}
+
+.mat-checkbox {
+  display: block;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  & > button {
+    flex: 1;
+    height: 2.75rem;
+  }
+}
+
+.page-actions {
+  margin: 1rem;
+}
+
+.movements-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  & strong {
+    font-size: 16px;
+  }
+}
+
+.no-movements {
+  margin: 1rem 0 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.movement-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-header {
+  padding: 0.75rem 0 0.25rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.movement-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.movement-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: help;
+
+  & > i {
+    font-size: 18px;
+  }
+}
+
+.movement-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.movement-memorandum {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movement-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.movement-amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+
+  &.income {
+    color: var(--success);
+  }
+}
+
+.movement-menu {
+  flex-shrink: 0;
+  margin-right: -0.75rem;
+  color: var(--text-secondary);
+}
+
+::ng-deep .menu-delete,
+::ng-deep .menu-delete .mat-icon {
+  color: var(--warn) !important;
+}

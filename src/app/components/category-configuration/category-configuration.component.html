@@ -10,16 +10,17 @@
   <mat-tab-group mat-stretch-tabs mat-align-tabs="center" *ngIf="!loading" [selectedIndex]="selectedIndex" (selectedTabChange)="tabChanged($event)">
     <mat-tab [label]="getTabLabel(categoryType.income, visibleIncome.length)">
       <main id="main-income" class="fab-space">
-        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
-        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.income }" *ngIf="!searching && hasOwn(categoryType.income)" [title]="'merge-messages.title' | translate">
-          <mat-icon class="move-icon">merge</mat-icon>
+        <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
+        <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'income' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
+          <mat-icon class="move-icon">move_up</mat-icon>
           <span class="move-text">
-            <strong>{{'merge-messages.title' | translate}}</strong>
-            <span>{{'merge-messages.link' | translate}}</span>
+            <strong>{{'move-to-saving.title' | translate}}</strong>
+            <span>{{'move-to-saving.link' | translate}}</span>
           </span>
           <mat-icon class="move-arrow">chevron_right</mat-icon>
         </a>
         <p class="tab-hint" *ngIf="searching && visibleIncome.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
+        <ng-container *ngTemplateOutlet="listHeader; context: { $implicit: visibleIncome.length }"></ng-container>
         <ng-container *ngFor="let item of visibleIncome">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>
         </ng-container>
@@ -27,16 +28,17 @@
     </mat-tab>
     <mat-tab [label]="getTabLabel(categoryType.expense, visibleExpense.length)">
       <main id="main-expense" class="fab-space">
-        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
-        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.expense }" *ngIf="!searching && hasOwn(categoryType.expense)" [title]="'merge-messages.title' | translate">
-          <mat-icon class="move-icon">merge</mat-icon>
+        <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
+        <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'expense' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
+          <mat-icon class="move-icon">move_up</mat-icon>
           <span class="move-text">
-            <strong>{{'merge-messages.title' | translate}}</strong>
-            <span>{{'merge-messages.link' | translate}}</span>
+            <strong>{{'move-to-saving.title' | translate}}</strong>
+            <span>{{'move-to-saving.link' | translate}}</span>
           </span>
           <mat-icon class="move-arrow">chevron_right</mat-icon>
         </a>
         <p class="tab-hint" *ngIf="searching && visibleExpense.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
+        <ng-container *ngTemplateOutlet="listHeader; context: { $implicit: visibleExpense.length }"></ng-container>
         <ng-container *ngFor="let item of visibleExpense">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>
         </ng-container>
@@ -46,9 +48,9 @@
       <main id="main-saving" class="fab-space">
         <ng-container *ngIf="!searching">
           <p class="tab-hint">{{'saving-messages.tab-hint' | translate}}</p>
-          <!-- For who already registered savings as expenses or incomes -->
-          <a class="move-link" matRipple routerLink="move-to-saving" [title]="'move-to-saving.title' | translate">
-            <mat-icon class="move-icon">move_down</mat-icon>
+          <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
+          <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'saving' }" [title]="'move-to-saving.title' | translate">
+            <mat-icon class="move-icon">move_up</mat-icon>
             <span class="move-text">
               <strong>{{'move-to-saving.title' | translate}}</strong>
               <span>{{'move-to-saving.link' | translate}}</span>
@@ -56,21 +58,13 @@
             <mat-icon class="move-arrow">chevron_right</mat-icon>
           </a>
           <!-- For who chose "Do not ask again" in the main screen -->
-          <button mat-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
+          <button mat-stroked-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
             <mat-icon>notifications_active</mat-icon>
             {{'move-to-saving.restore' | translate}}
           </button>
         </ng-container>
-        <!-- Own categories repeated with the system ones: their movements go there and they can be deleted -->
-        <a class="move-link" matRipple routerLink="merge" [queryParams]="{ type: categoryType.saving }" *ngIf="!searching && hasOwn(categoryType.saving)" [title]="'merge-messages.title' | translate">
-          <mat-icon class="move-icon">merge</mat-icon>
-          <span class="move-text">
-            <strong>{{'merge-messages.title' | translate}}</strong>
-            <span>{{'merge-messages.link' | translate}}</span>
-          </span>
-          <mat-icon class="move-arrow">chevron_right</mat-icon>
-        </a>
         <p class="tab-hint" *ngIf="searching && visibleSaving.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
+        <ng-container *ngTemplateOutlet="listHeader; context: { $implicit: visibleSaving.length }"></ng-container>
         <ng-container *ngFor="let item of visibleSaving">
           <app-category-row [category]="item" (updateCategoryEvent)="updateCategories($event)"></app-category-row>
         </ng-container>
@@ -81,3 +75,12 @@
     <mat-icon>add</mat-icon>
   </button>
 </app-page-layout>
+
+<!-- What each column of the list is -->
+<ng-template #listHeader let-count>
+  <div class="list-header" *ngIf="count > 0">
+    <span class="col-order">{{'category-list.order' | translate}}</span>
+    <span class="col-name">{{'category-list.name' | translate}}</span>
+    <span class="col-actions">{{'category-list.actions' | translate}}</span>
+  </div>
+</ng-template>

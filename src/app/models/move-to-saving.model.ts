@@ -10,6 +10,20 @@ export interface MoveToSavingPlanModel {
   movementIds?: Set<string>
 }
 
+// A saving (or a group of savings) that ended below zero: the withdrawal brought back more than was put in,
+// usually because it included what the saving earned. Loading that yield leaves it at zero
+export interface MissingYieldModel {
+  // Name of the group, or of the category when the movements are in no group
+  name: string
+  categoryId: string
+  // Positive: what is missing to get back to zero
+  amount: number
+  // Same day and description as the last withdrawal
+  time: number
+  memorandum: string
+  groupId?: string
+}
+
 export class MoveToSavingResultModel {
   public movements = 0
   // Names of the groups that became saving groups, and of the ones that now mix savings with incomes or expenses

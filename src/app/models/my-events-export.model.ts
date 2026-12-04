@@ -1,15 +1,21 @@
 // File read by my-events to import movements (my-events epic #213). Keep it backwards compatible:
 // a breaking change needs a new version and the matching change in the my-events importer.
 export const MY_EVENTS_EXPORT_FORMAT = 'mymoney-export'
-export const MY_EVENTS_EXPORT_VERSION = 1
+// Version 2 adds the savings: categories and movements of type 'saving'
+export const MY_EVENTS_EXPORT_VERSION = 2
 
-export type MyEventsMovementType = 'income' | 'expense'
+export type MyEventsMovementType = 'income' | 'expense' | 'saving'
+
+// What happened in a saving movement: money put in, taken out, or what it earned (or lost) by itself
+export type MyEventsSavingDirection = 'deposit' | 'withdrawal' | 'yield'
 
 export interface MyEventsExportCategoryModel {
   id: string
   name: string
   type: MyEventsMovementType
   active: boolean
+  // Only saving categories: true when the money generates interest (CDA, plazo fijo, fondo mutuo...)
+  earnsInterest?: boolean
 }
 
 export interface MyEventsExportMovementModel {
@@ -19,9 +25,12 @@ export interface MyEventsExportMovementModel {
   date: string
   type: MyEventsMovementType
   categoryId: string
-  // Always positive; the type says whether it comes in or goes out
+  // Positive; the type (and the direction of savings) says whether it comes in or goes out.
+  // Only a yield can be negative: the saving lost value
   amount: number
   memorandum: string
+  // Only saving movements
+  direction?: MyEventsSavingDirection
 }
 
 export interface MyEventsExportRelatedGroupModel {

@@ -220,12 +220,12 @@
   "next-year-button": "botón-siguiente-año",
   "change-month-button": "botón-cambiar-mes",
   "new expense": "nuevo gasto",
-  "Related Mov.": "Mov. Relacionados",
-  "Add Related Movements": "Agregar Mov. Relacionados",
-  "Add Related Movement": "Agregar Mov. Relacionado",
-  "Add Related Mov.": "Agregar Mov. Relacionado",
-  "Create Related Movement": "Agregar Mov. Relacionado",
-  "Update Related Movement": "Actualizar Mov. Relacionado",
+  "Related Mov.": "Metas y seguimientos",
+  "Add Related Movements": "Nuevo seguimiento",
+  "Add Related Movement": "Nuevo seguimiento",
+  "Add Related Mov.": "Nuevo seguimiento",
+  "Create Related Movement": "Nuevo seguimiento",
+  "Update Related Movement": "Seguimiento",
   "Movements": "Movimientos",
   "Add Movement": "Agregar movimiento",
   "Show in Movement": "Mostrar en Movimientos",
@@ -236,17 +236,17 @@
   "Total Amount": "Monto Total",
   "Resulting Amount": "Monto Resultante",
   "Name": "Nombre",
-  "Save Related Movement": "Guardar Movimiento Relacionado",
-  "Related Movement was updated": "Movimiento relacionado fue actualizado",
-  "Related Movement was created": "Movimiento relacionado fue creado",
+  "Save Related Movement": "Guardar seguimiento",
+  "Related Movement was updated": "El seguimiento fue actualizado",
+  "Related Movement was created": "El seguimiento fue creado",
   "Without movements": "Sin movimientos",
   "Movements:": "Movimientos",
   "Expense Amount:": "Monto Gastos:",
   "Income Amount:": "Monto Ingresos:",
   "Name:": "Nombre:",
   "Action": "Acción",
-  "Related Movements:": "Movimientos Relacionados:",
-  "Related Movements": "Movimientos Relacionados",
+  "Related Movements:": "Metas y seguimientos:",
+  "Related Movements": "Metas y seguimientos",
   "Select a category": "Seleccione una categoria",
   "Month": "Mes",
   "Select a month": "Seleccione un mes",
@@ -358,9 +358,9 @@
     "remove-from-group": "Quitar del grupo",
     "question-delete-movement": "¿Querés quitar este movimiento del grupo? El movimiento no se borra, sigue en tu lista.",
     "movement-removed": "El movimiento se quitó del grupo",
-    "title-delete": "Borrar movimiento relacionado",
-    "question-delete": "¿Querés borrar este grupo? Los movimientos no se borran, siguen en tu lista.",
-    "deleted": "El movimiento relacionado fue borrado",
+    "title-delete": "Borrar seguimiento",
+    "question-delete": "¿Querés borrar este seguimiento? Los movimientos no se borran, siguen en tu lista.",
+    "deleted": "El seguimiento fue borrado",
     "required-name": "El nombre es requerido",
     "show-in-movement-hint": "Al activarlo, este grupo va a aparecer como opción al crear o editar un movimiento, para agregarlo a esta relación directamente desde ahí",
     "empty": "Agrupá movimientos para seguir una deuda, un ahorro o algo que te pagan en cuotas.",
@@ -380,7 +380,20 @@
     "result-count": "{{count}} movimientos",
     "goal-reached": "¡Meta alcanzada!",
     "goal-exceeded": "Superaste la meta por {{amount}}",
-    "shown-in-movement": "Aparece como opción al registrar movimientos"
+    "shown-in-movement": "Aparece como opción al registrar movimientos",
+    "purpose-label": "¿Qué querés seguir?",
+    "auto-changed": "Se cambió a \"{{type}}\" por los movimientos del grupo.",
+    "finish": "Finalizar",
+    "reopen": "Reabrir",
+    "finished": "Grupo finalizado: quedó al final de la lista",
+    "reopened": "El grupo volvió a estar abierto",
+    "finish-suggestion": "¿Ya terminó? Finalizar",
+    "finished-title": "Finalizados",
+    "finished-on": "Finalizado el {{date}} ·",
+    "show-finished": "Ver finalizados ({{count}})",
+    "hide-finished": "Ocultar finalizados",
+    "mixed-other": "Mezcla ahorros con gastos o ingresos: el avance no cuenta los aportes. Pasá los que faltan a Ahorro o quitalos del grupo.",
+    "mixed-saving": "Mezcla ahorros con gastos o ingresos: el avance solo cuenta los aportes."
   },
   "related-remaining": {
     "expense": "Falta pagar",
@@ -418,26 +431,26 @@
     "yield": "Rendimiento"
   },
   "move-to-saving": {
-    "title": "Pasar a Ahorro",
-    "link": "¿Cargabas ahorros como gasto o ingreso? Movelos acá",
+    "title": "Mover movimientos",
+    "link": "Pasá movimientos a otra categoría o a Ahorro, todos o solo los que elijas",
     "notice": "¿Cargabas tus ahorros o inversiones como gasto o ingreso? Ahora podés pasarlos a Ahorro para que no cuenten como gasto.",
     "review": "Revisar",
     "notice-short": "¿Cargabas ahorros como gasto?",
     "dismiss": "No volver a preguntar",
-    "intro": "Elegí las categorías que usabas para ahorrar. Sus movimientos pasan a la categoría de ahorro que elijas, con la misma fecha, monto y memorándum.",
+    "intro": "Elegí una categoría, marcá sus movimientos y a dónde pasan: un gasto a otro gasto o a un ahorro, un ingreso a otro ingreso o a un ahorro, un ahorro a otro ahorro. Mantienen su fecha, monto, memorándum y grupos.",
     "no-saving-categories": "Todavía no hay categorías de ahorro. Creá una en Configuración de categorías → Ahorros.",
     "show-all": "Ver todas las categorías",
     "checked-of": "{{checked}} de {{count}} movimientos marcados",
     "direction-hint": "Los marcados pasan con el tipo que elijas. Desmarcá los que van a otro ahorro: quedan para pasarlos después.",
-    "partial-done": "{{count}} movimientos pasaron a Ahorro. Los que quedan se pueden pasar a otro ahorro con los mismos pasos.",
+    "partial-done": "{{count}} movimientos se movieron. Los que quedan se pueden mover a otra categoría con los mismos pasos.",
     "counting": "Contando movimientos…",
     "target": "Pasar a",
-    "confirm-title": "Pasar a Ahorro",
-    "confirm-message": "Se van a pasar {{count}} movimientos. Dejan de contar como gastos o ingresos. ¿Continuar?",
-    "confirm-button": "Pasar a Ahorro",
-    "done": "{{count}} movimientos pasaron a Ahorro.",
+    "confirm-title": "Mover movimientos",
+    "confirm-message": "Se van a mover {{count}} movimientos a la categoría elegida. ¿Continuar?",
+    "confirm-button": "Mover",
+    "done": "{{count}} movimientos se movieron.",
     "saving-groups": "Estos grupos ahora son de tipo Ahorro: {{names}}.",
-    "mixed-groups": "Estos grupos mezclan ahorros con gastos o ingresos; revisalos en Movimientos relacionados: {{names}}.",
+    "mixed-groups": "Estos grupos mezclan ahorros con gastos o ingresos; revisalos en Metas y seguimientos: {{names}}.",
     "hide-question": "¿Ocultar las categorías viejas? No se borran, solo dejan de aparecer al registrar.",
     "hide-button": "Ocultar categorías viejas",
     "hidden": "Categorías ocultas",
@@ -451,9 +464,23 @@
     "delete-button": "Borrar categorías propias",
     "delete-title": "Borrar categorías",
     "delete-message": "Se van a borrar estas categorías: {{names}}. Solo se borran si no les quedó ningún movimiento. No se puede deshacer. ¿Continuar?",
-    "delete-kept": "No se borraron porque todavía tienen movimientos: {{names}}. Volvé a pasarlas a Ahorro.",
+    "delete-kept": "No se borraron porque todavía tienen movimientos: {{names}}.",
     "deleted": "Categorías borradas",
-    "back": "Volver"
+    "back": "Volver",
+    "filter": {
+      "all": "Todas",
+      "income": "Ingreso",
+      "expense": "Gasto",
+      "saving": "Ahorro"
+    },
+    "type": {
+      "income": "Ingreso",
+      "expense": "Gasto",
+      "saving": "Ahorro"
+    },
+    "same-type-hint": "Los marcados pasan a la categoría elegida. Desmarcá los que van a otra: quedan para moverlos después.",
+    "confirm-message-saving": "Se van a mover {{count}} movimientos. Los que van a Ahorro dejan de contar como gastos o ingresos. ¿Continuar?",
+    "no-movements": "Esta categoría no tiene movimientos para mover."
   },
   "backup-messages": {
     "export-title": "Respaldo completo",
@@ -488,7 +515,7 @@
     "confirm-message-replace": "¿Querés copiar el respaldo en esta cuenta y reemplazar lo que ya existe por la versión del respaldo? Puede tardar unos minutos.",
     "progress": "Guardando {{done}} de {{total}}…",
     "imported": "El respaldo se importó correctamente",
-    "my-events-description": "Genera el archivo que importa my-events con los ingresos y gastos del rango elegido y sus grupos. No sirve para importar en MyMoney: para eso usá el respaldo.",
+    "my-events-description": "Genera el archivo que importa my-events con los ingresos, gastos y ahorros del rango elegido y sus grupos. No sirve para importar en MyMoney: para eso usá el respaldo.",
     "recurring": "Movimientos fijos: {{new}} nuevos, {{existing}} ya existen"
   },
   "search-messages": {
@@ -540,7 +567,7 @@
     "detail-label": "Movimiento fijo:"
   },
   "about-messages": {
-    "description": "MyMoney es una app para registrar tus ingresos, gastos y ahorros, organizarlos por categoría y ver en qué se va tu plata con reportes mensuales y anuales, presupuestos, movimientos fijos y movimientos relacionados.",
+    "description": "MyMoney es una app para registrar tus ingresos, gastos y ahorros, organizarlos por categoría y ver en qué se va tu plata con reportes mensuales y anuales, presupuestos, movimientos fijos y metas y seguimientos.",
     "since": "Proyecto personal en desarrollo desde {{year}}.",
     "share-title": "Compartí MyMoney",
     "share-hint": "Escaneá el código para abrir la app en otro celular.",
@@ -597,23 +624,116 @@
     "left": "Te quedó: {{amount}}",
     "short": "Te faltó: {{amount}}"
   },
-  "merge-messages": {
-    "title": "Unir categorías",
-    "link": "¿Creaste categorías que ahora ya existen? Pasá sus movimientos y borralas",
-    "intro": "Marcá tus categorías repetidas y elegí a cuál pasan sus movimientos, por ejemplo \"Super\" a \"Supermercado\". Los movimientos mantienen su fecha, monto, memorándum y grupos.",
-    "empty": "No tenés categorías propias de este tipo.",
+  "related-purpose": {
+    "saving": {
+      "title": "Un ahorro o meta",
+      "description": "Ej: Ña 8, ahorrar para un viaje. Suma lo que aportás."
+    },
+    "expense": {
+      "title": "Algo que pago",
+      "description": "Ej: una deuda o una compra en cuotas. Suma lo que pagás."
+    },
+    "income": {
+      "title": "Algo que me pagan",
+      "description": "Ej: plata que prestaste. Suma lo que cobrás."
+    },
+    "balance": {
+      "title": "Un proyecto o evento",
+      "description": "Ej: un viaje o una fiesta. Lo que entró menos lo que salió."
+    }
+  },
+  "missing-yield": {
+    "message": "{{name}} quedó con saldo negativo (−{{amount}}). Si el retiro incluía lo que ganó, cargá ese rendimiento para que quede en cero.",
+    "group-message": "El saldo quedó negativo: el retiro incluyó {{amount}} más de lo que aportaste. Si fue lo que ganó, cargalo como rendimiento.",
+    "button": "Cargar rendimiento de {{amount}}",
+    "added": "Rendimiento cargado: el saldo quedó en cero",
+    "goal-message": "La meta \"{{name}}\" quedó con saldo negativo (−{{amount}}): el retiro fue más de lo que aportaste. Abrila para cargar lo que ganó como rendimiento.",
+    "open-goal": "Ir a la meta {{name}}"
+  },
+  "groups": {
+    "title": "Metas y seguimientos",
+    "new": "Nuevo seguimiento",
+    "create": "Crear",
+    "empty": "Seguí un ahorro, una deuda, algo que te deben o un viaje: juntá sus movimientos y mirá cuánto llevás.",
+    "type": {
+      "saving": "Ahorro",
+      "expense": "Pago",
+      "income": "Cobro",
+      "balance": "Evento"
+    },
+    "headline": {
+      "saving": "Tenés guardado",
+      "expense": "Pagaste",
+      "income": "Cobraste",
+      "balance": "Resultado"
+    },
+    "progress": {
+      "saving": "Aportaste {{current}} de {{goal}}",
+      "expense": "Pagaste {{current}} de {{goal}}",
+      "income": "Cobraste {{current}} de {{goal}}",
+      "balance": "{{current}} de {{goal}}"
+    },
+    "remaining": {
+      "saving": "Te faltan {{amount}} para la meta",
+      "expense": "Te falta pagar {{amount}}",
+      "income": "Te falta cobrar {{amount}}",
+      "balance": "Te faltan {{amount}}"
+    },
+    "reached": "¡Llegaste a la meta!",
+    "exceeded": "Pasaste la meta por {{amount}}",
+    "details": {
+      "deposited": "Aportaste",
+      "withdrawn": "Sacaste",
+      "earned": "Ganó",
+      "lost": "Perdió",
+      "came-in": "Entró",
+      "went-out": "Salió"
+    },
     "count": "{{count}} movimientos",
     "count-one": "1 movimiento",
-    "target": "Pasar a",
-    "confirm-title": "Unir categorías",
-    "confirm-message": "Se van a pasar {{count}} movimientos a las categorías elegidas. ¿Continuar?",
-    "confirm-button": "Unir",
-    "done": "{{count}} movimientos cambiaron de categoría.",
-    "delete-question": "¿Borrar tus categorías que quedaron vacías? Solo se borran si no les quedó ningún movimiento.",
-    "delete-button": "Borrar categorías vacías",
-    "delete-title": "Borrar categorías",
-    "delete-message": "Se van a borrar estas categorías: {{names}}. No se puede deshacer. ¿Continuar?",
-    "delete-one": "Borrar categoría",
-    "deleted-one": "La categoría fue borrada"
+    "last": "Último movimiento: {{date}}",
+    "finished-on": "Finalizado el {{date}}",
+    "edit-data": "Editar nombre, tipo y meta",
+    "name": "Nombre",
+    "name-placeholder": "Ej: Ña 10, Viaje a Encarnación, Préstamo a Juan",
+    "goal": {
+      "saving": "¿Cuánto querés juntar? (opcional)",
+      "expense": "¿Cuánto tenés que pagar? (opcional)",
+      "income": "¿Cuánto te tienen que pagar? (opcional)",
+      "balance": "Meta (opcional)"
+    },
+    "goal-hint": "Con un monto vas a ver cuánto te falta",
+    "show-in-movement": "Mostrar en Movimientos",
+    "show-in-movement-hint": "Al cargar un movimiento de este tipo vas a poder sumarlo acá:",
+    "movements": "Movimientos ({{count}})",
+    "add": "Agregar",
+    "no-movements": "Todavía no tiene movimientos. Tocá \"Agregar\" para sumar los que ya cargaste.",
+    "added": "Se agregaron {{count}} movimientos",
+    "add-title": "Agregar movimientos",
+    "search-placeholder": "Buscá por descripción, categoría o monto",
+    "filter-categories": "Filtrar por categoría",
+    "categories-count": "Categorías ({{count}})",
+    "add-selected": "Agregar ({{count}})",
+    "no-results": "No hay movimientos con esa búsqueda",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "category-placeholder": "Escribí el nombre de una categoría",
+    "show-option": "Mostrar en Movimientos",
+    "hide-option": "Ocultar en Movimientos",
+    "shown": "Ahora se muestra al cargar movimientos",
+    "hidden": "Ya no se muestra al cargar movimientos",
+    "shown-hint": "Aparece como opción al crear o editar un movimiento de este tipo",
+    "shown-in": "Se ve en",
+    "uses": "Se carga con:",
+    "tag": {
+      "income": "Ingreso",
+      "expense": "Gasto",
+      "saving": "Ahorro"
+    }
+  },
+  "category-list": {
+    "order": "Orden",
+    "name": "Categoría",
+    "actions": "Acciones"
   }
 }

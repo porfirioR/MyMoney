@@ -33,7 +33,7 @@
         </p>
         <p id="direction" *ngIf="movement.direction">
           <label>{{'saving-messages.direction-label' | translate}}</label>
-          <span class="saving-direction">{{('saving-direction.' + movement.direction) | translate}}</span>
+          <span class="saving-direction" [attr.data-direction]="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
         </p>
         <p id="date">
           <label translate>Date:</label>

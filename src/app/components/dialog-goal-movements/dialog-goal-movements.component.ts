@@ -11,6 +11,7 @@ import { MonthType } from '../../enums/month-type.enum';
 import { LanguageType } from '../../enums/language-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
 import { HelperService } from '../../services/helper.service';
+import { SearchHelper } from '../../services/search.helper';
 import { MovementService } from '../../services/movement.service';
 import { UserService } from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
@@ -21,11 +22,11 @@ import { FilterRelatedMovementForm, MovementSearchPeriod } from '../../forms/fil
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
 
 @Component({
-  selector: 'app-dialog-add-movement',
-  templateUrl: './dialog-add-movement.component.html',
-  styleUrls: ['./dialog-add-movement.component.scss']
+  selector: 'app-dialog-goal-movements',
+  templateUrl: './dialog-goal-movements.component.html',
+  styleUrls: ['./dialog-goal-movements.component.scss']
 })
-export class DialogAddMovementComponent implements OnInit {
+export class DialogGoalMovementsComponent implements OnInit {
   @ViewChild('categoryInput') categoryInput?: ElementRef<HTMLInputElement>;
   protected yearRange: number[]
   protected categoryType!: CategoryType
@@ -45,9 +46,9 @@ export class DialogAddMovementComponent implements OnInit {
   protected language = LanguageType.English
   protected numberType = NumberType.English
   private excludedIds: string[] = []
-  // Saving groups only search saving movements; the other groups only incomes and expenses
-  private savings = false
   protected selectedCategories: CategoryModel[] = []
+  // The category filter is folded: the search box is what is used most
+  protected showCategories = false
   // The options are grouped by type, so categories with the same name are told apart
   protected filteredCategoryGroups: Observable<{ label: string, categories: CategoryModel[] }[]>
   protected defaultColor = DEFAULT_ICON_COLOR
@@ -64,15 +65,14 @@ export class DialogAddMovementComponent implements OnInit {
   private minValidYear = 2018
 
   constructor(
-    private readonly dialogRef: MatDialogRef<DialogAddMovementComponent>,
+    private readonly dialogRef: MatDialogRef<DialogGoalMovementsComponent>,
     private readonly movementService: MovementService,
     private readonly userService: UserService,
     private readonly translateService: TranslateService,
     private readonly notificationService: NotificationService,
-    @Optional() @Inject(MAT_DIALOG_DATA) data?: { excludedIds?: string[], savings?: boolean }
+    @Optional() @Inject(MAT_DIALOG_DATA) data?: { excludedIds?: string[] }
   ) {
     this.excludedIds = data?.excludedIds ?? []
-    this.savings = !!data?.savings
     const currentYear = new Date().getFullYear()
     // Newest first, only years that can have movements
     this.yearRange = Array.from({ length: currentYear - this.minValidYear + 2 }, (_, i) => currentYear + 1 - i)
@@ -126,7 +126,9 @@ export class DialogAddMovementComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.categories = this.userService.getActiveCategories().filter(x => HelperService.isSaving(x.type) === this.savings)
+    // Every type: a group can follow savings, payments or both (the group screen tells when they do not fit)
+    this.categories = [...this.userService.getActiveCategories()]
+      .sort((a, b) => this.translateService.instant(a.name).localeCompare(this.translateService.instant(b.name)))
     this.categories.forEach(x => {
       x.color = x.color ?? this.defaultColor
       x.backgroundColor = x.backgroundColor ?? this.defaultBackgroundColor
@@ -154,13 +156,45 @@ export class DialogAddMovementComponent implements OnInit {
 
   protected clearText = (): void => this.formGroup.controls.text.setValue('')
 
+  protected setText = (text: string): void => this.formGroup.controls.text.setValue(text)
+
+  // "‹ diciembre 2026 ›": the arrows move one month (or one year) back or forward
+  protected get periodLabel(): string {
+    const { period, year, month } = this.formGroup.getRawValue()
+    if (period === 'year') { return String(year ?? '') }
+    const date = new Date(year ?? new Date().getFullYear(), HelperService.convertStringToMonthType(String(month)), 1)
+    const text = new Intl.DateTimeFormat(this.language, { month: 'long', year: 'numeric' }).format(date)
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  }
+
+  protected canMove = (delta: number): boolean => {
+    const { period, year, month } = this.formGroup.getRawValue()
+    const target = period === 'year'
+      ? (year ?? 0) + delta
+      : new Date(year ?? 0, HelperService.convertStringToMonthType(String(month)) + delta, 1).getFullYear()
+    return target >= this.minValidYear && target <= new Date().getFullYear() + 1
+  }
+
+  protected movePeriod = (delta: number): void => {
+    if (!this.canMove(delta)) { return }
+    const { period, year, month } = this.formGroup.getRawValue()
+    if (period === 'year') {
+      this.formGroup.controls.year.setValue((year ?? new Date().getFullYear()) + delta)
+      return
+    }
+    const date = new Date(year ?? new Date().getFullYear(), HelperService.convertStringToMonthType(String(month)) + delta, 1)
+    // Both change together: one search, not two
+    this.formGroup.controls.month.setValue(this.months[date.getMonth()], { emitEvent: false })
+    this.formGroup.controls.year.setValue(date.getFullYear())
+  }
+
   protected search = (delay = 150): void => this.searchRequest$.next(delay)
 
   protected hasTextForAllDates = (): boolean => (this.formGroup.controls.text.value ?? '').trim().length >= this.minTextAllDates
 
   private loadMovements = (): Observable<MovementModel[]> => {
     const request = this.buildRequest()
-    const types = this.savings ? [CategoryType.saving] : [CategoryType.income, CategoryType.expense]
+    const types = [CategoryType.income, CategoryType.expense, CategoryType.saving]
     const read$ = this.movementService.getGetMovementByFilter(request, types)
     if (this.formGroup.controls.period.value !== 'all') {
       return read$
@@ -211,14 +245,23 @@ export class DialogAddMovementComponent implements OnInit {
     this.applyTextFilter()
   }
 
+  // Without accents and word by word: "na 8 junio" finds "Ña 8 mes junio". A number searches the amount
   private applyTextFilter = (): void => {
-    const text = (this.formGroup.controls.text.value ?? '').toLowerCase().trim()
-    this.filteredMovements = text
-      ? this.movements.filter(x =>
-        this.translateService.instant(x.memorandum ?? '').toLowerCase().includes(text) ||
-        this.translateService.instant(x.categoryName ?? '').toLowerCase().includes(text))
-      : this.movements
+    const query = SearchHelper.parse(this.formGroup.controls.text.value)
+    if (!query.active) {
+      this.filteredMovements = this.movements
+      return
+    }
+    const words = this.words(query.text)
+    this.filteredMovements = this.movements.filter(x => {
+      if (query.digits) { return SearchHelper.matchesAmount(query, x.amount) }
+      const text = this.words(SearchHelper.normalize(`${this.translateService.instant(x.memorandum ?? '')} ${this.translateService.instant(x.categoryName ?? '')}`)).join(' ')
+      return words.every(word => text.includes(word))
+    })
   }
+
+  // Letters and numbers only: "/", "-" or "." separate words like a space, so "3/12" finds "Aho3 3/12"
+  private words = (text: string): string[] => text.split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 0)
 
   protected add = (event: MatChipInputEvent): void => {
     const value = (event.value || '').trim();
@@ -254,19 +297,16 @@ export class DialogAddMovementComponent implements OnInit {
   }
 
   private filter = (value: string): CategoryModel[] => {
-    const filterValue = value.toLowerCase()
-    return this.categories.filter(x => !this.selectedCategories.map(x => x.id).includes(x.id) && this.translateService.instant(x.name).toLowerCase().includes(filterValue))
+    const filterValue = SearchHelper.normalize(value)
+    return this.categories.filter(x => !this.selectedCategories.map(x => x.id).includes(x.id) && SearchHelper.normalize(this.translateService.instant(x.name)).includes(filterValue))
   }
 
-  private groupByType = (categories: CategoryModel[]): { label: string, categories: CategoryModel[] }[] => {
-    const groups = this.savings
-      ? [{ label: 'Savings', categories: categories.filter(x => HelperService.isSaving(x.type)) }]
-      : [
-        { label: CategoryType.expense, categories: categories.filter(x => HelperService.isExpense(x.type)) },
-        { label: CategoryType.income, categories: categories.filter(x => !HelperService.isExpense(x.type) && !HelperService.isSaving(x.type)) }
-      ]
-    return groups.filter(x => x.categories.length > 0)
-  }
+  // Same order as the main screen: incomes, expenses, savings
+  private groupByType = (categories: CategoryModel[]): { label: string, categories: CategoryModel[] }[] => [
+    { label: CategoryType.income, categories: categories.filter(x => !HelperService.isExpense(x.type) && !HelperService.isSaving(x.type)) },
+    { label: CategoryType.expense, categories: categories.filter(x => HelperService.isExpense(x.type)) },
+    { label: 'Savings', categories: categories.filter(x => HelperService.isSaving(x.type)) }
+  ].filter(x => x.categories.length > 0)
 
   // Categories are an optional filter: changing them refreshes the results
   private onCategoriesChanged = (): void => this.search()
