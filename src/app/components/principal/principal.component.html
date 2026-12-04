@@ -51,7 +51,7 @@
       <!-- Shown once: savings registered as expenses or incomes can be moved to the saving type -->
       <!-- One line, like the other notices: the whole line opens the review, the X stops asking -->
       <section class="move-to-saving" *ngIf="showMoveToSaving">
-        <a class="move-to-saving-link" matRipple routerLink="/category/move-to-saving" [queryParams]="{ to: 'saving' }" [title]="'move-to-saving.notice' | translate">
+        <a class="move-to-saving-link" matRipple routerLink="/category/move-movements" [queryParams]="{ to: 'saving' }" [title]="'move-to-saving.notice' | translate">
           <mat-icon>savings</mat-icon>
           <span class="move-to-saving-text">{{'move-to-saving.notice-short' | translate}}</span>
           <strong>{{'move-to-saving.review' | translate}}</strong>

@@ -5,7 +5,7 @@ import { UpsertCategoryComponent } from './components/upsert-category/upsert-cat
 import { PrincipalComponent } from './components/principal/principal.component';
 import { RegisterMovementComponent } from './components/register-movement/register-movement.component';
 import { LoginComponent } from './components/login/login.component';
-import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
+import { MoveMovementsComponent } from './components/move-movements/move-movements.component';
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
 // Export and import a whole account (backup JSON), and the file that my-events imports (my-events epic #213)
 import { BackupComponent } from './components/backup/backup.component';
@@ -17,8 +17,8 @@ import { ConfigurationComponent } from './components/configuration/configuration
 import { AnnualReportComponent } from './components/annual-report/annual-report.component';
 import { UserGuard } from './guards/user.guard';
 import { APP_NAME } from './constants/app.constants';
-import { RelatedMovementsComponent } from './components/related-movements/related-movements.component';
-import { UpsertRelatedMovementComponent } from './components/upsert-related-movement/upsert-related-movement.component';
+import { GoalsComponent } from './components/goals/goals.component';
+import { GoalDetailComponent } from './components/goal-detail/goal-detail.component';
 import { ConfigResolver } from './resolvers/config.resolver';
 
 const routes: Routes = [
@@ -35,16 +35,17 @@ const routes: Routes = [
     title: 'Category'
   },
   {
-    path: 'category/move-to-saving',
+    path: 'category/move-movements',
     canActivate: [UserGuard],
-    component: MoveToSavingComponent,
+    component: MoveMovementsComponent,
     title: 'move-to-saving.title'
   },
   // "Unir categorías" became part of "Mover movimientos"
   {
     path: 'category/merge',
-    redirectTo: 'category/move-to-saving'
+    redirectTo: 'category/move-movements'
   },
+  { path: 'category/move-to-saving', redirectTo: 'category/move-movements' },
   {
     path: 'category/new-category/:type',
     canActivate: [UserGuard],
@@ -120,30 +121,35 @@ const routes: Routes = [
     component: AnnualReportComponent,
     title: 'Annual Report'
   },
+  // Goals & tracking (formerly "related movements")
   {
-    path: 'related-movements',
+    path: 'goals',
     canActivate: [UserGuard],
-    component: RelatedMovementsComponent,
+    component: GoalsComponent,
     title: 'Related Mov.'
   },
   {
-    path: 'related-movements/add',
+    path: 'goals/new',
     canActivate: [UserGuard],
-    component: UpsertRelatedMovementComponent,
-    title: 'Add Related Mov.',
+    component: GoalDetailComponent,
+    title: 'groups.new',
     resolve: {
       config: ConfigResolver
     }
   },
   {
-    path: 'related-movements/update/:id',
+    path: 'goals/:id',
     canActivate: [UserGuard],
-    component: UpsertRelatedMovementComponent,
-    title: 'Update Related Mov.',
+    component: GoalDetailComponent,
+    title: 'Related Mov.',
     resolve: {
       config: ConfigResolver
     }
   },
+  // Old links (bookmarks, installed app shortcuts) keep working
+  { path: 'related-movements', redirectTo: 'goals' },
+  { path: 'related-movements/add', redirectTo: 'goals/new' },
+  { path: 'related-movements/update/:id', redirectTo: 'goals/:id' },
   {
     path: 'login',
     component: LoginComponent,

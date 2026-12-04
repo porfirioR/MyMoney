@@ -7,7 +7,7 @@
       <section class="empty-state" *ngIf="relatedMovements.length === 0">
         <mat-icon class="empty-icon">flag</mat-icon>
         <p>{{'groups.empty' | translate}}</p>
-        <button mat-flat-button color="primary" routerLink="add" [title]="'groups.new' | translate">
+        <button mat-flat-button color="primary" routerLink="new" [title]="'groups.new' | translate">
           <mat-icon>add</mat-icon>
           {{'groups.new' | translate}}
         </button>
@@ -59,7 +59,7 @@
               </mat-menu>
             </header>
 
-            <app-group-summary [summary]="summary" [numberType]="numberType"></app-group-summary>
+            <app-goal-summary [summary]="summary" [numberType]="numberType"></app-goal-summary>
 
             <p class="hint warning" *ngIf="isMixed(related)">
               <mat-icon>info_outline</mat-icon>
@@ -108,7 +108,7 @@
       </button>
     </ng-container>
   </main>
-  <button mat-fab color="primary" class="btn-add" routerLink="add" [disabled]="loading" [title]="'groups.new' | translate">
+  <button mat-fab color="primary" class="btn-add" routerLink="new" [disabled]="loading" [title]="'groups.new' | translate">
     <mat-icon>add</mat-icon>
   </button>
 </app-page-layout>

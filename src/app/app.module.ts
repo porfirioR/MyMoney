@@ -48,7 +48,7 @@ import localEs from '@angular/common/locales/es'
 import localeEn from '@angular/common/locales/en';
 import { registerLocaleData } from '@angular/common'
 import { MovementDetailComponent } from './components/movement-detail/movement-detail.component';
-import { MoveToSavingComponent } from './components/move-to-saving/move-to-saving.component';
+import { MoveMovementsComponent } from './components/move-movements/move-movements.component';
 import { DialogDeleteComponent } from './components/dialog-delete/dialog-delete.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { BackupComponent } from './components/backup/backup.component';
@@ -67,10 +67,10 @@ import { AnnualReportComponent } from './components/annual-report/annual-report.
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { NgxMaskDirective, NgxMaskPipe, provideEnvironmentNgxMask } from 'ngx-mask';
-import { RelatedMovementsComponent } from './components/related-movements/related-movements.component';
-import { UpsertRelatedMovementComponent } from './components/upsert-related-movement/upsert-related-movement.component';
-import { GroupSummaryComponent } from './components/group-summary/group-summary.component';
-import { DialogAddMovementComponent } from './components/dialog-add-movement/dialog-add-movement.component';
+import { GoalsComponent } from './components/goals/goals.component';
+import { GoalDetailComponent } from './components/goal-detail/goal-detail.component';
+import { GoalSummaryComponent } from './components/goal-summary/goal-summary.component';
+import { DialogGoalMovementsComponent } from './components/dialog-goal-movements/dialog-goal-movements.component';
 import { MatLegacyChipsModule as MatChipsModule } from '@angular/material/legacy-chips';
 import { MatLegacyAutocompleteModule as MatAutocompleteModule } from '@angular/material/legacy-autocomplete';
 import { DialogCalculatorComponent } from './components/dialog-calculator/dialog-calculator.component';
@@ -90,7 +90,7 @@ registerLocaleData(localeEn, 'en')
 
 @NgModule({
   declarations: [
-    MoveToSavingComponent,
+    MoveMovementsComponent,
     AppComponent,
     PrincipalComponent,
     SelectYearMonthComponent,
@@ -111,10 +111,10 @@ registerLocaleData(localeEn, 'en')
     CustomColorDirective,
     EnumArrayLoopPipe,
     AnnualReportComponent,
-    RelatedMovementsComponent,
-    UpsertRelatedMovementComponent,
-    GroupSummaryComponent,
-    DialogAddMovementComponent,
+    GoalsComponent,
+    GoalDetailComponent,
+    GoalSummaryComponent,
+    DialogGoalMovementsComponent,
     DialogCalculatorComponent,
     PageLayoutComponent,
     SkeletonComponent,

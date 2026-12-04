@@ -11,7 +11,7 @@
     <mat-tab [label]="getTabLabel(categoryType.income, visibleIncome.length)">
       <main id="main-income" class="fab-space">
         <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
-        <a class="move-link" matRipple routerLink="move-to-saving" [queryParams]="{ type: 'income' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
+        <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'income' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
           <mat-icon class="move-icon">move_up</mat-icon>
           <span class="move-text">
             <strong>{{'move-to-saving.title' | translate}}</strong>
@@ -29,7 +29,7 @@
     <mat-tab [label]="getTabLabel(categoryType.expense, visibleExpense.length)">
       <main id="main-expense" class="fab-space">
         <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
-        <a class="move-link" matRipple routerLink="move-to-saving" [queryParams]="{ type: 'expense' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
+        <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'expense' }" *ngIf="!searching" [title]="'move-to-saving.title' | translate">
           <mat-icon class="move-icon">move_up</mat-icon>
           <span class="move-text">
             <strong>{{'move-to-saving.title' | translate}}</strong>
@@ -49,7 +49,7 @@
         <ng-container *ngIf="!searching">
           <p class="tab-hint">{{'saving-messages.tab-hint' | translate}}</p>
           <!-- Move movements from one category to another (or to a saving), one by one or all of them -->
-          <a class="move-link" matRipple routerLink="move-to-saving" [queryParams]="{ type: 'saving' }" [title]="'move-to-saving.title' | translate">
+          <a class="move-link" matRipple routerLink="move-movements" [queryParams]="{ type: 'saving' }" [title]="'move-to-saving.title' | translate">
             <mat-icon class="move-icon">move_up</mat-icon>
             <span class="move-text">
               <strong>{{'move-to-saving.title' | translate}}</strong>

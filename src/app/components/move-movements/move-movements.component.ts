@@ -42,11 +42,11 @@ interface MoveRow {
 // an expense to another expense or to a saving, an income to another income or to a saving, a saving to another saving.
 // Expense ↔ income is not offered: it would turn money in into money out
 @Component({
-  selector: 'app-move-to-saving',
-  templateUrl: './move-to-saving.component.html',
-  styleUrls: ['./move-to-saving.component.scss']
+  selector: 'app-move-movements',
+  templateUrl: './move-movements.component.html',
+  styleUrls: ['./move-movements.component.scss']
 })
-export class MoveToSavingComponent implements OnInit {
+export class MoveMovementsComponent implements OnInit {
   protected rows: MoveRow[] = []
   protected typeFilter: TypeFilter = 'all'
   protected types: TypeFilter[] = ['all', 'income', 'expense', 'saving']

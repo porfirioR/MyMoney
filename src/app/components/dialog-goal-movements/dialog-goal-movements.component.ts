@@ -22,11 +22,11 @@ import { FilterRelatedMovementForm, MovementSearchPeriod } from '../../forms/fil
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants';
 
 @Component({
-  selector: 'app-dialog-add-movement',
-  templateUrl: './dialog-add-movement.component.html',
-  styleUrls: ['./dialog-add-movement.component.scss']
+  selector: 'app-dialog-goal-movements',
+  templateUrl: './dialog-goal-movements.component.html',
+  styleUrls: ['./dialog-goal-movements.component.scss']
 })
-export class DialogAddMovementComponent implements OnInit {
+export class DialogGoalMovementsComponent implements OnInit {
   @ViewChild('categoryInput') categoryInput?: ElementRef<HTMLInputElement>;
   protected yearRange: number[]
   protected categoryType!: CategoryType
@@ -65,7 +65,7 @@ export class DialogAddMovementComponent implements OnInit {
   private minValidYear = 2018
 
   constructor(
-    private readonly dialogRef: MatDialogRef<DialogAddMovementComponent>,
+    private readonly dialogRef: MatDialogRef<DialogGoalMovementsComponent>,
     private readonly movementService: MovementService,
     private readonly userService: UserService,
     private readonly translateService: TranslateService,

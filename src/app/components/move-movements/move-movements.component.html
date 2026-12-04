@@ -11,7 +11,7 @@
               {{(item.groupId ? 'missing-yield.goal-message' : 'missing-yield.message') | translate: { name: item.name, amount: (item.amount | number:'' : numberType) } }}
             </p>
             <!-- A goal: it opens, and the yield is loaded there where the balance is seen -->
-            <a mat-stroked-button color="primary" *ngIf="item.groupId" [routerLink]="['/related-movements', 'update', item.groupId]">
+            <a mat-stroked-button color="primary" *ngIf="item.groupId" [routerLink]="['/goals', item.groupId]">
               {{'missing-yield.open-goal' | translate: { name: item.name } }}
               <mat-icon>chevron_right</mat-icon>
             </a>

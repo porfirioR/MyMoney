@@ -5,11 +5,11 @@ import { RelatedMovementSummaryModel } from '../../models/related-movement-summa
 // "Tenés guardado 2.307.000", "Pagaste 1.200.000 de 1.800.000 · Te falta pagar 600.000".
 // Used by the list of groups and by the screen of a group
 @Component({
-  selector: 'app-group-summary',
-  templateUrl: './group-summary.component.html',
-  styleUrls: ['./group-summary.component.scss']
+  selector: 'app-goal-summary',
+  templateUrl: './goal-summary.component.html',
+  styleUrls: ['./goal-summary.component.scss']
 })
-export class GroupSummaryComponent {
+export class GoalSummaryComponent {
   @Input() summary!: RelatedMovementSummaryModel
   @Input() numberType = 'en-US'
   // The line with every total (deposited, withdrawn, earned / came in, went out)

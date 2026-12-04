@@ -20,11 +20,11 @@ import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component'
 
 // Each group as a card with its main number in words; a tap opens the group with its movements
 @Component({
-  selector: 'app-related-movements',
-  templateUrl: './related-movements.component.html',
-  styleUrls: ['./related-movements.component.scss']
+  selector: 'app-goals',
+  templateUrl: './goals.component.html',
+  styleUrls: ['./goals.component.scss']
 })
-export class RelatedMovementsComponent implements OnInit {
+export class GoalsComponent implements OnInit {
   protected loading = true
   protected relatedMovements: RelatedMovementModel[] = []
   protected summaries = new Map<string, RelatedMovementSummaryModel>()
@@ -70,7 +70,7 @@ export class RelatedMovementsComponent implements OnInit {
   }
 
   protected open = (related: RelatedMovementModel): void => {
-    this.router.navigate(['related-movements', 'update', related.id])
+    this.router.navigate(['goals', related.id])
   }
 
   protected typeOf = (related: RelatedMovementModel): RelatedProgressType => HelperService.getRelatedProgressType(related)

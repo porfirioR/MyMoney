@@ -5,6 +5,6 @@ export enum ItemAction {
   annualReport = 'annual-report',
   aboutUs = 'about-us',
   configuration = 'configuration',
-  relatedMovements = 'related-movements',
+  relatedMovements = 'goals',
   recurringMovements = 'recurring-movements'
 }

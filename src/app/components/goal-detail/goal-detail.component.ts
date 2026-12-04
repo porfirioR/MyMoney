@@ -21,7 +21,7 @@ import { UserService } from '../../services/user.service'
 import { NavigationService } from '../../services/navigation.service'
 import { NotificationService } from '../../services/notification.service'
 import { MoveToSavingService } from '../../services/move-to-saving.service'
-import { DialogAddMovementComponent } from '../dialog-add-movement/dialog-add-movement.component'
+import { DialogGoalMovementsComponent } from '../dialog-goal-movements/dialog-goal-movements.component'
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component'
 import { RegisterMovementComponent } from '../register-movement/register-movement.component'
 
@@ -29,11 +29,11 @@ import { RegisterMovementComponent } from '../register-movement/register-movemen
 // An existing one shows its summary and movements first: adding or removing movements is saved right away,
 // and its data is edited in a folded section with its own Save
 @Component({
-  selector: 'app-upsert-related-movement',
-  templateUrl: './upsert-related-movement.component.html',
-  styleUrls: ['./upsert-related-movement.component.scss']
+  selector: 'app-goal-detail',
+  templateUrl: './goal-detail.component.html',
+  styleUrls: ['./goal-detail.component.scss']
 })
-export class UpsertRelatedMovementComponent implements OnInit {
+export class GoalDetailComponent implements OnInit {
   protected loading = true
   protected movements: MovementModel[] = []
   protected formGroup = new FormGroup<RelatedMovementForm>({
@@ -102,7 +102,7 @@ export class UpsertRelatedMovementComponent implements OnInit {
   }
 
   protected exit = (): void => {
-    this.navigationService.back('/related-movements')
+    this.navigationService.back('/goals')
   }
 
   protected choosePurpose = (type: RelatedProgressType): void => {
@@ -112,7 +112,7 @@ export class UpsertRelatedMovementComponent implements OnInit {
   }
 
   protected addMovement = (): void => {
-    const dialogRef = this.dialog.open(DialogAddMovementComponent, {
+    const dialogRef = this.dialog.open(DialogGoalMovementsComponent, {
       width: '460px',
       maxWidth: '92vw',
       height: '85%',
