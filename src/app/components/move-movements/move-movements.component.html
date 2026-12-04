@@ -89,7 +89,8 @@
           [value]="searchText" (valueChange)="searchText = $event"
           [count]="searchCount">
         </app-search-box>
-        <mat-card class="category-list">
+        <app-skeleton *ngIf="counting" [cards]="1" [lines]="6"></app-skeleton>
+        <mat-card class="category-list" *ngIf="!counting">
           <p class="empty-search" *ngIf="searching && visibleRows.length === 0">{{'search-messages.no-results-tab' | translate}}</p>
           <article *ngFor="let row of visibleRows" class="category-row" [class.selected]="row.selected">
             <mat-checkbox color="primary" [checked]="row.selected" [disabled]="moving" (change)="toggleRow(row)">
@@ -101,6 +102,7 @@
                   <i class="material-icons-outlined notranslate">{{row.category.icon}}</i>
                 </span>
                 <span class="category-name">{{row.category.name | translate}}</span>
+                <span class="row-count" *ngIf="row.count">{{row.count}}</span>
                 <span class="type-tag" [ngClass]="typeOf(row.category)">{{('move-to-saving.type.' + typeOf(row.category)) | translate}}</span>
                 <span class="mine-chip" *ngIf="row.own">{{'Mine' | translate}}</span>
               </span>
@@ -108,8 +110,8 @@
 
             <section class="plan" *ngIf="row.selected">
               <p class="count">
-                <ng-container *ngIf="row.count !== undefined; else counting">
-                  {{'move-to-saving.checked-of' | translate: { checked: row.checked.size, count: row.count } }}
+                <ng-container *ngIf="row.movements !== undefined; else counting">
+                  {{(row.count === 0 ? 'move-to-saving.no-movements' : 'move-to-saving.checked-of') | translate: { checked: row.checked.size, count: row.count } }}
                 </ng-container>
                 <ng-template #counting>{{'move-to-saving.counting' | translate}}</ng-template>
               </p>

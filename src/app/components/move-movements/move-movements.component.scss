@@ -280,3 +280,10 @@ mat-card {
   color: var(--text-secondary);
   background: var(--active-bg);
 }
+
+// How many movements the category has
+.row-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}

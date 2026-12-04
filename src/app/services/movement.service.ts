@@ -110,9 +110,11 @@ export class MovementService {
     return this.read(ref as Query<MovementModel>).pipe(take(1))
   }
 
+  // Without orderBy: categoryId + time needs a composite index that is not deployed for every collection (savings failed),
+  // while a single equality filter works with the automatic index. The order is done here
   public getMovementsByCategoryId = (category: CategoryType, categoryId: string): Observable<MovementModel[]> => {
-    const ref = query(this.getReference(category), where('categoryId', '==', categoryId), orderBy('time'))
-    return this.read(ref as Query<MovementModel>)
+    const ref = query(this.getReference(category), where('categoryId', '==', categoryId))
+    return this.read(ref as Query<MovementModel>).pipe(map(movements => [...movements].sort((a, b) => a.time - b.time)))
   }
 
   public getMovementDocumentReferenceById = (type: CategoryType, id: string): DocumentReference<DocumentData> =>

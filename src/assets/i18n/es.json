@@ -479,7 +479,8 @@
       "saving": "Ahorro"
     },
     "same-type-hint": "Los marcados pasan a la categoría elegida. Desmarcá los que van a otra: quedan para moverlos después.",
-    "confirm-message-saving": "Se van a mover {{count}} movimientos. Los que van a Ahorro dejan de contar como gastos o ingresos. ¿Continuar?"
+    "confirm-message-saving": "Se van a mover {{count}} movimientos. Los que van a Ahorro dejan de contar como gastos o ingresos. ¿Continuar?",
+    "no-movements": "Esta categoría no tiene movimientos para mover."
   },
   "backup-messages": {
     "export-title": "Respaldo completo",

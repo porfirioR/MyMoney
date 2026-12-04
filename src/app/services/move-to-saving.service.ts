@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, take } from 'rxjs';
-import { deleteDoc, getDocs, limit, query, where } from '@angular/fire/firestore';
+import { deleteDoc, getCountFromServer, getDocs, limit, query, where } from '@angular/fire/firestore';
 import { ResourceType } from '../enums/resource-type.enum';
 import { CategoryService } from './category.service';
 import { CategoryType } from '../enums/category-type.enum';
@@ -97,6 +97,12 @@ export class MoveToSavingService {
   }
 
   public getMovementsOf = (category: CategoryModel): Promise<MovementModel[]> => this.getMovements(category)
+
+  // How many movements a category has, without reading them (a count costs about one read)
+  public countMovements = async (category: CategoryModel): Promise<number> => {
+    const reference = query(this.movementService.getReference(category.type), where('categoryId', '==', category.id))
+    return (await getCountFromServer(reference)).data().count
+  }
 
   // Only reads whether there is at least one movement (one document), not all of them
   public hasMovements = async (category: CategoryModel): Promise<boolean> => {

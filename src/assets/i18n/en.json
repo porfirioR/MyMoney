@@ -469,7 +469,8 @@
       "saving": "Saving"
     },
     "same-type-hint": "The checked ones go to the chosen category. Uncheck the ones that go elsewhere: they stay to move them later.",
-    "confirm-message-saving": "{{count}} movements will be moved. The ones that go to Savings stop counting as expenses or incomes. Continue?"
+    "confirm-message-saving": "{{count}} movements will be moved. The ones that go to Savings stop counting as expenses or incomes. Continue?",
+    "no-movements": "This category has no movements to move."
   },
   "backup-messages": {
     "export-title": "Full backup",

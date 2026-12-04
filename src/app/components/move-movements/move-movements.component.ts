@@ -69,6 +69,8 @@ export class MoveMovementsComponent implements OnInit {
   // Savings left below zero by the moved withdrawals: their yield can be loaded
   protected missingYields: MissingYieldModel[] = []
   protected addingYield = false
+  // The list waits for every count, so empty categories never show up and then disappear
+  protected counting = true
   private movedCategories: CategoryModel[] = []
   private readonly hiddenIds = new Set<string>()
 
@@ -104,9 +106,17 @@ export class MoveMovementsComponent implements OnInit {
       // Suggested first (from the notice), then own ones, then the system ones; by name inside each
       .sort((a, b) => Number(b.suggested) - Number(a.suggested) || Number(b.own) - Number(a.own) || name(a.category).localeCompare(name(b.category)))
     this.noticeDismissed = this.moveToSavingService.isNoticeDismissed()
+    this.countAll()
+  }
+
+  // Only categories with movements are listed; a count that fails leaves the category visible
+  private countAll = async (): Promise<void> => {
+    await Promise.all(this.rows.map(row => this.moveToSavingService.countMovements(row.category)
+      .then(count => row.count = count)
+      .catch(() => undefined)))
+    this.counting = false
     if (this.savingMode) {
-      this.showAll = !this.rows.some(x => x.suggested)
-      this.countSuggested()
+      this.showAll = !this.rows.some(x => x.suggested && x.count !== 0)
     }
   }
 
@@ -115,7 +125,8 @@ export class MoveMovementsComponent implements OnInit {
 
   // Categories already emptied are not listed; search looks in every category
   protected get visibleRows(): MoveRow[] {
-    const rows = this.rows.filter(x => x.count !== 0 && (this.typeFilter === 'all' || this.typeOf(x.category) === this.typeFilter))
+    // A checked one stays even when it turns out empty, so it says so instead of disappearing
+    const rows = this.rows.filter(x => (x.count !== 0 || x.selected) && (this.typeFilter === 'all' || this.typeOf(x.category) === this.typeFilter))
     const query = SearchHelper.parse(this.searchText)
     if (query.active) {
       return rows.filter(x => x.selected || SearchHelper.normalize(this.translateService.instant(x.category.name)).includes(query.text))
@@ -155,13 +166,6 @@ export class MoveMovementsComponent implements OnInit {
     }
   }
 
-  private countSuggested = async (): Promise<void> => {
-    await Promise.all(this.rows.filter(x => x.suggested).map(row => this.loadMovements(row).catch(() => undefined)))
-    if (!this.rows.some(x => x.suggested && x.count !== 0)) {
-      this.showAll = true
-    }
-  }
-
   protected get selectedRows(): MoveRow[] {
     return this.rows.filter(x => x.selected)
   }
@@ -172,7 +176,7 @@ export class MoveMovementsComponent implements OnInit {
 
   protected get canMove(): boolean {
     const selected = this.selectedRows
-    return !this.moving && selected.length > 0 && selected.every(x => x.target && x.count !== undefined) && this.totalMovements > 0
+    return !this.moving && selected.length > 0 && selected.every(x => x.target && x.movements !== undefined) && this.totalMovements > 0
   }
 
   // An expense or income that goes to a saving says what it is there: deposit, withdrawal or yield
@@ -189,7 +193,7 @@ export class MoveMovementsComponent implements OnInit {
     }
     row.target = row.target ?? this.suggestTarget(row)
     row.direction = this.moveToSavingService.suggestDirection(row.category, row.target)
-    if (row.count === undefined) {
+    if (row.movements === undefined) {
       this.loadMovements(row).catch(e => {
         row.selected = false
         this.notificationService.error(e)
@@ -409,7 +413,7 @@ export class MoveMovementsComponent implements OnInit {
     } catch (e) {
       // Running it again continues with what was not moved yet
       this.notificationService.error(e)
-      selected.forEach(x => x.count = undefined)
+      selected.forEach(x => x.movements = undefined)
       selected.forEach(x => this.loadMovements(x).catch(() => undefined))
     } finally {
       this.moving = false
