@@ -1,147 +1,183 @@
 <app-page-layout [title]="title" [backButton]="true" (back)="exit()">
-<mat-progress-bar mode="indeterminate" *ngIf="loading || saving"></mat-progress-bar>
+<mat-progress-bar mode="indeterminate" *ngIf="loading || saving || busy"></mat-progress-bar>
 <app-skeleton *ngIf="loading" [cards]="2"></app-skeleton>
-<form id="main" [formGroup]="formGroup" *ngIf="!loading" (ngSubmit)="save()">
-  <mat-card>
-    <mat-form-field class="w-100">
-      <mat-label translate>Name</mat-label>
-      <input matInput formControlName="name" id="name" autocomplete="off">
-      <mat-error *ngIf="formGroup.controls.name.hasError('required')">
-        {{'related-movement-messages.required-name' | translate}}
-      </mat-error>
-    </mat-form-field>
+<main id="main" *ngIf="!loading">
+  <!-- An existing group: how it is going, before anything else -->
+  <mat-card class="summary" *ngIf="!isNew">
+    <header class="summary-header">
+      <span class="type-icon" [ngClass]="type"><mat-icon>{{iconOf(type)}}</mat-icon></span>
+      <span class="summary-title">
+        <strong>{{group?.name}}</strong>
+        <small>
+          {{('groups.type.' + type) | translate}}
+          <ng-container *ngIf="group?.finishedAt"> · {{'groups.finished-on' | translate: { date: (group!.finishedAt | date:'d MMM y':'':language) } }}</ng-container>
+        </small>
+      </span>
+      <button mat-icon-button type="button" [matMenuTriggerFor]="groupMenu" [title]="'more-options-button' | translate">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #groupMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="dataOpen = true">
+          <mat-icon>edit</mat-icon>
+          <span>{{'groups.edit-data' | translate}}</span>
+        </button>
+        <button mat-menu-item *ngIf="!group?.finishedAt" (click)="setFinished(true)">
+          <mat-icon>task_alt</mat-icon>
+          <span>{{'related-movement-messages.finish' | translate}}</span>
+        </button>
+        <button mat-menu-item *ngIf="group?.finishedAt" (click)="setFinished(false)">
+          <mat-icon>restore</mat-icon>
+          <span>{{'related-movement-messages.reopen' | translate}}</span>
+        </button>
+      </mat-menu>
+    </header>
 
-    <mat-form-field class="w-100">
-      <mat-label>{{'related-movement-messages.progress-type' | translate}}</mat-label>
-      <mat-select formControlName="progressType" id="progressType">
-        <mat-option *ngFor="let type of progressTypes" [value]="type">
-          {{ ('related-progress.' + type) | translate }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <app-group-summary [summary]="summary" [numberType]="numberType" [details]="true"></app-group-summary>
 
-    <mat-form-field class="w-100 goal-field">
-      <mat-label>{{'related-movement-messages.goal' | translate}}</mat-label>
-      <input
-        matInput
-        type="text"
-        inputmode="numeric"
-        formControlName="goal"
-        id="goal"
-        [mask]="mask"
-        [thousandSeparator]="thousandSeparator"
-        autocomplete="off"
-      />
-      <mat-hint>{{'related-movement-messages.goal-hint' | translate}}</mat-hint>
-    </mat-form-field>
-
-    <mat-checkbox color="primary" formControlName="showInUpsertMovement" id="showInUpsertMovement">
-      {{'Show in Movement' | translate}}
-    </mat-checkbox>
-    <p class="hint" translate>related-movement-messages.show-in-movement-hint</p>
-  </mat-card>
-
-  <mat-card class="summary">
-    <ng-container *ngIf="summary.goal > 0; else withoutGoal">
-      <div class="summary-progress">
-        <span>
-          {{ ('related-progress-short.' + summary.progressType) | translate }}:
-          {{ 'related-movement-messages.progress' | translate: {
-            current: (summary.progress | number:'':numberType),
-            goal: (summary.goal | number:'':numberType)
-          } }}
-        </span>
-        <b>{{summary.percent | number:'1.0-0':numberType}}%</b>
-      </div>
-      <mat-progress-bar mode="determinate" [value]="summary.percent"></mat-progress-bar>
-      <p class="remaining" [class.done]="summary.remaining <= 0">
-        <ng-container *ngIf="summary.remaining > 0">
-          {{ ('related-remaining.' + summary.progressType) | translate }}: <b>{{summary.remaining | number:'':numberType}}</b>
-        </ng-container>
-        <ng-container *ngIf="summary.remaining === 0">{{'related-movement-messages.goal-reached' | translate}}</ng-container>
-        <ng-container *ngIf="summary.remaining < 0">
-          {{'related-movement-messages.goal-exceeded' | translate: { amount: (summary.remaining * -1 | number:'':numberType) } }}
-        </ng-container>
+    <p class="hint info" *ngIf="autoChanged">
+      <mat-icon>auto_fix_high</mat-icon>
+      {{'related-movement-messages.auto-changed' | translate: { type: (('related-purpose.' + type + '.title') | translate) } }}
+    </p>
+    <p class="hint warning" *ngIf="hasMixedMovements">
+      <mat-icon>info_outline</mat-icon>
+      {{(type === 'saving' ? 'related-movement-messages.mixed-saving' : 'related-movement-messages.mixed-other') | translate}}
+    </p>
+    <div class="hint-action" *ngIf="missingYield as item">
+      <p class="hint warning">
+        <mat-icon>warning_amber</mat-icon>
+        {{'missing-yield.group-message' | translate: { amount: (item.amount | number:'' : numberType) } }}
       </p>
-    </ng-container>
-    <ng-template #withoutGoal>
-      <div class="summary-progress" *ngIf="!summary.isSaving">
-        <span>{{ ('related-progress-short.' + summary.progressType) | translate }}</span>
-        <b>{{summary.progress | number:'':numberType}}</b>
-      </div>
-    </ng-template>
-    <ng-container *ngIf="summary.isSaving; else incomeExpenseTotals">
-      <div class="summary-progress">
-        <span>{{'saving-messages.balance' | translate}}</span>
-        <b class="saving-amount">{{summary.savingBalance | number:'':numberType}}</b>
-      </div>
-      <div class="totals">
-        <span>{{'saving-messages.deposited' | translate}}: <b>{{summary.depositAmount | number:'':numberType}}</b></span>
-        <span>{{'saving-messages.withdrawn' | translate}}: <b>{{summary.withdrawalAmount | number:'':numberType}}</b></span>
-        <span>{{'saving-messages.yields' | translate}}: <b>{{summary.yieldAmount | number:'':numberType}}</b></span>
-      </div>
-    </ng-container>
-    <ng-template #incomeExpenseTotals>
-      <div class="totals">
-        <span>{{'Expenses' | translate}}: <b>{{summary.expenseAmount | number:'':numberType}}</b></span>
-        <span>{{'Incomes' | translate}}: <b>{{summary.incomeAmount | number:'':numberType}}</b></span>
-        <span>{{'Difference' | translate}}: <b>{{summary.balance | number:'':numberType}}</b></span>
-      </div>
-    </ng-template>
-  </mat-card>
-
-  <mat-card>
-    <div class="movements-header">
-      <b>{{'Movements' | translate}} ({{movements.length}})</b>
-      <button mat-stroked-button color="primary" type="button" (click)="addMovement()">
-        <mat-icon>add</mat-icon>
-        {{'Add Movements' | translate}}
+      <button mat-stroked-button color="primary" type="button" [disabled]="busy" (click)="addMissingYield()">
+        {{'missing-yield.button' | translate: { amount: (item.amount | number:'' : numberType) } }}
       </button>
     </div>
-    <article *ngFor="let movement of movements; let i = index" class="movement-row">
-      <span class="movement-icon" customColor
-        [color]="movement.color"
-        [backgroundColor]="movement.backgroundColor"
-      >
-        <i [id]="'icon-' + i" class="material-icons-outlined notranslate">{{movement.icon}}</i>
-      </span>
-      <span class="movement-text">
-        <span [id]="'memorandum-' + i" class="movement-memorandum">{{movement.memorandum! | translate}}</span>
-        <span class="movement-date">
-          {{movement.date | date:'dd/MM/yy':'':language}}
-          <span class="saving-direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
-        </span>
-      </span>
-      <span [id]="'amount-' + i" class="movement-amount"
-        [class.income]="!isExpense(movement) && !isSaving(movement)"
-        [class.saving-amount]="isSaving(movement)"
-      >
-        {{getSignedAmount(movement) | number:'':numberType}}
-      </span>
-      <!-- Actions on the right, like the rest of the app -->
-      <button mat-icon-button color="warn" type="button" class="remove-button"
-        (click)="removeMovement(movement.id!)"
-        [title]="'related-movement-messages.title-delete-movement' | translate"
-      >
-        <mat-icon>link_off</mat-icon>
-      </button>
-    </article>
-    <p class="no-movements" *ngIf="movements.length === 0">
-      {{'related-movement-messages.no-movements' | translate}}
-    </p>
-    <p class="mixed-movements" *ngIf="hasMixedMovements()">
-      <mat-icon>error_outline</mat-icon>
-      {{(isSavingGroup() ? 'saving-messages.only-savings' : 'saving-messages.no-savings') | translate}}
-    </p>
+    <button mat-stroked-button color="primary" type="button" class="finish-suggestion"
+      *ngIf="summary.goal > 0 && summary.remaining <= 0 && !group?.finishedAt && !missingYield" (click)="setFinished(true)">
+      <mat-icon>task_alt</mat-icon>
+      {{'related-movement-messages.finish-suggestion' | translate}}
+    </button>
   </mat-card>
 
-  <footer class="actions form-actions">
+  <!-- The data of the group: open for a new one, folded (from the menu or the link) for an existing one -->
+  <mat-card class="data" *ngIf="isNew || dataOpen">
+    <h2 *ngIf="!isNew">{{'groups.edit-data' | translate}}</h2>
+    <form [formGroup]="formGroup" (ngSubmit)="save()">
+      <mat-form-field class="w-100">
+        <mat-label>{{'groups.name' | translate}}</mat-label>
+        <input matInput formControlName="name" id="name" autocomplete="off" [placeholder]="'groups.name-placeholder' | translate">
+        <mat-error *ngIf="formGroup.controls.name.hasError('required')">
+          {{'related-movement-messages.required-name' | translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <p class="purpose-label">{{'related-movement-messages.purpose-label' | translate}}</p>
+      <section class="purposes" role="radiogroup" [attr.aria-label]="'related-movement-messages.purpose-label' | translate">
+        <button type="button" class="purpose" *ngFor="let purpose of purposes" matRipple role="radio"
+          [ngClass]="purpose.type"
+          [class.selected]="type === purpose.type"
+          [attr.aria-checked]="type === purpose.type"
+          (click)="choosePurpose(purpose.type)">
+          <mat-icon>{{purpose.icon}}</mat-icon>
+          <span class="purpose-text">
+            <strong>{{('related-purpose.' + purpose.type + '.title') | translate}}</strong>
+            <span>{{('related-purpose.' + purpose.type + '.description') | translate}}</span>
+          </span>
+          <span class="purpose-shown">
+            {{'groups.uses' | translate}}
+            <span class="type-tag" *ngFor="let type of purpose.shownIn" [ngClass]="type">{{('groups.tag.' + type) | translate}}</span>
+          </span>
+        </button>
+      </section>
+
+      <mat-form-field class="w-100 goal-field">
+        <mat-label>{{('groups.goal.' + type) | translate}}</mat-label>
+        <input matInput type="text" inputmode="numeric" formControlName="goal" id="goal"
+          [mask]="mask" [thousandSeparator]="thousandSeparator" autocomplete="off" />
+        <mat-hint>{{'groups.goal-hint' | translate}}</mat-hint>
+      </mat-form-field>
+
+      <mat-checkbox color="primary" formControlName="showInUpsertMovement" id="showInUpsertMovement">
+        {{'groups.show-in-movement' | translate}}
+      </mat-checkbox>
+      <p class="hint shown-hint">
+        {{'groups.show-in-movement-hint' | translate}}
+        <span class="type-tag" *ngFor="let type of shownIn" [ngClass]="type">{{('groups.tag.' + type) | translate}}</span>
+      </p>
+
+      <footer class="form-actions" *ngIf="!isNew">
+        <button mat-stroked-button color="primary" type="button" (click)="cancelData()" [title]="'cancel-button' | translate">
+          {{'Cancel' | translate}}
+        </button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="formGroup.invalid || formGroup.pristine || saving" [title]="'save-button' | translate">
+          {{'Save' | translate}}
+        </button>
+      </footer>
+    </form>
+  </mat-card>
+
+  <!-- The movements of the group: adding or removing them in an existing group is saved right away -->
+  <mat-card class="movements">
+    <header class="movements-header">
+      <strong>{{'groups.movements' | translate: { count: movements.length } }}</strong>
+      <button mat-flat-button color="primary" type="button" (click)="addMovement()" [disabled]="busy" [title]="'groups.add' | translate">
+        <mat-icon>add</mat-icon>
+        {{'groups.add' | translate}}
+      </button>
+    </header>
+    <p class="no-movements" *ngIf="movements.length === 0">{{'groups.no-movements' | translate}}</p>
+    <ul class="movement-list" *ngIf="movements.length > 0">
+      <ng-container *ngFor="let movement of movements; let i = index; trackBy: trackById">
+        <li class="year-header" *ngIf="isFirstOfYear(i)">{{movement.date!.getFullYear()}}</li>
+        <li class="movement-row">
+          <span class="movement-icon" customColor
+            [color]="movement.color"
+            [backgroundColor]="movement.backgroundColor"
+            [title]="categoryName(movement)"
+          >
+            <i class="material-icons-outlined notranslate">{{movement.icon}}</i>
+          </span>
+          <span class="movement-text">
+            <span class="movement-memorandum">{{movement.memorandum}}</span>
+            <span class="movement-date">
+              {{movement.date | date:'EEE d MMM':'':language}}
+              <span class="saving-direction" [attr.data-direction]="movement.direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
+            </span>
+          </span>
+          <span class="movement-amount"
+            [class.income]="!isExpense(movement) && !isSaving(movement)"
+            [class.saving-amount]="isSaving(movement)"
+          >
+            {{getSignedAmount(movement) | number:'':numberType}}
+          </span>
+          <button mat-icon-button type="button" class="movement-menu" [disabled]="busy"
+            [matMenuTriggerFor]="movementMenu" [matMenuTriggerData]="{ movement: movement }" [title]="'movement-options-button' | translate">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </li>
+      </ng-container>
+    </ul>
+  </mat-card>
+  <mat-menu #movementMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-movement="movement">
+      <button mat-menu-item *ngIf="!isNew" (click)="editMovement(movement)">
+        <mat-icon>edit</mat-icon>
+        <span>{{'Edit' | translate}}</span>
+      </button>
+      <button mat-menu-item class="menu-delete" (click)="removeMovement(movement)">
+        <mat-icon>link_off</mat-icon>
+        <span>{{'related-movement-messages.remove-from-group' | translate}}</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+
+  <!-- A new group is created with everything at once -->
+  <footer class="form-actions page-actions" *ngIf="isNew">
     <button mat-stroked-button color="primary" type="button" (click)="exit()" [title]="'cancel-button' | translate">
       {{'Cancel' | translate}}
     </button>
-    <button mat-flat-button color="primary" type="submit" [disabled]="formGroup.invalid || saving || hasMixedMovements()" [title]="'save-button' | translate">
-      {{'Save' | translate}}
+    <button mat-flat-button color="primary" type="button" [disabled]="formGroup.invalid || saving" (click)="save()" [title]="'save-button' | translate">
+      {{'groups.create' | translate}}
     </button>
   </footer>
-</form>
+</main>
 </app-page-layout>

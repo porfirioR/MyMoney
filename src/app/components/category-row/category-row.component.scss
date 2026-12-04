@@ -1,10 +1,47 @@
-// Fixed-width columns side by side; the name takes the remaining space so wide screens do not spread the row
+// Order, the category (that opens it) and the actions; the same widths as the header of the list
 .row-category {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.25rem;
   margin: 0 0.3rem;
-  min-height: 50px;
+  min-height: 52px;
+}
+
+.order-number {
+  flex-shrink: 0;
+  width: 3rem;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.category-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  color: var(--text-primary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--active-bg);
+    outline: none;
+  }
+}
+
+.category-avatar {
+  width: 32px;
+  height: 32px;
+
+  & .material-icons-outlined {
+    font-size: 18px;
+  }
 }
 
 .category-name {
@@ -12,39 +49,35 @@
   min-width: 0;
 }
 
-// Hidden categories stay in the list but faded, with the button to show them again
-.inactive {
-  & .category-name, & .mat-mini-fab, & .order-number {
-    opacity: 0.45;
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  width: 80px;
+}
+
+.visibility {
+  color: var(--primary);
+
+  &.hidden {
+    color: var(--text-disabled);
   }
 }
 
-.order-number {
-  min-width: 1.4rem;
-  text-align: center;
-  font-size: 12px;
+.edit {
   color: var(--text-secondary);
+
+  &:hover {
+    color: var(--primary);
+  }
 }
 
-.category-icon {
-  font-size: large;
-}
-
-.icon-color-green {
-  color: var(--success);
-}
-
-.material-icons-outlined {
-  font-size: medium;
-}
-
-.mat-mini-fab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  box-shadow: unset;
+// Hidden categories stay in the list but faded, with the button to show them again
+.inactive {
+  & .category-name,
+  & .category-avatar,
+  & .order-number {
+    opacity: 0.45;
+  }
 }
 
 .mine-chip {

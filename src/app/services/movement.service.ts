@@ -186,8 +186,13 @@ export class MovementService {
   // the icon of a category (Premios, for example) also changes it in the movements registered before
   private read = (ref: Query<MovementModel>): Observable<MovementModel[]> =>
     serverData<MovementModel>(ref, { idField: 'id' }).pipe(map(movements => {
-      const icons = new Map(this.userService.getAllCategories().map(x => [x.id, x.icon]))
-      movements.forEach(x => x.icon = icons.get(x.categoryId) ?? x.icon)
+      const categories = new Map(this.userService.getAllCategories().map(x => [x.id, x]))
+      movements.forEach(x => {
+        const category = categories.get(x.categoryId)
+        x.icon = category?.icon ?? x.icon
+        x.color = category?.color ?? x.color
+        x.backgroundColor = category?.backgroundColor ?? x.backgroundColor
+      })
       return movements
     }))
 

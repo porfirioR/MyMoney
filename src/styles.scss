@@ -242,6 +242,38 @@ body {
 }
 
 // Small label with what happened in a saving movement (Deposit / Withdrawal / Yield)
+// The type of a movement as a small tag: incomes green, expenses red, savings blue
+.type-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 0.6rem;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3rem;
+  white-space: nowrap;
+
+  &.income {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  &.expense {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  &.saving {
+    color: var(--saving);
+    background: var(--saving-bg);
+  }
+}
+
+// The dialog to add movements to a group uses the whole height and less padding on phones
+.add-movement-dialog .mat-dialog-container {
+  padding: 1rem;
+}
+
+// Deposit in blue (the color of savings), withdrawal in orange (money that leaves the saving), yield in green (what it earned)
 .saving-direction {
   font-size: 11px;
   padding: 0 6px;
@@ -250,6 +282,16 @@ body {
   color: var(--saving);
   background: var(--saving-bg);
   white-space: nowrap;
+
+  &[data-direction='withdrawal'] {
+    color: var(--caution);
+    background: color-mix(in srgb, var(--caution) 14%, transparent);
+  }
+
+  &[data-direction='yield'] {
+    color: var(--success);
+    background: var(--success-bg);
+  }
 }
 
 // Message shown when a screen has nothing to list yet

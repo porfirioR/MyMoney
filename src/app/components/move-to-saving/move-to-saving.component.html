@@ -1,13 +1,26 @@
 <app-page-layout title="move-to-saving.title" [backButton]="true" (back)="exit()">
   <mat-progress-bar mode="indeterminate" *ngIf="moving"></mat-progress-bar>
   <main id="main">
-    <!-- The saving categories come from the system ones (or own ones): without them there is nowhere to move -->
-    <section class="empty-state" *ngIf="savingCategories.length === 0; else content">
-      <mat-icon class="empty-icon">savings</mat-icon>
-      <p>{{'move-to-saving.no-saving-categories' | translate}}</p>
-    </section>
-
-    <ng-template #content>
+    <ng-container>
+      <!-- A withdrawal that brought back more than was put in left the saving below zero: the yield is missing -->
+      <mat-card class="missing-yields" *ngIf="missingYields.length > 0">
+        <mat-card-content>
+          <article *ngFor="let item of missingYields">
+            <p>
+              <mat-icon>warning_amber</mat-icon>
+              {{(item.groupId ? 'missing-yield.goal-message' : 'missing-yield.message') | translate: { name: item.name, amount: (item.amount | number:'' : numberType) } }}
+            </p>
+            <!-- A goal: it opens, and the yield is loaded there where the balance is seen -->
+            <a mat-stroked-button color="primary" *ngIf="item.groupId" [routerLink]="['/related-movements', 'update', item.groupId]">
+              {{'missing-yield.open-goal' | translate: { name: item.name } }}
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+            <button mat-stroked-button color="primary" type="button" *ngIf="!item.groupId" [disabled]="addingYield" (click)="addMissingYield(item)">
+              {{'missing-yield.button' | translate: { amount: (item.amount | number:'' : numberType) } }}
+            </button>
+          </article>
+        </mat-card-content>
+      </mat-card>
       <!-- After moving: what changed and the option to hide the old categories -->
       <mat-card *ngIf="result; else form" class="result">
         <mat-card-content>
@@ -42,6 +55,10 @@
 
       <ng-template #form>
         <p class="intro">{{'move-to-saving.intro' | translate}}</p>
+        <!-- Which categories are listed: every type or only one -->
+        <mat-button-toggle-group class="type-filter" [value]="typeFilter" (change)="typeFilter = $event.value" [attr.aria-label]="'Type:' | translate">
+          <mat-button-toggle *ngFor="let type of types" [value]="type">{{('move-to-saving.filter.' + type) | translate}}</mat-button-toggle>
+        </mat-button-toggle-group>
         <!-- Some movements were moved and others stay: the same steps move them to another saving -->
         <mat-card class="partial" *ngIf="partial">
           <mat-card-content>
@@ -84,9 +101,8 @@
                   <i class="material-icons-outlined notranslate">{{row.category.icon}}</i>
                 </span>
                 <span class="category-name">{{row.category.name | translate}}</span>
-                <span class="type-chip" [class.expense]="isExpense(row.category)">
-                  {{(isExpense(row.category) ? 'Expense' : 'Income') | translate}}
-                </span>
+                <span class="type-tag" [ngClass]="typeOf(row.category)">{{('move-to-saving.type.' + typeOf(row.category)) | translate}}</span>
+                <span class="mine-chip" *ngIf="row.own">{{'Mine' | translate}}</span>
               </span>
             </mat-checkbox>
 
@@ -109,23 +125,27 @@
                       {{target.name | translate}}
                     </span>
                   </mat-select-trigger>
-                  <mat-option *ngFor="let saving of savingCategories" [value]="saving">
-                    <span class="category-option">
-                      <span customColor class="category-avatar" [color]="saving.color" [backgroundColor]="saving.backgroundColor">
-                        <i class="material-icons-outlined notranslate">{{saving.icon}}</i>
+                  <mat-optgroup *ngFor="let group of row.targets" [label]="group.label | translate">
+                    <mat-option *ngFor="let target of group.categories" [value]="target">
+                      <span class="category-option">
+                        <span customColor class="category-avatar" [color]="target.color" [backgroundColor]="target.backgroundColor">
+                          <i class="material-icons-outlined notranslate">{{target.icon}}</i>
+                        </span>
+                        {{target.name | translate}}
                       </span>
-                      {{saving.name | translate}}
-                    </span>
-                  </mat-option>
+                    </mat-option>
+                  </mat-optgroup>
                 </mat-select>
               </mat-form-field>
-              <!-- What the checked movements are in the saving -->
-              <mat-button-toggle-group class="direction-toggle" [value]="row.direction" [disabled]="moving" (change)="row.direction = $event.value">
-                <mat-button-toggle [value]="directions.Deposit">{{'saving-direction.deposit' | translate}}</mat-button-toggle>
-                <mat-button-toggle [value]="directions.Withdrawal">{{'saving-direction.withdrawal' | translate}}</mat-button-toggle>
-                <mat-button-toggle [value]="directions.Yield" *ngIf="canYield(row)">{{'saving-direction.yield' | translate}}</mat-button-toggle>
-              </mat-button-toggle-group>
-              <p class="hint">{{'move-to-saving.direction-hint' | translate}}</p>
+              <!-- Only to a saving: what the checked movements are there -->
+              <ng-container *ngIf="toSaving(row)">
+                <mat-button-toggle-group class="direction-toggle" [value]="row.direction" [disabled]="moving" (change)="row.direction = $event.value">
+                  <mat-button-toggle [value]="directions.Deposit">{{'saving-direction.deposit' | translate}}</mat-button-toggle>
+                  <mat-button-toggle [value]="directions.Withdrawal">{{'saving-direction.withdrawal' | translate}}</mat-button-toggle>
+                  <mat-button-toggle [value]="directions.Yield" *ngIf="canYield(row)">{{'saving-direction.yield' | translate}}</mat-button-toggle>
+                </mat-button-toggle-group>
+              </ng-container>
+              <p class="hint">{{(toSaving(row) ? 'move-to-saving.direction-hint' : 'move-to-saving.same-type-hint') | translate}}</p>
               <!-- Everything checked: unchecking leaves those movements to move them later to another saving -->
               <section class="movements" *ngIf="(row.movements?.length ?? 0) > 0">
                 <app-search-box class="movement-search" *ngIf="(row.movements?.length ?? 0) > 5"
@@ -142,7 +162,10 @@
                     (change)="toggleMovement(row, movement)" [attr.aria-label]="movement.memorandum"></mat-checkbox>
                   <span class="movement-info" (click)="!moving && toggleMovement(row, movement)">
                     <span class="movement-name">{{movement.memorandum || (row.category.name | translate)}}</span>
-                    <span class="movement-detail">{{movement.time | date: 'dd/MM/yyyy'}}</span>
+                    <span class="movement-detail">
+                      {{movement.time | date: 'dd/MM/yyyy'}}
+                      <span class="saving-direction" [attr.data-direction]="movement.direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
+                    </span>
                   </span>
                   <span class="movement-amount">{{movement.amount | number: '' : numberType}}</span>
                 </article>
@@ -163,11 +186,11 @@
           </button>
         </footer>
         <!-- For who chose "Do not ask again" in the main screen -->
-        <button mat-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
+        <button mat-stroked-button color="primary" type="button" class="restore-notice" *ngIf="noticeDismissed && savingMode" (click)="restoreNotice()" [title]="'move-to-saving.restore' | translate">
           <mat-icon>notifications_active</mat-icon>
           {{'move-to-saving.restore' | translate}}
         </button>
       </ng-template>
-    </ng-template>
+    </ng-container>
   </main>
 </app-page-layout>

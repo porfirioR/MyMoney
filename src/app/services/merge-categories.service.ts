@@ -16,6 +16,8 @@ import { UserService } from './user.service';
 export interface MergeCategoryPlanModel {
   category: CategoryModel
   target: CategoryModel
+  // Only these movements (by id); without it, all of them
+  movementIds?: Set<string>
 }
 
 // Joins own categories repeated with the system ones: the movements keep their id, date, amount and type,
@@ -70,9 +72,14 @@ export class MergeCategoriesService {
     let moved = 0
     const recurring = await firstValueFrom(this.recurringMovementService.getAll())
     for (const plan of plans) {
-      // The target takes the colors the own category had, so the movements look as before
-      await this.copyColors(plan.category, plan.target)
-      const movements = await this.getMovementsOf(plan.category)
+      const all = await this.getMovementsOf(plan.category)
+      const movements = plan.movementIds ? all.filter(x => plan.movementIds!.has(x.id!)) : all
+      if (movements.length === 0) { continue }
+      const whole = movements.length === all.length
+      // An own category moved whole into a system one: the target takes its colors and place, so nothing looks different
+      if (whole && this.moveToSavingService.isOwn(plan.category) && !this.moveToSavingService.isOwn(plan.target)) {
+        await this.copyColors(plan.category, plan.target)
+      }
       const changes = {
         categoryId: plan.target.id,
         icon: plan.target.icon,
@@ -86,7 +93,8 @@ export class MergeCategoriesService {
         await batch.commit()
       }
       moved += movements.length
-      // The fixed movements of the category are reminded with the new one
+      // The fixed movements of the category are reminded with the new one, once the whole category moved
+      if (!whole) { continue }
       for (const item of recurring.filter(x => x.categoryId === plan.category.id)) {
         await this.recurringMovementService.save({ ...item, categoryId: plan.target.id, icon: plan.target.icon })
       }

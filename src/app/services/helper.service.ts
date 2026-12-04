@@ -76,6 +76,10 @@ constructor() { }
 
   // Groups created before progressType existed: only expenses → payments, only incomes → collections, both → balance
   public static getRelatedProgressType = (group: RelatedMovementModel): RelatedProgressType => {
+    // Movements moved to savings left some groups as "payments" with only savings in them
+    if (group.related.length > 0 && group.related.every(x => HelperService.isSaving(x.type))) {
+      return RelatedProgressType.Saving
+    }
     if (group.progressType) {
       return group.progressType
     }
@@ -85,6 +89,39 @@ constructor() { }
       return RelatedProgressType.Balance
     }
     return hasIncome ? RelatedProgressType.Income : RelatedProgressType.Expense
+  }
+
+  // The movements a goal is offered for when registering: a saving with savings, a payment with expenses,
+  // a collection with incomes and an event (incomes minus expenses) with both
+  public static getRelatedMovementTypes = (type: RelatedProgressType): CategoryType[] => {
+    switch (type) {
+      case RelatedProgressType.Saving: return [CategoryType.saving]
+      case RelatedProgressType.Income: return [CategoryType.income]
+      case RelatedProgressType.Balance: return [CategoryType.income, CategoryType.expense]
+      default: return [CategoryType.expense]
+    }
+  }
+
+  // The icon of each kind of group: saving, payment, collection, event
+  public static getRelatedIcon = (type: RelatedProgressType): string => {
+    switch (type) {
+      case RelatedProgressType.Saving: return 'savings'
+      case RelatedProgressType.Income: return 'handshake'
+      case RelatedProgressType.Balance: return 'luggage'
+      default: return 'receipt_long'
+    }
+  }
+
+  // The kind a group should have with these movements: only savings → saving; a saving group left without
+  // savings → payments, collections or balance by its movements; otherwise the one it has
+  public static getProgressTypeFor = (group: RelatedMovementModel, related: { type: string }[]): RelatedProgressType => {
+    const current = group.progressType ?? HelperService.getRelatedProgressType(group)
+    if (related.length === 0) { return current }
+    if (related.every(x => HelperService.isSaving(x.type))) { return RelatedProgressType.Saving }
+    if (current !== RelatedProgressType.Saving || related.some(x => HelperService.isSaving(x.type))) { return current }
+    const hasExpense = related.some(x => HelperService.isExpense(x.type))
+    const hasIncome = related.some(x => !HelperService.isExpense(x.type))
+    return hasExpense && hasIncome ? RelatedProgressType.Balance : hasIncome ? RelatedProgressType.Income : RelatedProgressType.Expense
   }
 
   // Saving movements are told apart by their direction: they count neither as income nor as expense

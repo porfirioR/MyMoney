@@ -14,4 +14,7 @@ export interface RelatedMovementModel {
   showInUpsertMovement: boolean
   // Missing in groups created before it existed: see HelperService.getRelatedProgressType
   progressType?: RelatedProgressType
+  // When the group was finished (a debt paid off, a goal reached): it goes to the end of the list and stops
+  // being offered when registering movements. Missing = still open
+  finishedAt?: number
 }

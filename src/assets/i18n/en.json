@@ -220,12 +220,12 @@
   "next-year-button": "Next year button",
   "change-month-button": "Change month button",
   "new expense": "new expense",
-  "Related Mov.": "Related Mov.",
-  "Add Related Movements": "Add Related Movements",
-  "Add Related Movement": "Add Related Movement",
-  "Add Related Mov.": "Add Related Mov.",
-  "Create Related Movement": "Create Related Movement",
-  "Update Related Movement": "Update Related Movement",
+  "Related Mov.": "Goals & tracking",
+  "Add Related Movements": "New tracking",
+  "Add Related Movement": "New tracking",
+  "Add Related Mov.": "New tracking",
+  "Create Related Movement": "New tracking",
+  "Update Related Movement": "Tracking",
   "Movements": "Movements",
   "Add Movement": "Add Movement",
   "Show in Movement": "Show in Movement",
@@ -236,17 +236,17 @@
   "Total Amount": "Total Amount",
   "Resulting Amount": "Resulting Amount",
   "Name": "Name",
-  "Save Related Movement": "Save Related Movement",
-  "Related Movement was updated": "Related Movement was updated",
-  "Related Movement was created": "Related Movement was created",
+  "Save Related Movement": "Save tracking",
+  "Related Movement was updated": "The tracking was updated",
+  "Related Movement was created": "The tracking was created",
   "Without movements": "Without movements",
   "Movements:": "Movements:",
   "Expense Amount:": "Expense Amount:",
   "Income Amount:": "Income Amount:",
   "Name:": "Name:",
   "Action": "Action",
-  "Related Movements:": "Related Movements:",
-  "Related Movements": "Related Movements",
+  "Related Movements:": "Goals & tracking:",
+  "Related Movements": "Goals & tracking",
   "Select a category": "Select a category",
   "Month": "Month",
   "Select a month": "Select a month",
@@ -358,9 +358,9 @@
     "remove-from-group": "Remove from group",
     "question-delete-movement": "Remove this movement from the group? The movement is not deleted, it stays in your list.",
     "movement-removed": "The movement was removed from the group",
-    "title-delete": "Delete related movement",
-    "question-delete": "Delete this group? Its movements are not deleted, they stay in your list.",
-    "deleted": "Related movement was deleted",
+    "title-delete": "Delete tracking",
+    "question-delete": "Delete this tracking? Its movements are not deleted, they stay in your list.",
+    "deleted": "The tracking was deleted",
     "required-name": "Name is required",
     "show-in-movement-hint": "When enabled, this group will appear as an option while creating or editing a movement, so it can be added to this relation directly from there",
     "empty": "Group movements to track a debt, a saving or something paid to you in installments.",
@@ -380,7 +380,20 @@
     "result-count": "{{count}} movements",
     "goal-reached": "Goal reached!",
     "goal-exceeded": "You went over the goal by {{amount}}",
-    "shown-in-movement": "Shown as an option when registering movements"
+    "shown-in-movement": "Shown as an option when registering movements",
+    "purpose-label": "What do you want to follow?",
+    "auto-changed": "Changed to \"{{type}}\" because of the movements of the group.",
+    "finish": "Finish",
+    "reopen": "Reopen",
+    "finished": "Group finished: it moved to the end of the list",
+    "reopened": "The group is open again",
+    "finish-suggestion": "Is it over? Finish",
+    "finished-title": "Finished",
+    "finished-on": "Finished on {{date}} ·",
+    "show-finished": "Show finished ({{count}})",
+    "hide-finished": "Hide finished",
+    "mixed-other": "It mixes savings with expenses or incomes: the progress does not count the deposits. Move the rest to Savings or remove them from the group.",
+    "mixed-saving": "It mixes savings with expenses or incomes: the progress only counts the deposits."
   },
   "related-remaining": {
     "expense": "Left to pay",
@@ -408,26 +421,26 @@
     "yield": "Yield"
   },
   "move-to-saving": {
-    "title": "Move to savings",
-    "link": "Did you record savings as expenses or incomes? Move them here",
+    "title": "Move movements",
+    "link": "Move movements to another category or to Savings, all of them or only the ones you choose",
     "notice": "Did you register your savings or investments as expenses or incomes? You can now move them to Savings so they do not count as expenses.",
     "review": "Review",
     "notice-short": "Did you record savings as expenses?",
     "dismiss": "Do not ask again",
-    "intro": "Choose the categories you used for savings. Their movements go to the saving category you pick, with the same date, amount and memorandum.",
+    "intro": "Choose a category, check its movements and where they go: an expense to another expense or to a saving, an income to another income or to a saving, a saving to another saving. They keep their date, amount, memorandum and groups.",
     "no-saving-categories": "There are no saving categories yet. Create one in Category configuration → Savings.",
     "show-all": "Show every category",
     "checked-of": "{{checked}} of {{count}} movements checked",
     "direction-hint": "The checked ones move with the type you choose. Uncheck the ones that go to another saving: they stay to move them later.",
-    "partial-done": "{{count}} movements moved to Saving. The rest can be moved to another saving with the same steps.",
+    "partial-done": "{{count}} movements were moved. The rest can be moved to another category with the same steps.",
     "counting": "Counting movements…",
     "target": "Move to",
-    "confirm-title": "Move to savings",
-    "confirm-message": "{{count}} movements will be moved. They will stop counting as expenses or incomes. Continue?",
-    "confirm-button": "Move to savings",
-    "done": "{{count}} movements were moved to Savings.",
+    "confirm-title": "Move movements",
+    "confirm-message": "{{count}} movements will be moved to the chosen category. Continue?",
+    "confirm-button": "Move",
+    "done": "{{count}} movements were moved.",
     "saving-groups": "These groups are now saving groups: {{names}}.",
-    "mixed-groups": "These groups now mix savings with expenses or incomes; check them in Related movements: {{names}}.",
+    "mixed-groups": "These groups now mix savings with expenses or incomes; check them in Goals & tracking: {{names}}.",
     "hide-question": "Hide the old categories? They are not deleted, they just stop showing when registering.",
     "hide-button": "Hide old categories",
     "hidden": "Categories hidden",
@@ -441,9 +454,22 @@
     "delete-button": "Delete own categories",
     "delete-title": "Delete categories",
     "delete-message": "These categories will be deleted: {{names}}. They are only deleted if they have no movements left. This cannot be undone. Continue?",
-    "delete-kept": "Not deleted because they still have movements: {{names}}. Move them to Saving again.",
+    "delete-kept": "They were not deleted because they still have movements: {{names}}.",
     "deleted": "Categories deleted",
-    "back": "Back"
+    "back": "Back",
+    "filter": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expense",
+      "saving": "Saving"
+    },
+    "type": {
+      "income": "Income",
+      "expense": "Expense",
+      "saving": "Saving"
+    },
+    "same-type-hint": "The checked ones go to the chosen category. Uncheck the ones that go elsewhere: they stay to move them later.",
+    "confirm-message-saving": "{{count}} movements will be moved. The ones that go to Savings stop counting as expenses or incomes. Continue?"
   },
   "backup-messages": {
     "export-title": "Full backup",
@@ -530,7 +556,7 @@
     "detail-label": "Fixed movement:"
   },
   "about-messages": {
-    "description": "MyMoney is an app to record your incomes, expenses and savings, organize them by category and see where your money goes with monthly and annual reports, budgets, fixed movements and related movements.",
+    "description": "MyMoney is an app to record your incomes, expenses and savings, organize them by category and see where your money goes with monthly and annual reports, budgets, fixed movements and goals & tracking.",
     "since": "Personal project in development since {{year}}.",
     "share-title": "Share MyMoney",
     "share-hint": "Scan the code to open the app on another phone.",
@@ -587,23 +613,116 @@
     "left": "Left over: {{amount}}",
     "short": "Short by: {{amount}}"
   },
-  "merge-messages": {
-    "title": "Merge categories",
-    "link": "Did you create categories that now already exist? Move their movements and delete them",
-    "intro": "Check your repeated categories and choose where their movements go, for example \"Super\" to \"Supermarket\". Movements keep their date, amount, memorandum and groups.",
-    "empty": "You have no own categories of this type.",
+  "related-purpose": {
+    "saving": {
+      "title": "A saving or goal",
+      "description": "E.g. a savings circle, saving for a trip. Adds what you put in."
+    },
+    "expense": {
+      "title": "Something I pay",
+      "description": "E.g. a debt or an installment purchase. Adds what you pay."
+    },
+    "income": {
+      "title": "Something I get paid",
+      "description": "E.g. money you lent. Adds what you collect."
+    },
+    "balance": {
+      "title": "A project or event",
+      "description": "E.g. a trip or a party. What came in minus what went out."
+    }
+  },
+  "missing-yield": {
+    "message": "{{name}} ended with a negative balance (−{{amount}}). If the withdrawal included what it earned, add that yield so it ends at zero.",
+    "group-message": "The balance is negative: the withdrawal took out {{amount}} more than you put in. If it was what it earned, add it as a yield.",
+    "button": "Add a yield of {{amount}}",
+    "added": "Yield added: the balance is at zero",
+    "goal-message": "The goal \"{{name}}\" ended below zero (−{{amount}}): the withdrawal was more than you put in. Open it to add what it earned as a yield.",
+    "open-goal": "Go to the goal {{name}}"
+  },
+  "groups": {
+    "title": "Goals & tracking",
+    "new": "New tracking",
+    "create": "Create",
+    "empty": "Follow a saving, a debt, something you are owed or a trip: gather its movements and see how far you are.",
+    "type": {
+      "saving": "Saving",
+      "expense": "Payment",
+      "income": "Collection",
+      "balance": "Event"
+    },
+    "headline": {
+      "saving": "You have saved",
+      "expense": "You paid",
+      "income": "You collected",
+      "balance": "Result"
+    },
+    "progress": {
+      "saving": "You put in {{current}} of {{goal}}",
+      "expense": "You paid {{current}} of {{goal}}",
+      "income": "You collected {{current}} of {{goal}}",
+      "balance": "{{current}} of {{goal}}"
+    },
+    "remaining": {
+      "saving": "{{amount}} left to reach the goal",
+      "expense": "{{amount}} left to pay",
+      "income": "{{amount}} left to collect",
+      "balance": "{{amount}} left"
+    },
+    "reached": "You reached the goal!",
+    "exceeded": "You went over the goal by {{amount}}",
+    "details": {
+      "deposited": "Put in",
+      "withdrawn": "Taken out",
+      "earned": "Earned",
+      "lost": "Lost",
+      "came-in": "Came in",
+      "went-out": "Went out"
+    },
     "count": "{{count}} movements",
     "count-one": "1 movement",
-    "target": "Move to",
-    "confirm-title": "Merge categories",
-    "confirm-message": "{{count}} movements will be moved to the chosen categories. Continue?",
-    "confirm-button": "Merge",
-    "done": "{{count}} movements changed category.",
-    "delete-question": "Delete your categories that were left empty? They are only deleted if no movement is left.",
-    "delete-button": "Delete empty categories",
-    "delete-title": "Delete categories",
-    "delete-message": "These categories will be deleted: {{names}}. This cannot be undone. Continue?",
-    "delete-one": "Delete category",
-    "deleted-one": "The category was deleted"
+    "last": "Last movement: {{date}}",
+    "finished-on": "Finished on {{date}}",
+    "edit-data": "Edit name, kind and goal",
+    "name": "Name",
+    "name-placeholder": "E.g. savings circle, trip, loan to John",
+    "goal": {
+      "saving": "How much do you want to save? (optional)",
+      "expense": "How much do you have to pay? (optional)",
+      "income": "How much are you owed? (optional)",
+      "balance": "Goal (optional)"
+    },
+    "goal-hint": "With an amount you will see how much is left",
+    "show-in-movement": "Show in Movements",
+    "show-in-movement-hint": "When you register a movement of this type you can add it here:",
+    "movements": "Movements ({{count}})",
+    "add": "Add",
+    "no-movements": "No movements yet. Tap \"Add\" to include the ones you already registered.",
+    "added": "{{count}} movements were added",
+    "add-title": "Add movements",
+    "search-placeholder": "Search by description, category or amount",
+    "filter-categories": "Filter by category",
+    "categories-count": "Categories ({{count}})",
+    "add-selected": "Add ({{count}})",
+    "no-results": "No movements match that search",
+    "previous": "Previous",
+    "next": "Next",
+    "category-placeholder": "Type the name of a category",
+    "show-option": "Show in Movements",
+    "hide-option": "Hide in Movements",
+    "shown": "Now it shows when registering movements",
+    "hidden": "It no longer shows when registering movements",
+    "shown-hint": "It appears as an option when creating or editing a movement of this type",
+    "shown-in": "Shown in",
+    "uses": "Uses:",
+    "tag": {
+      "income": "Income",
+      "expense": "Expense",
+      "saving": "Saving"
+    }
+  },
+  "category-list": {
+    "order": "Order",
+    "name": "Category",
+    "actions": "Actions"
   }
 }

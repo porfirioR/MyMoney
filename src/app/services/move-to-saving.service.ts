@@ -9,7 +9,7 @@ import { RelatedProgressType } from '../enums/related-progress-type.enum';
 import { SavingDirection } from '../enums/saving-direction.enum';
 import { CategoryModel } from '../models/category.model';
 import { ConfigurationModel } from '../models/configuration.model';
-import { MoveToSavingPlanModel, MoveToSavingResultModel } from '../models/move-to-saving.model';
+import { MissingYieldModel, MoveToSavingPlanModel, MoveToSavingResultModel } from '../models/move-to-saving.model';
 import { MovementModel } from '../models/movement.model';
 import { RelatedMovementModel } from '../models/related-movement.model';
 import { UserCategoryModel } from '../models/user-category.model';
@@ -162,6 +162,66 @@ export class MoveToSavingService {
       result.movements += movements.length
     }
     return result
+  }
+
+  // Groups and saving categories of these movements that ended below zero. A group is checked first;
+  // a category only when none of its groups already told it
+  public findMissingYields = async (movementIds: Set<string>): Promise<MissingYieldModel[]> => {
+    if (movementIds.size === 0) { return [] }
+    const [savings, groups] = await Promise.all([
+      firstValueFrom(this.movementService.getSavingsUntil()),
+      firstValueFrom(this.relatedMovementService.getAll().pipe(take(1)))
+    ])
+    const byId = new Map(savings.map(x => [x.id!, x]))
+    const missing: MissingYieldModel[] = []
+    const told = new Set<string>()
+    groups.filter(x => !x.finishedAt && x.related.some(y => movementIds.has(y.id))).forEach(group => {
+      const movements = group.related.map(x => byId.get(x.id)).filter((x): x is MovementModel => !!x)
+      const item = this.missingYieldOf(movements, group.name, group.id)
+      if (item) {
+        missing.push(item)
+        told.add(item.categoryId)
+      }
+    })
+    const categoryIds = new Set(savings.filter(x => movementIds.has(x.id!)).map(x => x.categoryId))
+    categoryIds.forEach(categoryId => {
+      if (told.has(categoryId)) { return }
+      const category = this.userService.getAllCategories().find(x => x.id === categoryId)
+      const item = this.missingYieldOf(savings.filter(x => x.categoryId === categoryId), this.translateService.instant(category?.name ?? ''))
+      if (item) {
+        missing.push(item)
+      }
+    })
+    return missing
+  }
+
+  // The balance of these saving movements, and what is missing when it is below zero
+  public missingYieldOf = (movements: MovementModel[], name: string, groupId?: string): MissingYieldModel | undefined => {
+    const balance = movements.reduce((total, x) => total + HelperService.getSavingEffect(x), 0)
+    const withdrawals = movements.filter(x => x.direction === SavingDirection.Withdrawal).sort((a, b) => b.time - a.time)
+    if (balance >= 0 || withdrawals.length === 0) { return undefined }
+    const last = withdrawals[0]
+    return { name, categoryId: last.categoryId, amount: Math.round(-balance), time: last.time, memorandum: last.memorandum ?? name, groupId }
+  }
+
+  // A yield of the same day as the withdrawal, in its group too
+  public addMissingYield = async (item: MissingYieldModel): Promise<void> => {
+    const category = this.userService.getAllCategories().find(x => x.id === item.categoryId)
+    const movement: MovementModel = {
+      type: CategoryType.saving,
+      categoryId: item.categoryId,
+      icon: category?.icon ?? ('savings' as MovementModel['icon']),
+      color: category?.color ?? DEFAULT_ICON_COLOR,
+      backgroundColor: category?.backgroundColor ?? DEFAULT_BACKGROUND_COLOR,
+      memorandum: item.memorandum,
+      amount: item.amount,
+      time: item.time,
+      direction: SavingDirection.Yield
+    }
+    const reference = await this.movementService.create(movement)
+    if (!item.groupId) { return }
+    const group = await firstValueFrom(this.relatedMovementService.getById(item.groupId).pipe(take(1)))
+    await this.relatedMovementService.updateRelated(item.groupId, [...group.related, { id: reference.id, type: CategoryType.saving }])
   }
 
   // Hiding keeps the old categories (and their colors and order); they only stop being offered

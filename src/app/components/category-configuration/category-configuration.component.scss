@@ -51,3 +51,33 @@
     }
   }
 }
+
+// Same widths as the columns of each row (category-row)
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0.3rem 0;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--divider);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+
+  & .col-order {
+    width: 3rem;
+    text-align: center;
+  }
+
+  & .col-name {
+    flex: 1;
+    padding-left: 0.5rem;
+  }
+
+  & .col-actions {
+    width: 80px;
+    text-align: center;
+  }
+}

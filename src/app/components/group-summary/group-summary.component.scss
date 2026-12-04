@@ -1,0 +1,98 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+// The number that answers the question of the group, in the color of its kind
+.amount {
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+
+  &.saving {
+    color: var(--saving);
+  }
+
+  &.income {
+    color: var(--success);
+  }
+
+  &.expense {
+    color: var(--text-primary);
+  }
+
+  &.negative {
+    color: var(--danger);
+  }
+}
+
+.mat-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+
+  &.saving ::ng-deep .mat-progress-bar-fill::after {
+    background-color: var(--saving);
+  }
+
+  &.income ::ng-deep .mat-progress-bar-fill::after {
+    background-color: var(--success);
+  }
+
+  &.expense ::ng-deep .mat-progress-bar-fill::after {
+    background-color: var(--danger);
+  }
+}
+
+.goal-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.remaining,
+.reached {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.remaining {
+  color: var(--text-primary);
+}
+
+.reached {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--success);
+
+  & .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}

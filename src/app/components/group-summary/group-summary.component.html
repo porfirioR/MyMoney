@@ -1,0 +1,32 @@
+<div class="headline" *ngIf="showHeadline">
+  <span class="label">{{('groups.headline.' + type) | translate}}</span>
+  <strong class="amount" [ngClass]="type" [class.negative]="main < 0">{{main | number:'':numberType}}</strong>
+</div>
+
+<ng-container *ngIf="summary.goal > 0">
+  <mat-progress-bar mode="determinate" [value]="percent" [ngClass]="type"></mat-progress-bar>
+  <div class="goal-line">
+    <span>{{('groups.progress.' + type) | translate: { current: (progress | number:'':numberType), goal: (summary.goal | number:'':numberType) } }}</span>
+    <b>{{summary.percent | number:'1.0-0':numberType}}%</b>
+  </div>
+  <p class="remaining" *ngIf="remaining > 0">
+    {{('groups.remaining.' + type) | translate: { amount: (remaining | number:'':numberType) } }}
+  </p>
+  <p class="reached" *ngIf="remaining <= 0">
+    <mat-icon>celebration</mat-icon>
+    <ng-container *ngIf="remaining === 0">{{'groups.reached' | translate}}</ng-container>
+    <ng-container *ngIf="remaining < 0">{{'groups.exceeded' | translate: { amount: (abs(remaining) | number:'':numberType) } }}</ng-container>
+  </p>
+</ng-container>
+
+<p class="details" *ngIf="details">
+  <ng-container *ngIf="type === 'saving'; else moneyInOut">
+    <span>{{'groups.details.deposited' | translate}} <b>{{summary.depositAmount | number:'':numberType}}</b></span>
+    <span *ngIf="summary.withdrawalAmount">{{'groups.details.withdrawn' | translate}} <b>{{summary.withdrawalAmount | number:'':numberType}}</b></span>
+    <span *ngIf="summary.yieldAmount">{{(summary.yieldAmount > 0 ? 'groups.details.earned' : 'groups.details.lost') | translate}} <b>{{abs(summary.yieldAmount) | number:'':numberType}}</b></span>
+  </ng-container>
+  <ng-template #moneyInOut>
+    <span>{{'groups.details.came-in' | translate}} <b>{{summary.incomeAmount | number:'':numberType}}</b></span>
+    <span>{{'groups.details.went-out' | translate}} <b>{{summary.expenseAmount | number:'':numberType}}</b></span>
+  </ng-template>
+</p>

@@ -1,52 +1,134 @@
 .groups {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   margin: 1rem;
 }
 
+// A card per group: tapping it opens the group
 .group {
-  margin-bottom: 0.75rem;
-  border-radius: 4px !important;
-}
-
-// The header holds the whole summary, so it grows with its content
-.mat-expansion-panel-header {
-  padding: 0.75rem 1rem;
-}
-
-.group-summary {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  width: 100%;
+  gap: 0.6rem;
+  margin: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+  }
+
+  // A record of something already settled, quieter than the open ones
+  &.finished {
+    opacity: 0.75;
+  }
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   min-width: 0;
+}
+
+// The kind of the group at a glance: saving blue, payment red, collection green, event orange
+.type-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--active-bg);
+
+  &.saving {
+    color: var(--saving);
+    background: var(--saving-bg);
+  }
+
+  &.expense {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  &.income {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  &.balance {
+    color: var(--caution);
+    background: color-mix(in srgb, var(--caution) 14%, transparent);
+  }
 }
 
 .group-title {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-.group-name {
   flex: 1;
+  flex-direction: column;
   min-width: 0;
-  font-size: 16px;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+  & strong {
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & small {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
 }
 
-// The icons have empty space inside: they are moved outwards so the dots, the amount and the arrow
-// end on the same right edge (more_vert is 18px from the edge of its button, expand_more 6px)
 .group-menu {
-  margin: -0.5rem -18px -0.5rem 0;
+  flex-shrink: 0;
+  margin: -0.5rem -0.75rem -0.5rem 0;
 }
 
-// Lets the menu button reach that edge instead of being cut by the header content box
-:host ::ng-deep .group .mat-expansion-panel-header .mat-content {
-  overflow: visible;
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+
+  &.warning {
+    color: var(--caution);
+  }
+
+  & .mat-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.hint-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+
+  & button {
+    line-height: 2rem;
+  }
+}
+
+.finish-suggestion {
+  align-self: flex-start;
+  line-height: 2rem;
+
+  & .mat-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 0.25rem;
+    font-size: 18px;
+  }
 }
 
 .group-footer {
@@ -54,88 +136,62 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-}
-
-.chevron {
-  flex-shrink: 0;
-  margin-right: -6px;
+  font-size: 12px;
   color: var(--text-secondary);
-  transition: transform 200ms;
-  &.expanded {
-    transform: rotate(180deg);
+
+  & .chevron {
+    margin-left: auto;
+    color: var(--text-secondary);
   }
 }
 
-.remaining {
-  margin: 0;
-  font-size: 13px;
-  color: var(--danger);
-  &.done {
-    color: var(--success);
+.finished-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--success);
+
+  & .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
   }
 }
 
-.shown-in-movement {
+.finished-title {
+  margin: 0.5rem 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.toggle-finished {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  margin: 0 0 0.5rem;
-  font-size: 12px;
-  color: var(--text-secondary);
-  & .mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    color: var(--primary);
-  }
+  margin: 0 auto 1rem;
 }
 
-.mat-progress-bar {
-  border-radius: 3px;
-  height: 6px;
+::ng-deep .menu-delete,
+::ng-deep .menu-delete .mat-icon {
+  color: var(--warn) !important;
 }
 
-.group-progress {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 14px;
-}
-
-.group-meta {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.totals {
+.footer-info {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0 0 0.75rem;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.no-movements {
-  text-align: center;
-  color: var(--text-secondary);
-  margin: 1rem 0 0;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  margin: 3rem 1.5rem;
-  text-align: center;
-  color: var(--text-secondary);
-  & .empty-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
-    color: var(--primary);
+  gap: 0.25rem 0.75rem;
+}
+
+// "Se ve en  Gasto": where the goal is offered when registering a movement
+.shown-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  & .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
   }
 }
-
