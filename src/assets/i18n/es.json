@@ -488,7 +488,7 @@
     "confirm-message-replace": "¿Querés copiar el respaldo en esta cuenta y reemplazar lo que ya existe por la versión del respaldo? Puede tardar unos minutos.",
     "progress": "Guardando {{done}} de {{total}}…",
     "imported": "El respaldo se importó correctamente",
-    "my-events-description": "Genera el archivo que importa my-events con los ingresos y gastos del rango elegido y sus grupos. No sirve para importar en MyMoney: para eso usá el respaldo.",
+    "my-events-description": "Genera el archivo que importa my-events con los ingresos, gastos y ahorros del rango elegido y sus grupos. No sirve para importar en MyMoney: para eso usá el respaldo.",
     "recurring": "Movimientos fijos: {{new}} nuevos, {{existing}} ya existen"
   },
   "search-messages": {

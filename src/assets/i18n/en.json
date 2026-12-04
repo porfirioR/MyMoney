@@ -478,7 +478,7 @@
     "confirm-message-replace": "Do you want to copy the backup into this account and replace what already exists with the backup version? It may take a few minutes.",
     "progress": "Saving {{done}} of {{total}}…",
     "imported": "The backup was imported successfully",
-    "my-events-description": "Creates the file that my-events imports, with the incomes and expenses of the chosen range and their groups. It cannot be imported into MyMoney: use the backup for that.",
+    "my-events-description": "Creates the file that my-events imports, with the incomes, expenses and savings of the chosen range and their groups. It cannot be imported into MyMoney: use the backup for that.",
     "recurring": "Fixed movements: {{new}} new, {{existing}} already exist"
   },
   "search-messages": {
