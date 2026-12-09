@@ -65,6 +65,9 @@
     <p class="result-count" *ngIf="!searching && filteredMovements.length && !formGroup.controls.text.value">
       {{'related-movement-messages.result-count' | translate: { count: filteredMovements.length } }}
     </p>
+    <app-check-all class="check-all" *ngIf="!searching && filteredMovements.length > 1"
+      [checked]="allVisibleSelected" [indeterminate]="someVisibleSelected" (toggle)="toggleAllVisible()">
+    </app-check-all>
     <ng-container *ngIf="movements.length; else emptyMovement">
       <!-- Options are hidden instead of removed so the text filter does not lose the selection -->
       <mat-selection-list formControlName="selectedMovement">

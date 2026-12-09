@@ -446,8 +446,6 @@
     "hidden": "Categories hidden",
     "empty-categories": "They have no movements to move: {{names}}. If you do not use them, hide them so they do not show up when registering. You can show them again in Category configuration.",
     "hide-empty": "Hide them",
-    "check-all": "Check all",
-    "uncheck-all": "Uncheck all",
     "restore": "Show the notice on the main screen again",
     "restored": "The notice will show again on the main screen when there is something to move",
     "delete-question": "Won't you use them anymore? You can delete your own categories that were left empty. System ones can only be hidden.",
@@ -725,5 +723,10 @@
     "order": "Order",
     "name": "Category",
     "actions": "Actions"
+  },
+  "check-all": {
+    "check": "Check all",
+    "uncheck": "Uncheck all",
+    "count": "{{count}} checked"
   }
 }

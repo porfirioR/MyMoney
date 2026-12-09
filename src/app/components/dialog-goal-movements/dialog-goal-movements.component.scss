@@ -147,6 +147,12 @@ form {
   color: var(--text-secondary);
 }
 
+// Over the list, aligned with the checkboxes on the right
+.check-all {
+  padding: 0.25rem 4px;
+  border-bottom: 1px solid var(--divider);
+}
+
 .is-hidden {
   display: none !important;
 }

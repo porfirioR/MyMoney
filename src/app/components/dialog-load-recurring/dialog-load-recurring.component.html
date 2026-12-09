@@ -2,6 +2,9 @@
 <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 <mat-dialog-content>
   <p class="intro">{{'recurring-messages.load-intro' | translate}}</p>
+  <app-check-all class="check-all" *ngIf="rows.length > 1"
+    [checked]="allSelected" [indeterminate]="someSelected" [disabled]="loading" (toggle)="toggleAll()">
+  </app-check-all>
   <article class="row" *ngFor="let row of rows" [class.unselected]="!row.selected">
     <mat-checkbox color="primary" [(ngModel)]="row.selected" [disabled]="loading" [attr.aria-label]="row.recurring.memorandum"></mat-checkbox>
     <span customColor class="category-avatar"

@@ -209,6 +209,21 @@ export class DialogGoalMovementsComponent implements OnInit {
     return read$.pipe(tap((movements) => this.allDatesCache = { key, movements }))
   }
 
+  // "All" are the ones the search and filters show; the hidden ones keep their state
+  protected get allVisibleSelected(): boolean {
+    return this.filteredMovements.length > 0 && this.filteredMovements.every(x => this.selected.has(x.id!))
+  }
+
+  protected get someVisibleSelected(): boolean {
+    return !this.allVisibleSelected && this.filteredMovements.some(x => this.selected.has(x.id!))
+  }
+
+  protected toggleAllVisible = (): void => {
+    const select = !this.allVisibleSelected
+    this.filteredMovements.forEach(x => select ? this.selected.set(x.id!, x) : this.selected.delete(x.id!))
+    this.formGroup.controls.selectedMovement.setValue(this.movements.filter(x => this.selected.has(x.id!)).map(x => x.id!), { emitEvent: false })
+  }
+
   protected save = (): void => {
     if (this.selected.size === 0) { return }
     this.dialogRef.close([...this.selected.values()])

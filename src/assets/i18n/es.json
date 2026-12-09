@@ -456,8 +456,6 @@
     "hidden": "Categorías ocultas",
     "empty-categories": "No tienen movimientos para pasar: {{names}}. Si no las usás, ocultalas para que no aparezcan al registrar. Las podés volver a mostrar en Configuración de categorías.",
     "hide-empty": "Ocultarlas",
-    "check-all": "Marcar todos",
-    "uncheck-all": "Desmarcar todos",
     "restore": "Volver a mostrar el aviso en el inicio",
     "restored": "El aviso va a volver a aparecer en el inicio cuando haya algo para pasar",
     "delete-question": "¿Ya no las vas a usar? Podés borrar tus categorías propias que quedaron vacías. Las del sistema solo se pueden ocultar.",
@@ -735,5 +733,10 @@
     "order": "Orden",
     "name": "Categoría",
     "actions": "Acciones"
+  },
+  "check-all": {
+    "check": "Marcar todos",
+    "uncheck": "Desmarcar todos",
+    "count": "{{count}} marcados"
   }
 }
