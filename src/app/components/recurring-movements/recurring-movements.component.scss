@@ -43,6 +43,7 @@
 
 .detail {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
   font-size: 12px;
@@ -64,4 +65,24 @@
 
 .menu-delete {
   color: var(--danger);
+}
+
+// "Gasto · Alquiler": the color of the type, like the type buttons of the forms
+.type-tag {
+  padding: 0 0.45rem;
+  border-radius: 0.6rem;
+  line-height: 1.3rem;
+  white-space: nowrap;
+  color: var(--danger);
+  background: var(--danger-bg);
+
+  &[data-type="Income"] {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  &[data-type="Saving"] {
+    color: var(--saving);
+    background: var(--saving-bg);
+  }
 }

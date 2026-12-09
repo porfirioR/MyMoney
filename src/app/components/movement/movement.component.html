@@ -28,7 +28,7 @@
       <span [id]="'memorandum-' + i">{{(movement.memorandum || movement.categoryName || '') | translate}}</span>
       <span class="saving-direction" [attr.data-direction]="movement.direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
     </article>
-    <article [id]="'amount-' + i" [class.saving-amount]="!!movement.direction">
+    <article [id]="'amount-' + i" [class.saving-amount]="!!movement.direction" [attr.data-direction]="movement.direction">
       {{getSignedAmount(movement) | number:'' : numberType}}
     </article>
   </span>

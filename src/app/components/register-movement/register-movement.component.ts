@@ -63,6 +63,9 @@ export class RegisterMovementComponent implements OnInit {
   // Groups offered for the current type: saving groups for savings, the others for incomes and expenses
   protected relatedMovements: RelatedMovementModel[] = []
   private groupsShownInMovement: RelatedMovementModel[] = []
+  // Editing: the goals that already have the movement. They are always offered (and checked), even hidden,
+  // finished or of another type, so saving does not take the movement out of them
+  private groupsOfMovement: RelatedMovementModel[] = []
   // Opened as a dialog (e.g. from the annual report) it closes itself instead of navigating back
   protected isDialog = false
   private categoryList!: CategoryModel[]
@@ -101,7 +104,14 @@ export class RegisterMovementComponent implements OnInit {
     this.categoryList = this.userService.getActiveCategories()
     const movementId: string | undefined = this.dialogData?.movement.id ?? this.activatedRoute.snapshot.params['id']
     try {
-      this.groupsShownInMovement = await firstValueFrom(this.relateMovementService.getRelatedMovementsShowingInMovements().pipe(take(1)))
+      if (movementId) {
+        // Every goal in one reading: the ones shown in Movements and the ones that already have this movement
+        const groups = await firstValueFrom(this.relateMovementService.getAll().pipe(take(1)))
+        this.groupsShownInMovement = groups.filter(x => x.showInUpsertMovement && !x.finishedAt)
+        this.groupsOfMovement = groups.filter(x => x.related?.some(y => y.id === movementId))
+      } else {
+        this.groupsShownInMovement = await firstValueFrom(this.relateMovementService.getRelatedMovementsShowingInMovements().pipe(take(1)))
+      }
       if (movementId) {
         // After a reload the movement is not in the list of the main screen, so it is read from the server
         this.updateMovement = this.dialogData?.movement ?? this.movementService.getMovementById(movementId) ?? await this.movementService.getMovementByIdFromServer(movementId)
@@ -358,9 +368,12 @@ export class RegisterMovementComponent implements OnInit {
   }
 
   // Each goal only where it is shown: savings, expenses, incomes or both (see HelperService.getRelatedMovementTypes)
-  private getGroupsForType = (type: CategoryType | string): RelatedMovementModel[] =>
-    this.groupsShownInMovement.filter(x => HelperService.getRelatedMovementTypes(HelperService.getRelatedProgressType(x))
+  // The ones that already have the movement go first and are always there
+  private getGroupsForType = (type: CategoryType | string): RelatedMovementModel[] => {
+    const forType = this.groupsShownInMovement.filter(x => HelperService.getRelatedMovementTypes(HelperService.getRelatedProgressType(x))
       .some(y => y.toLowerCase() === String(type).toLowerCase()))
+    return [...this.groupsOfMovement, ...forType.filter(x => !this.groupsOfMovement.some(y => y.id === x.id))]
+  }
 
   private setDate = (date: Date): void => {
     const dateCopy = new Date(date.getTime())

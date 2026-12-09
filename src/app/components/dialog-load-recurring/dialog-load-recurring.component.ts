@@ -46,6 +46,20 @@ export class DialogLoadRecurringComponent {
     return this.rows.filter(x => x.selected && Number(x.amount) > 0).length
   }
 
+  protected get allSelected(): boolean {
+    return this.rows.length > 0 && this.rows.every(x => x.selected)
+  }
+
+  protected get someSelected(): boolean {
+    return !this.allSelected && this.rows.some(x => x.selected)
+  }
+
+  // Marcar todos / Desmarcar todos, like the other lists with checkboxes
+  protected toggleAll = (): void => {
+    const select = !this.allSelected
+    this.rows.forEach(x => x.selected = select)
+  }
+
   protected getCategory = (recurring: RecurringMovementModel): CategoryModel | undefined =>
     this.categories.find(x => x.id === recurring.categoryId)
 

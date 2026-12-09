@@ -172,7 +172,6 @@
   "Repair": "Reparar",
   "Gas": "Combustible",
   "Annual Report": "Reporte anual",
-  "General Balance": "Balance general",
   "Expense details": "Detalles de gastos",
   "Income details": "Detalles de ingresos",
   "Chart separated by months": "Gráfico separado por meses",
@@ -317,7 +316,8 @@
     "over-one-short": "1 pasó el límite",
     "over-many-short": "{{count}} pasaron el límite",
     "near-one-short": "1 cerca del límite",
-    "near-many-short": "{{count}} cerca del límite"
+    "near-many-short": "{{count}} cerca del límite",
+    "limit": "Límite: {{budget}} por mes"
   },
   "update-messages": {
     "available": "Hay una nueva versión disponible",
@@ -456,8 +456,6 @@
     "hidden": "Categorías ocultas",
     "empty-categories": "No tienen movimientos para pasar: {{names}}. Si no las usás, ocultalas para que no aparezcan al registrar. Las podés volver a mostrar en Configuración de categorías.",
     "hide-empty": "Ocultarlas",
-    "check-all": "Marcar todos",
-    "uncheck-all": "Desmarcar todos",
     "restore": "Volver a mostrar el aviso en el inicio",
     "restored": "El aviso va a volver a aparecer en el inicio cuando haya algo para pasar",
     "delete-question": "¿Ya no las vas a usar? Podés borrar tus categorías propias que quedaron vacías. Las del sistema solo se pueden ocultar.",
@@ -550,7 +548,7 @@
     "updated": "El movimiento fijo fue actualizado",
     "repeats": "Se repite cada mes",
     "repeats-hint": "Todos los meses te vamos a recordar cargarlo el día {{day}} (si el mes no tiene ese día, el último día del mes). Lo podés cambiar en Movimientos fijos.",
-    "is-recurring": "Es un movimiento fijo: para cambiar el monto de los próximos meses, entrá a Movimientos fijos.",
+    "is-recurring": "Es un movimiento fijo: para cambiar el tipo, la categoría, el monto o las metas de los próximos meses, entrá a Movimientos fijos.",
     "pending-one": "Tenés 1 movimiento fijo para cargar este mes",
     "pending-many": "Tenés {{count}} movimientos fijos para cargar este mes",
     "pending-one-short": "1 fijo para cargar",
@@ -564,7 +562,11 @@
     "rule-past": "Si falta cargar un mes anterior, también te avisa (como máximo desde el mes anterior a cuando lo marcaste).",
     "rule-loaded": "El cambio vale desde ahora: lo que ya cargaste queda igual.",
     "skip-title": "No cargarlo este mes: deja de avisarte hasta el mes que viene. Se deshace en Movimientos fijos.",
-    "detail-label": "Movimiento fijo:"
+    "detail-label": "Movimiento fijo:",
+    "category": "Categoría",
+    "category-required": "Elegí una categoría",
+    "goals-hint": "Cada vez que lo cargues, se suma a estas metas.",
+    "category-hint": "Están todas: si elegís una de otro tipo, el tipo cambia solo."
   },
   "about-messages": {
     "description": "MyMoney es una app para registrar tus ingresos, gastos y ahorros, organizarlos por categoría y ver en qué se va tu plata con reportes mensuales y anuales, presupuestos, movimientos fijos y metas y seguimientos.",
@@ -622,7 +624,8 @@
     "income": "Cobraste: {{amount}}",
     "expense": "Gastaste: {{amount}}",
     "left": "Te quedó: {{amount}}",
-    "short": "Te faltó: {{amount}}"
+    "short": "Te faltó: {{amount}}",
+    "open": "Tocá la barra para ver ese mes"
   },
   "related-purpose": {
     "saving": {
@@ -735,5 +738,18 @@
     "order": "Orden",
     "name": "Categoría",
     "actions": "Acciones"
+  },
+  "check-all": {
+    "check": "Marcar todos",
+    "uncheck": "Desmarcar todos",
+    "count": "{{count}} marcados"
+  },
+  "doughnut-chart": {
+    "others": "Otras",
+    "others-count": "Otras {{count}} categorías",
+    "hint": "Tocá cada color para ver cuánto es",
+    "income": "cobrado",
+    "expense": "gastado",
+    "saving": "depositado"
   }
 }

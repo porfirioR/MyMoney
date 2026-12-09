@@ -65,6 +65,9 @@
     <p class="result-count" *ngIf="!searching && filteredMovements.length && !formGroup.controls.text.value">
       {{'related-movement-messages.result-count' | translate: { count: filteredMovements.length } }}
     </p>
+    <app-check-all class="check-all" *ngIf="!searching && filteredMovements.length > 1"
+      [checked]="allVisibleSelected" [indeterminate]="someVisibleSelected" (toggle)="toggleAllVisible()">
+    </app-check-all>
     <ng-container *ngIf="movements.length; else emptyMovement">
       <!-- Options are hidden instead of removed so the text filter does not lose the selection -->
       <mat-selection-list formControlName="selectedMovement">
@@ -85,7 +88,7 @@
                 <span class="saving-direction" [attr.data-direction]="movement.direction" *ngIf="movement.direction">{{('saving-direction.' + movement.direction) | translate}}</span>
               </span>
             </span>
-            <span class="option-amount" [class.income]="!isExpense(movement) && !isSaving(movement)" [class.saving-amount]="isSaving(movement)">
+            <span class="option-amount" [class.income]="!isExpense(movement) && !isSaving(movement)" [class.saving-amount]="isSaving(movement)" [attr.data-direction]="movement.direction">
               {{getSignedAmount(movement) | number:'':numberType}}
             </span>
           </span>

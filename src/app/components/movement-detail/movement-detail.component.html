@@ -41,7 +41,7 @@
         </p>
         <p id="amount">
           <label translate>Amount:</label>
-          <span [class.saving-amount]="!!movement.direction">{{getSignedAmount(movement) | number:'' : numberType}}</span>
+          <span [class.saving-amount]="!!movement.direction" [attr.data-direction]="movement.direction">{{getSignedAmount(movement) | number:'' : numberType}}</span>
         </p>
         <!-- Plain text like the other lines: its amount and day are changed in Fixed movements -->
         <p id="recurring" *ngIf="recurring">

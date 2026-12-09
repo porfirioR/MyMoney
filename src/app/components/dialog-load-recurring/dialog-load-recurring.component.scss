@@ -6,6 +6,12 @@
 
 // Checkbox, icon, the name (with its date, type and "Not this month" under it) and the amount.
 // The name takes the space left, so a long name wraps instead of pushing the amount out
+// Aligned with the checkboxes of the rows
+.check-all {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--divider);
+}
+
 .row {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) minmax(5.5rem, 7.5rem);

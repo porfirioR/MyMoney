@@ -110,10 +110,10 @@
 
             <section class="plan" *ngIf="row.selected">
               <p class="count">
-                <ng-container *ngIf="row.movements !== undefined; else counting">
+                <ng-container *ngIf="row.movements !== undefined; else loadingMovements">
                   {{(row.count === 0 ? 'move-to-saving.no-movements' : 'move-to-saving.checked-of') | translate: { checked: row.checked.size, count: row.count } }}
                 </ng-container>
-                <ng-template #counting>{{'move-to-saving.counting' | translate}}</ng-template>
+                <ng-template #loadingMovements>{{'move-to-saving.counting' | translate}}</ng-template>
               </p>
               <mat-form-field class="w-100">
                 <mat-label>{{'move-to-saving.target' | translate}}</mat-label>
@@ -155,10 +155,9 @@
                   label="search-messages.description-amount-label"
                   [count]="visibleMovements(row).length" [numberType]="numberType">
                 </app-search-box>
-                <mat-checkbox class="check-all" color="primary" [checked]="allChecked(row)" [indeterminate]="someChecked(row)"
-                  [disabled]="moving || visibleMovements(row).length === 0" (change)="toggleAll(row)">
-                  {{(allChecked(row) ? 'move-to-saving.uncheck-all' : 'move-to-saving.check-all') | translate}}
-                </mat-checkbox>
+                <app-check-all class="check-all" [checked]="allChecked(row)" [indeterminate]="someChecked(row)"
+                  [disabled]="moving || visibleMovements(row).length === 0" (toggle)="toggleAll(row)">
+                </app-check-all>
                 <article class="movement-line" *ngFor="let movement of visibleMovements(row); trackBy: trackById" [class.unchecked]="!row.checked.has(movement.id!)">
                   <mat-checkbox color="primary" [checked]="row.checked.has(movement.id!)" [disabled]="moving"
                     (change)="toggleMovement(row, movement)" [attr.aria-label]="movement.memorandum"></mat-checkbox>

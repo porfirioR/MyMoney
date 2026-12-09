@@ -12,6 +12,8 @@ export class GroupMovementCategoryModel {
   public closingBalance?: number
   // Only in the annual report: the movements of the category split by month
   public months?: GroupMovementMonthModel[]
+  // Color of the category in the charts (its own, or one of the palette when it has the default one)
+  public chartColor?: string
 
   constructor(
     public categoryName: string,

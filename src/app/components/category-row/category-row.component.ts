@@ -25,6 +25,7 @@ export class CategoryRowComponent implements OnInit {
   private ownerSystem = ResourceType.ownerSystem
   protected isOwnCategory = false
   protected saving = false
+  protected numberType = 'en'
 
   constructor(
     private readonly dialog: MatDialog,
@@ -37,6 +38,7 @@ export class CategoryRowComponent implements OnInit {
 
   ngOnInit(): void {
     this.isOwnCategory = this.category.owner !== this.ownerSystem
+    this.numberType = this.user.item?.userConfiguration.number ?? this.numberType
   }
 
   // Categories without a position keep an internal order that is not meaningful to the user
