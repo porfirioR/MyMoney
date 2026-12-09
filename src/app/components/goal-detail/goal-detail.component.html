@@ -146,6 +146,7 @@
           <span class="movement-amount"
             [class.income]="!isExpense(movement) && !isSaving(movement)"
             [class.saving-amount]="isSaving(movement)"
+            [attr.data-direction]="movement.direction"
           >
             {{getSignedAmount(movement) | number:'':numberType}}
           </span>

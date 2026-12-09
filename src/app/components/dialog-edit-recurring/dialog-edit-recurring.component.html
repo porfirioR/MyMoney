@@ -2,6 +2,44 @@
 <mat-progress-bar mode="indeterminate" *ngIf="saving"></mat-progress-bar>
 <form [formGroup]="formGroup" (ngSubmit)="save()">
   <mat-dialog-content>
+    <!-- A fixed movement saved with the wrong type is loaded wrong every month: it can be fixed here -->
+    <mat-button-toggle-group class="type-toggle" formControlName="type" [attr.aria-label]="'Type:' | translate">
+      <mat-button-toggle class="expense" [value]="categoryType.expense">{{categoryType.expense | translate}}</mat-button-toggle>
+      <mat-button-toggle class="income" [value]="categoryType.income">{{categoryType.income | translate}}</mat-button-toggle>
+      <mat-button-toggle class="saving" [value]="categoryType.saving">{{categoryType.saving | translate}}</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field appearance="fill" class="w-100">
+      <mat-label>{{'recurring-messages.category' | translate}}</mat-label>
+      <mat-select formControlName="categoryId" id="recurring-category">
+        <mat-select-trigger>
+          <span class="category-option" *ngIf="selectedCategory as category">
+            <span customColor class="category-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">
+              <i class="material-icons-outlined notranslate">{{category.icon}}</i>
+            </span>
+            {{category.name | translate}}
+          </span>
+        </mat-select-trigger>
+        <mat-optgroup *ngFor="let group of categoryGroups" [label]="group.type | translate" [attr.data-type]="group.type">
+          <mat-option *ngFor="let category of group.categories" [value]="category.id">
+            <span class="category-option">
+              <span customColor class="category-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">
+                <i class="material-icons-outlined notranslate">{{category.icon}}</i>
+              </span>
+              {{category.name | translate}}
+            </span>
+          </mat-option>
+        </mat-optgroup>
+      </mat-select>
+      <mat-hint>{{'recurring-messages.category-hint' | translate}}</mat-hint>
+      <mat-error>{{'recurring-messages.category-required' | translate}}</mat-error>
+    </mat-form-field>
+    <section class="direction" *ngIf="isSaving">
+      <span class="direction-label">{{'saving-messages.direction-label' | translate}}</span>
+      <mat-button-toggle-group formControlName="direction" [attr.aria-label]="'saving-messages.direction-label' | translate">
+        <mat-button-toggle [value]="savingDirection.Deposit">{{'saving-direction.deposit' | translate}}</mat-button-toggle>
+        <mat-button-toggle [value]="savingDirection.Withdrawal">{{'saving-direction.withdrawal' | translate}}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </section>
     <mat-form-field appearance="fill" class="w-100">
       <mat-label translate>Memorandum</mat-label>
       <input matInput type="text" formControlName="memorandum" autocomplete="off" id="recurring-memorandum">
@@ -19,6 +57,14 @@
         <mat-option *ngFor="let day of days" [value]="day">{{day}}</mat-option>
       </mat-select>
       <mat-hint>{{'recurring-messages.day-hint' | translate}}</mat-hint>
+    </mat-form-field>
+    <!-- Each movement loaded from now on joins these goals -->
+    <mat-form-field appearance="fill" class="w-100 goals" *ngIf="goals.length > 0">
+      <mat-label translate>Related Movements</mat-label>
+      <mat-select formControlName="relatedIds" multiple id="recurring-goals">
+        <mat-option *ngFor="let goal of goals" [value]="goal.id">{{goal.name | translate}}</mat-option>
+      </mat-select>
+      <mat-hint>{{'recurring-messages.goals-hint' | translate}}</mat-hint>
     </mat-form-field>
     <!-- When it is reminded, in three short lines instead of a paragraph -->
     <ul class="rules">

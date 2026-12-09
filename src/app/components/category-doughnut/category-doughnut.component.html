@@ -1,0 +1,9 @@
+<div class="doughnut" *ngIf="total > 0">
+  <canvas baseChart [type]="'doughnut'" [data]="data" [options]="options" [legend]="false"></canvas>
+  <!-- The total, in the hole of the doughnut -->
+  <div class="center">
+    <strong>{{totalText}}</strong>
+    <span *ngIf="caption">{{caption | translate}}</span>
+  </div>
+</div>
+<p class="hint" *ngIf="total > 0">{{'doughnut-chart.hint' | translate}}</p>

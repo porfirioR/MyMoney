@@ -24,6 +24,8 @@
               <span class="detail">
                 <!-- "El día 25 de cada mes", with the day in bold -->
                 <span [innerHTML]="'recurring-messages.every-month' | translate: { day: '<strong>' + item.day + '</strong>' }"></span>
+                <!-- Type and category in sight: a fixed movement with the wrong type is loaded wrong every month -->
+                <span class="type-tag" [attr.data-type]="item.type">{{item.type | translate}} · {{(getCategory(item)?.name ?? '') | translate}}</span>
                 <span class="paused-chip" *ngIf="!item.active">{{'recurring-messages.paused-label' | translate}}</span>
                 <span class="paused-chip" *ngIf="item.active && isSkipped(item)">{{'recurring-messages.skipped-label' | translate}}</span>
               </span>

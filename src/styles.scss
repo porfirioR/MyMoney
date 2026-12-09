@@ -239,6 +239,15 @@ body {
 // Amount of a saving movement (deposit, withdrawal or yield): a color of its own
 .saving-amount {
   color: var(--saving);
+
+  // Same color as the tag of each kind: a withdrawal is not read as a deposit by its color
+  &[data-direction='withdrawal'] {
+    color: var(--caution);
+  }
+
+  &[data-direction='yield'] {
+    color: var(--success);
+  }
 }
 
 // Small label with what happened in a saving movement (Deposit / Withdrawal / Yield)

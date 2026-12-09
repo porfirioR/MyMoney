@@ -1,12 +1,9 @@
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BaseChartDirective } from 'ng2-charts';
+import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
-import { catchError, combineLatest, Observable, of, skip, take, tap } from 'rxjs';
+import { catchError, combineLatest, Observable, of, take, tap } from 'rxjs';
 import { NumberType } from '../../enums/number-type.enum';
 import { CategoryType } from '../../enums/category-type.enum';
 import { LanguageType } from '../../enums/language-type.enum';
@@ -23,12 +20,12 @@ import { BudgetStatusModel } from '../../models/budget-status.model';
 import { SavingTotalsModel } from '../../models/saving-totals.model';
 import { NavigationService } from '../../services/navigation.service';
 import { NotificationService } from '../../services/notification.service';
-import { ThemeService } from '../../services/theme.service';
 import { RelatedMovementService } from '../../services/related-movement.service';
 import { RegisterMovementComponent } from '../register-movement/register-movement.component';
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component';
 import { SearchHelper } from '../../services/search.helper';
 import { ComparisonHelper, ComparisonModel } from '../../services/comparison.helper';
+import { ChartHelper } from '../../services/chart.helper';
 
 @Component({
   selector: 'app-report-month',
@@ -36,21 +33,6 @@ import { ComparisonHelper, ComparisonModel } from '../../services/comparison.hel
   styleUrls: ['./report-month.component.scss']
 })
 export class ReportMonthComponent implements OnInit {
-  protected chartData: ChartConfiguration<'doughnut'>['data'] = {
-    labels: [],
-    datasets: [
-      {
-        data: [],
-        label: ''
-      }
-    ]
-  }
-  protected doughnutChartLabels: string[] = []
-  protected chartOptions: ChartOptions = {
-    responsive: true,
-  }
-  protected chartLegend = true;
-  protected chartType: ChartType = 'doughnut'
   protected loading: boolean = false
   // Reload after editing or deleting: the report stays on screen so the open panels are kept
   protected refreshing: boolean = false
@@ -94,21 +76,13 @@ export class ReportMonthComponent implements OnInit {
     private translate: TranslateService,
     private readonly navigationService: NavigationService,
     private readonly notificationService: NotificationService,
-    private readonly themeService: ThemeService,
     private readonly relatedMovementService: RelatedMovementService
-  ) {
-    // Chart colors come from Chart.defaults, so the chart on screen is redrawn when the theme changes
-    this.themeService.isDark$.pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.charts?.forEach(x => x.chart?.update()))
-  }
-
-  @ViewChildren(BaseChartDirective) private charts?: QueryList<BaseChartDirective>
+  ) { }
   
   ngOnInit(): void {
     const config = this.userService.item!.userConfiguration
     this.language = config.language
     this.numberType = config.number
-    // Chart labels and ticks use the same number format as the rest of the screen
-    this.chartOptions = { responsive: true, locale: config.number }
     combineLatest([this.activatedRoute.params, this.activatedRoute.queryParams])
     .subscribe({
       next: ([params, queryParams]) => {
@@ -143,17 +117,9 @@ export class ReportMonthComponent implements OnInit {
         movements.sort((a, b) => a.categoryId.localeCompare(b.categoryId))
         this.groupMovementCategoryModel = this.groupByCategoryName(movements)
         this.savingTotals = HelperService.getSavingTotals(movements)
-        // A doughnut cannot show negative values: for savings it shows only the deposits
-        const chartGroups = this.isSaving ? this.groupMovementCategoryModel.filter(x => (x.saving?.deposited ?? 0) > 0) : this.groupMovementCategoryModel
-        const chartAmount = (x: GroupMovementCategoryModel): number => this.isSaving ? x.saving!.deposited : x.amount
-        const amountMovements = chartGroups.reduce((a, b) => a + chartAmount(b), 0)
-        this.hasChart = chartGroups.length > 0
-        this.doughnutChartLabels = chartGroups.map(x => this.labelMovements(x, chartAmount(x), amountMovements))
-        this.chartData.labels = this.doughnutChartLabels
-        this.chartData.datasets[0].label = type!
-        this.chartData.datasets[0].data = chartGroups.map(chartAmount)
-        // New reference, so the chart already drawn is redrawn with the new values
-        this.chartData = { ...this.chartData }
+        // Each category with its own color in the chart
+        ChartHelper.setColors(this.groupMovementCategoryModel)
+        this.hasChart = this.groupMovementCategoryModel.some(x => this.chartAmount(x) > 0)
         this.prepareComparison(type!, movements, previous)
         this.applySearch()
         this.loading = false
@@ -344,8 +310,13 @@ export class ReportMonthComponent implements OnInit {
 
   protected getSignedAmount = (movement: MovementModel): number => HelperService.getSignedAmount(movement)
 
-  private labelMovements = (x: GroupMovementCategoryModel, total: number, amountMovements: number): string => {
-    return `${this.translate.instant(x.categoryName)} ${((total * 100)/amountMovements).toFixed(1)}%`
+  // A doughnut cannot show negative values: for savings it shows only the deposits
+  protected chartAmount = (x: GroupMovementCategoryModel): number => this.isSaving ? (x.saving?.deposited ?? 0) : x.amount
+
+  // Under the total of the chart: "gastos", "ingresos" or "depositado"
+  protected get chartCaption(): string {
+    const type = this.formGroup.controls.type.value
+    return type === CategoryType.income ? 'doughnut-chart.income' : type === CategoryType.saving ? 'doughnut-chart.saving' : 'doughnut-chart.expense'
   }
 
   protected openYearMonth = (): void => {

@@ -11,6 +11,11 @@
     <span class="category-name">
       {{category.name | translate}}
       <span class="mine-chip" *ngIf="isOwnCategory">{{ 'Mine' | translate }}</span>
+      <!-- The monthly budget in sight, without opening the category -->
+      <span class="budget-line" *ngIf="category.budget">
+        <mat-icon>speed</mat-icon>
+        {{'budget-messages.limit' | translate: { budget: (category.budget | number:'':numberType) } }}
+      </span>
     </span>
   </a>
   <!-- Actions on the right: show / hide (primary color while it shows, crossed out and gray while hidden) and edit -->

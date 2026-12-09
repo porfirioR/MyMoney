@@ -49,6 +49,22 @@
   min-width: 0;
 }
 
+// "Límite: 500.000 por mes", under the name
+.budget-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.1rem;
+  font-size: 12px;
+  color: var(--text-secondary);
+
+  & .mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .actions {
   display: flex;
   flex-shrink: 0;

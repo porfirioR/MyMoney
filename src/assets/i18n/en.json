@@ -173,7 +173,6 @@
   "Repair": "Repair",
   "Gas": "Gas",
   "Annual Report": "Annual Report",
-  "General Balance": "General Balance",
   "Expense details": "Expense details",
   "Income details": "Income details",
   "Chart separated by months": "Chart separated by months",
@@ -317,7 +316,8 @@
     "over-one-short": "1 over its limit",
     "over-many-short": "{{count}} over their limit",
     "near-one-short": "1 close to its limit",
-    "near-many-short": "{{count}} close to their limit"
+    "near-many-short": "{{count}} close to their limit",
+    "limit": "Limit: {{budget}} a month"
   },
   "update-messages": {
     "available": "A new version is available",
@@ -538,7 +538,7 @@
     "updated": "The fixed movement was updated",
     "repeats": "Repeats every month",
     "repeats-hint": "Every month we will remind you to load it on day {{day}} (or the last day of shorter months). You can change it in Fixed movements.",
-    "is-recurring": "It is a fixed movement: to change the amount of the next months, go to Fixed movements.",
+    "is-recurring": "It is a fixed movement: to change the type, category, amount or goals of the next months, go to Fixed movements.",
     "pending-one": "You have 1 fixed movement to load this month",
     "pending-many": "You have {{count}} fixed movements to load this month",
     "pending-one-short": "1 fixed to load",
@@ -552,7 +552,11 @@
     "rule-past": "If a previous month is still missing, it is reminded too (at most from the month before you marked it).",
     "rule-loaded": "The change applies from now on: what you already loaded stays the same.",
     "skip-title": "Do not load it this month: stops reminding you until next month. You can undo it in Fixed movements.",
-    "detail-label": "Fixed movement:"
+    "detail-label": "Fixed movement:",
+    "category": "Category",
+    "category-required": "Choose a category",
+    "goals-hint": "Each time you load it, it joins these goals.",
+    "category-hint": "All of them are here: picking one of another type changes the type."
   },
   "about-messages": {
     "description": "MyMoney is an app to record your incomes, expenses and savings, organize them by category and see where your money goes with monthly and annual reports, budgets, fixed movements and goals & tracking.",
@@ -610,7 +614,8 @@
     "income": "You earned: {{amount}}",
     "expense": "You spent: {{amount}}",
     "left": "Left over: {{amount}}",
-    "short": "Short by: {{amount}}"
+    "short": "Short by: {{amount}}",
+    "open": "Tap the bar to see that month"
   },
   "related-purpose": {
     "saving": {
@@ -728,5 +733,13 @@
     "check": "Check all",
     "uncheck": "Uncheck all",
     "count": "{{count}} checked"
+  },
+  "doughnut-chart": {
+    "others": "Others",
+    "others-count": "Other {{count}} categories",
+    "hint": "Tap each color to see how much it is",
+    "income": "earned",
+    "expense": "spent",
+    "saving": "deposited"
   }
 }

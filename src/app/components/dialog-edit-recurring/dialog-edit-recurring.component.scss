@@ -30,3 +30,61 @@
   margin-bottom: 0 !important;
   padding: 1rem 0 0 !important;
 }
+
+// Same buttons as the movement form, without its outer margin
+.type-toggle.mat-button-toggle-group {
+  margin: 0 0 1rem;
+  gap: 0.5rem;
+}
+
+// Icon and name of the category, in the list and in the closed field
+.category-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.category-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+
+  & i {
+    font-size: 18px;
+  }
+}
+
+// "¿Qué pasa?": deposit or withdrawal, only for savings
+.direction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.direction-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.goals {
+  margin-top: 0.5rem;
+}
+
+// The title of each type in the category list, with the color of the type
+::ng-deep .mat-optgroup[data-type] .mat-optgroup-label {
+  font-weight: 500;
+  color: var(--danger);
+}
+
+::ng-deep .mat-optgroup[data-type="Income"] .mat-optgroup-label {
+  color: var(--success);
+}
+
+::ng-deep .mat-optgroup[data-type="Saving"] .mat-optgroup-label {
+  color: var(--saving);
+}

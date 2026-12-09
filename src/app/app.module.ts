@@ -71,6 +71,7 @@ import { GoalsComponent } from './components/goals/goals.component';
 import { GoalDetailComponent } from './components/goal-detail/goal-detail.component';
 import { GoalSummaryComponent } from './components/goal-summary/goal-summary.component';
 import { CheckAllComponent } from './components/check-all/check-all.component';
+import { CategoryDoughnutComponent } from './components/category-doughnut/category-doughnut.component';
 import { DialogGoalMovementsComponent } from './components/dialog-goal-movements/dialog-goal-movements.component';
 import { MatLegacyChipsModule as MatChipsModule } from '@angular/material/legacy-chips';
 import { MatLegacyAutocompleteModule as MatAutocompleteModule } from '@angular/material/legacy-autocomplete';
@@ -116,6 +117,7 @@ registerLocaleData(localeEn, 'en')
     GoalDetailComponent,
     GoalSummaryComponent,
     CheckAllComponent,
+    CategoryDoughnutComponent,
     DialogGoalMovementsComponent,
     DialogCalculatorComponent,
     PageLayoutComponent,
