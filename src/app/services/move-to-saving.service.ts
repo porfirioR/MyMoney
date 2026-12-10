@@ -231,11 +231,14 @@ export class MoveToSavingService {
   }
 
   // Hiding keeps the old categories (and their colors and order); they only stop being offered
-  public hideCategories = async (categories: CategoryModel[]): Promise<void> => {
+  public hideCategories = (categories: CategoryModel[]): Promise<void> => this.setCategoriesActive(categories, false)
+
+  // Hides or shows again, keeping the color, order and budget of each one
+  public setCategoriesActive = async (categories: CategoryModel[], active: boolean): Promise<void> => {
     for (const category of categories) {
       const userCategory = this.userService.getUserCategories().find(x => x.categoryId === category.id)
       const request = new UserCategoryModel(
-        false,
+        active,
         category.id,
         this.userService.getUserEmail(),
         userCategory?.id,
@@ -250,29 +253,37 @@ export class MoveToSavingService {
         request.id = reference.id
       }
       this.userService.setUserCategory(request)
-      this.userService.setCategoryActive(category.id, false)
+      this.userService.setCategoryActive(category.id, active)
     }
   }
 
   public isOwn = (category: CategoryModel): boolean => category.owner !== ResourceType.ownerSystem
 
-  // Only own categories that were left empty: one that still has movements (a move that stopped halfway) is kept.
+  // Only own categories that were left empty: one that still has movements is kept.
+  // The count is asked to the server: right after moving, a reading of the movements may still have the old ones.
   // Returns the names of the ones that were kept
   public deleteCategories = async (categories: CategoryModel[]): Promise<string[]> => {
     const kept: string[] = []
     for (const category of categories.filter(this.isOwn)) {
-      if ((await this.getMovements(category)).length > 0) {
+      if (!(await this.deleteCategory(category))) {
         kept.push(category.name)
-        continue
       }
-      const userCategory = this.userService.getUserCategories().find(x => x.categoryId === category.id)
-      if (userCategory?.id) {
-        await deleteDoc(this.userCategoryService.getUserCategoryReferenceById(userCategory.id))
-      }
-      await this.categoryService.delete(category.id)
-      this.userService.removeCategory(category.id)
     }
     return kept
+  }
+
+  // False when it still has movements (then it is not deleted)
+  public deleteCategory = async (category: CategoryModel): Promise<boolean> => {
+    if (!this.isOwn(category) || (await this.countMovements(category)) > 0) {
+      return false
+    }
+    const userCategory = this.userService.getUserCategories().find(x => x.categoryId === category.id)
+    if (userCategory?.id) {
+      await deleteDoc(this.userCategoryService.getUserCategoryReferenceById(userCategory.id))
+    }
+    await this.categoryService.delete(category.id)
+    this.userService.removeCategory(category.id)
+    return true
   }
 
   private getMovements = (category: CategoryModel): Promise<MovementModel[]> =>

@@ -35,20 +35,45 @@
             <mat-icon>warning_amber</mat-icon>
             {{'move-to-saving.mixed-groups' | translate: { names: toNames(result.mixedGroups) } }}
           </p>
-          <p *ngIf="hasActiveOldCategories && !oldHidden && !oldDeleted">{{'move-to-saving.hide-question' | translate}}</p>
-          <p *ngIf="hasOwnOldCategories">{{'move-to-saving.delete-question' | translate}}</p>
+          <!-- Each origin category with what it has left: hide it (or show it again) or, if it is own and empty, delete it -->
+          <section class="leftovers" *ngIf="leftovers.length > 0">
+            <h3>{{'move-to-saving.leftover-title' | translate}}</h3>
+            <p class="leftover-hint">{{'move-to-saving.leftover-hint' | translate}}</p>
+            <article class="leftover" *ngFor="let item of leftovers" [class.deleted]="item.state === 'deleted'" [class.hidden]="item.state === 'hidden'">
+              <span customColor class="category-avatar" [color]="item.category.color" [backgroundColor]="item.category.backgroundColor">
+                <i class="material-icons-outlined notranslate">{{item.category.icon}}</i>
+              </span>
+              <span class="leftover-info">
+                <span class="leftover-name">
+                  {{item.category.name | translate}}
+                  <span class="mine-chip" *ngIf="item.own">{{'Mine' | translate}}</span>
+                </span>
+                <span class="leftover-status">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="item.state === 'deleted'">{{'move-to-saving.leftover-deleted' | translate}}</ng-container>
+                    <ng-container *ngSwitchCase="item.count === undefined">{{'move-to-saving.leftover-counting' | translate}}</ng-container>
+                    <ng-container *ngSwitchCase="item.count === 0">{{'move-to-saving.leftover-empty' | translate}}</ng-container>
+                    <ng-container *ngSwitchDefault>{{'move-to-saving.leftover-count' | translate: { count: item.count } }}</ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="item.state === 'hidden'"> · {{'move-to-saving.leftover-hidden' | translate}}</ng-container>
+                </span>
+              </span>
+              <span class="leftover-actions" *ngIf="item.state !== 'deleted'">
+                <button mat-icon-button type="button" class="visibility" [class.off]="item.state === 'hidden'" [disabled]="item.busy"
+                  (click)="toggleLeftover(item)" [title]="(item.state === 'hidden' ? 'show-category-button' : 'hide-category-button') | translate">
+                  <mat-icon>{{item.state === 'hidden' ? 'visibility_off' : 'visibility'}}</mat-icon>
+                </button>
+                <button mat-icon-button type="button" class="delete" *ngIf="item.own && item.count === 0" [disabled]="item.busy"
+                  (click)="deleteLeftover(item)" [title]="'move-to-saving.delete-one-button' | translate">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </span>
+            </article>
+          </section>
         </mat-card-content>
         <footer class="form-actions">
-          <button mat-stroked-button color="primary" type="button" (click)="exit()" [title]="'exit-button' | translate">
-            {{'move-to-saving.back' | translate}}
-          </button>
-          <button mat-stroked-button color="warn" type="button" *ngIf="hasOwnOldCategories"
-            [disabled]="hidingOld || deletingOld" (click)="deleteOldCategories()" [title]="'move-to-saving.delete-button' | translate">
-            {{'move-to-saving.delete-button' | translate}}
-          </button>
-          <button mat-flat-button color="primary" type="button" *ngIf="hasActiveOldCategories && !oldHidden && !oldDeleted"
-            [disabled]="hidingOld || deletingOld" (click)="hideOldCategories()" [title]="'move-to-saving.hide-button' | translate">
-            {{'move-to-saving.hide-button' | translate}}
+          <button mat-flat-button color="primary" type="button" (click)="exit()" [title]="'exit-button' | translate">
+            {{'move-to-saving.finish' | translate}}
           </button>
         </footer>
       </mat-card>

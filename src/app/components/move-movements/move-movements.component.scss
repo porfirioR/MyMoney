@@ -285,3 +285,75 @@ mat-card {
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
+
+// After moving: one row per origin category, with the same eye of the category configuration and, for own empty ones, delete
+.leftovers {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--divider);
+
+  & h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+}
+
+.leftover-hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.leftover {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // Hidden: faded, like in the category configuration; deleted: crossed out
+  &.hidden .category-avatar,
+  &.hidden .leftover-name {
+    opacity: 0.45;
+  }
+
+  &.deleted .category-avatar,
+  &.deleted .leftover-name {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+}
+
+.leftover-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.leftover-status {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.leftover-actions {
+  display: flex;
+  flex-shrink: 0;
+
+  & .visibility {
+    color: var(--primary);
+
+    &.off {
+      color: var(--text-disabled);
+    }
+  }
+
+  & .delete {
+    color: var(--warn);
+  }
+}
