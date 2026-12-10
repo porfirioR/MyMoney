@@ -41,6 +41,16 @@ interface MoveRow {
 // "Mover movimientos": one screen to move the movements of any category, one by one or all of them:
 // an expense to another expense or to a saving, an income to another income or to a saving, a saving to another saving.
 // Expense ↔ income is not offered: it would turn money in into money out
+// An origin category after moving: what it has left and what was done with it
+interface LeftoverModel {
+  category: CategoryModel
+  own: boolean
+  // Movements it still has (undefined while counting)
+  count?: number
+  state: 'shown' | 'hidden' | 'deleted'
+  busy: boolean
+}
+
 @Component({
   selector: 'app-move-movements',
   templateUrl: './move-movements.component.html',
@@ -55,10 +65,8 @@ export class MoveMovementsComponent implements OnInit {
   protected showAll = true
   protected moving = false
   protected result?: MoveToSavingResultModel
-  protected hidingOld = false
-  protected oldHidden = false
-  protected deletingOld = false
-  protected oldDeleted = false
+  // The categories the movements came from, shown in the result
+  protected leftovers: LeftoverModel[] = []
   protected directions = SavingDirection
   protected numberType = NumberType.English
   protected hidingEmpty = false
@@ -295,56 +303,60 @@ export class MoveMovementsComponent implements OnInit {
     })
   }
 
-  protected hideOldCategories = async (): Promise<void> => {
-    if (this.hidingOld) { return }
-    this.hidingOld = true
+  // After moving: each origin category with what it has left, to hide it, show it again or delete it (own and empty)
+  private loadLeftovers = async (): Promise<void> => {
+    this.leftovers = this.movedCategories.map(category => ({
+      category,
+      own: this.moveToSavingService.isOwn(category),
+      state: category.active ? 'shown' : 'hidden',
+      busy: false
+    }))
+    await Promise.all(this.leftovers.map(async item => {
+      item.count = await this.moveToSavingService.countMovements(item.category).catch(() => undefined)
+    }))
+  }
+
+  protected toggleLeftover = async (item: LeftoverModel): Promise<void> => {
+    if (item.busy) { return }
+    item.busy = true
+    const show = item.state === 'hidden'
     try {
-      await this.moveToSavingService.hideCategories(this.movedCategories.filter(x => x.active))
-      this.oldHidden = true
-      this.notificationService.message('move-to-saving.hidden')
+      await this.moveToSavingService.setCategoriesActive([item.category], show)
+      item.state = show ? 'shown' : 'hidden'
+      this.notificationService.message(show ? 'move-to-saving.shown-one' : 'move-to-saving.hidden-one', { name: this.translateService.instant(item.category.name) })
     } catch (e) {
       this.notificationService.error(e)
     } finally {
-      this.hidingOld = false
+      item.busy = false
     }
   }
 
-  protected get hasActiveOldCategories(): boolean {
-    return this.movedCategories.some(x => x.active)
-  }
-
-  // System categories are shared by every user: only own ones can be deleted
-  protected get hasOwnOldCategories(): boolean {
-    return !this.oldDeleted && this.movedCategories.some(this.moveToSavingService.isOwn)
-  }
-
-  protected deleteOldCategories = (): void => {
-    if (this.deletingOld) { return }
-    const names = this.movedCategories.filter(this.moveToSavingService.isOwn).map(x => this.translateService.instant(x.name)).join(', ')
+  // Only own categories with no movements left; the server count is asked again just before
+  protected deleteLeftover = (item: LeftoverModel): void => {
+    if (item.busy) { return }
     const dialogRef = this.dialog.open(DialogDeleteComponent, {
       width: '350px',
       data: {
         title: this.translateService.instant('move-to-saving.delete-title'),
-        message: this.translateService.instant('move-to-saving.delete-message', { names })
+        message: this.translateService.instant('move-to-saving.delete-one-message', { name: this.translateService.instant(item.category.name) })
       }
     })
     dialogRef.afterClosed().pipe(take(1)).subscribe(async (confirmed) => {
       if (!confirmed) { return }
-      this.deletingOld = true
+      item.busy = true
       try {
-        const kept = await this.moveToSavingService.deleteCategories(this.movedCategories)
-        this.oldDeleted = true
-        const ids = new Set(this.userService.getAllCategories().map(x => x.id))
-        this.rows = this.rows.filter(x => ids.has(x.category.id))
-        if (kept.length > 0) {
-          this.notificationService.message('move-to-saving.delete-kept', { names: kept.map(x => this.translateService.instant(x)).join(', ') }, 6000)
+        if (await this.moveToSavingService.deleteCategory(item.category)) {
+          item.state = 'deleted'
+          this.rows = this.rows.filter(x => x.category.id !== item.category.id)
+          this.notificationService.message('move-to-saving.deleted-one', { name: this.translateService.instant(item.category.name) })
         } else {
-          this.notificationService.message('move-to-saving.deleted')
+          item.count = await this.moveToSavingService.countMovements(item.category).catch(() => item.count)
+          this.notificationService.message('move-to-saving.delete-kept', { names: this.translateService.instant(item.category.name) }, 6000)
         }
       } catch (e) {
         this.notificationService.error(e)
       } finally {
-        this.deletingOld = false
+        item.busy = false
       }
     })
   }
@@ -405,6 +417,7 @@ export class MoveMovementsComponent implements OnInit {
       } else {
         this.partial = undefined
         this.result = result
+        this.loadLeftovers()
       }
       // Once something went to a saving, the main screen stops suggesting it
       if (savingPlans.length > 0 && !this.userService.item?.userConfiguration.moveToSavingDismissed) {
