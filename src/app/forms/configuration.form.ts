@@ -6,4 +6,8 @@ export interface ConfigurationForm {
   number: FormControl<null | string>
   language: FormControl<null | string>
   theme: FormControl<null | ThemeType>
+  carryOver: FormControl<boolean>
+  carryOverMonth: FormControl<number>
+  carryOverYear: FormControl<number>
+  carryOverInitial: FormControl<null | number>
 }

@@ -44,8 +44,19 @@
         </header>
         <!-- What the user can still spend: incomes - expenses - saved -->
         <footer class="available" id="available">
-          {{'saving-messages.available' | translate}}
+          {{(openingBalance !== undefined ? 'carry-over.month-available' : 'saving-messages.available') | translate}}
           <strong [class.negative]="available < 0">{{hideAmounts ? '••••••' : (available | number:'' : numberType)}}</strong>
+        </footer>
+        <!-- Carried balance (configuration): what was left before + the available of the month = the balance at the end -->
+        <footer class="carry-over" id="carry-over" *ngIf="openingBalance !== undefined">
+          <span class="carry-over-previous">
+            {{'carry-over.previous' | translate}}
+            <span [class.negative]="openingBalance !== null && openingBalance < 0" [class.pending]="openingBalance === null">{{hideAmounts || openingBalance === null ? '••••••' : (openingBalance | number:'' : numberType)}}</span>
+          </span>
+          <span class="carry-over-closing">
+            {{'carry-over.closing' | translate}}
+            <strong [class.negative]="openingBalance !== null && closingBalance < 0" [class.pending]="openingBalance === null">{{hideAmounts || openingBalance === null ? '••••••' : (closingBalance | number:'' : numberType)}}</strong>
+          </span>
         </footer>
       </mat-card>
       <!-- Shown once: savings registered as expenses or incomes can be moved to the saving type -->

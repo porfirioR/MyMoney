@@ -9,3 +9,27 @@
 .mat-hint { 
   padding-bottom: 1rem;
 }
+
+// Carried balance: the option with its explanation, and its month and initial balance only while it is on
+.carry-over {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--divider);
+}
+
+.carry-over-hint {
+  margin: 0.25rem 0 1rem;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.carry-over-start {
+  display: flex;
+  gap: 1rem;
+
+  & .mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}

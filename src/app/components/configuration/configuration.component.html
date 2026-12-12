@@ -40,6 +40,35 @@
               </mat-option>
             </mat-select>
           </mat-form-field>
+          <!-- What is left each month goes on to the next one: off by default -->
+          <section class="carry-over">
+            <mat-checkbox color="primary" formControlName="carryOver" id="carry-over">
+              {{'carry-over.option' | translate}}
+            </mat-checkbox>
+            <p class="carry-over-hint">{{'carry-over.option-hint' | translate}}</p>
+            <ng-container *ngIf="formGroup.controls.carryOver.value">
+              <div class="carry-over-start">
+                <mat-form-field>
+                  <mat-label>{{'carry-over.start-month' | translate}}</mat-label>
+                  <mat-select formControlName="carryOverMonth" id="carry-over-month">
+                    <mat-option [value]="i" *ngFor="let month of months; let i = index">{{month | translate}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>{{'carry-over.start-year' | translate}}</mat-label>
+                  <mat-select formControlName="carryOverYear" id="carry-over-year">
+                    <mat-option [value]="year" *ngFor="let year of years">{{year}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <mat-form-field class="w-100">
+                <mat-label>{{'carry-over.initial' | translate}}</mat-label>
+                <input matInput type="text" inputmode="numeric" formControlName="carryOverInitial" id="carry-over-initial"
+                  [mask]="mask" [thousandSeparator]="thousandSeparator" [allowNegativeNumbers]="true" autocomplete="off">
+                <mat-hint align="start">{{'carry-over.initial-hint' | translate}}</mat-hint>
+              </mat-form-field>
+            </ng-container>
+          </section>
         </mat-card-content>
         <mat-card-footer class="form-actions">
           <button mat-stroked-button color="primary" type="button" (click)="exit()" [title]="'cancel-button' | translate">

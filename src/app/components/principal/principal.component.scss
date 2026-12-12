@@ -123,6 +123,48 @@ label ~ p {
   }
 }
 
+// Carried balance, under the available: what was left before (small) and the balance at the end of the month
+.carry-over {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+
+  & > span {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  & span span, & strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & strong {
+    font-size: 18px;
+    color: var(--text-primary);
+  }
+
+  & .negative {
+    color: var(--danger);
+  }
+
+  // While it is being read
+  & .pending {
+    opacity: 0.4;
+    animation: carry-over-pending 1.2s ease-in-out infinite alternate;
+  }
+}
+
+.carry-over-previous {
+  font-size: 13px;
+}
+
+@keyframes carry-over-pending {
+  to { opacity: 0.15; }
+}
+
 // The totals open their report, so they look clickable
 #incomes, #expenses, #saved {
   cursor: pointer;

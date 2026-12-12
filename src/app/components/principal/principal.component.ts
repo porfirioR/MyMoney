@@ -17,6 +17,7 @@ import { SelectYearMonthComponent } from '../select-year-mount/select-year-month
 import { DialogLoadRecurringComponent, DialogLoadRecurringData } from '../dialog-load-recurring/dialog-load-recurring.component';
 import { RecurringMovementModel } from '../../models/recurring-movement.model';
 import { RecurringMovementService } from '../../services/recurring-movement.service';
+import { CarryOverService } from '../../services/carry-over.service';
 import { CategoryType } from '../../enums/category-type.enum';
 import { NumberType } from '../../enums/number-type.enum';
 import { APP_NAME } from '../../constants/app.constants';
@@ -34,6 +35,10 @@ export class PrincipalComponent implements OnInit {
   // Third column (saved) and the line below (available = incomes - expenses - saved)
   protected savingTotals = new SavingTotalsModel()
   protected available: number = 0
+  // Carried balance (option of the configuration): what was left before this month. undefined while it is off,
+  // the month is before its start or it could not be read (without internet); null while it is being read
+  protected openingBalance?: number | null
+  private openingBalanceKey = ''
   protected yearMonth!: YearMonthModel
   protected movements: MovementModel[] = []
   protected loading = true
@@ -63,7 +68,8 @@ export class PrincipalComponent implements OnInit {
     private readonly notificationService: NotificationService,
     private readonly moveToSavingService: MoveToSavingService,
     private readonly translate: TranslateService,
-    private readonly recurringMovementService: RecurringMovementService
+    private readonly recurringMovementService: RecurringMovementService,
+    private readonly carryOverService: CarryOverService
   ) {
     this.yearMonth = this.userService.getSelectedYearMonth()
     this.hideAmounts = HelperService.readHideAmounts()
@@ -102,6 +108,11 @@ export class PrincipalComponent implements OnInit {
         this.loadMovements()
       }
     })
+  }
+
+  // The balance at the end of the month: what was left before plus what is left this month
+  protected get closingBalance(): number {
+    return (this.openingBalance ?? 0) + this.available
   }
 
   // Both notices share one line, so each one uses its short text
@@ -211,6 +222,28 @@ export class PrincipalComponent implements OnInit {
     this.applySearch()
     this.loading = false
     this.loadPendingRecurring()
+    this.loadOpeningBalance()
+  }
+
+  // Read after the movements, so the screen does not wait for it; without it the month still shows its available
+  private loadOpeningBalance = async (): Promise<void> => {
+    const { year, month } = this.yearMonth
+    const start = this.carryOverService.getStart()
+    const shown = !!start && new Date(year, month, 1).getTime() >= start.time
+    // Reloads of the same month keep the value on screen while reading; another month shows it as pending
+    const key = year + '-' + month
+    this.openingBalance = shown && this.openingBalanceKey === key ? (this.openingBalance ?? null) : (shown ? null : undefined)
+    this.openingBalanceKey = key
+    if (!shown) { return }
+    try {
+      const balance = await this.carryOverService.getOpeningBalance(year, month)
+      // The month may have changed while reading
+      if (this.yearMonth.year !== year || this.yearMonth.month !== month) { return }
+      this.openingBalance = balance
+    } catch (e) {
+      console.error(e)
+      this.openingBalance = undefined
+    }
   }
 
   // Days without results are hidden; the totals of each day are those of its results.
