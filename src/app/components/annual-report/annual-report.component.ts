@@ -25,6 +25,7 @@ import { RegisterMovementComponent } from '../register-movement/register-movemen
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component';
 import { HelperService } from '../../services/helper.service';
 import { SavingTotalsModel } from '../../models/saving-totals.model';
+import { CarryOverService } from '../../services/carry-over.service';
 import { SearchHelper } from '../../services/search.helper';
 import { ComparisonHelper, ComparisonModel } from '../../services/comparison.helper';
 import { ChartHelper } from '../../services/chart.helper';
@@ -53,8 +54,8 @@ export class AnnualReportComponent implements OnInit {
     labels: Object.keys(MonthType).filter((v) => isNaN(Number(v))).map(x => this.translateService.instant(x)),
     datasets: [{ data: [], label: '' }]
   }
-  // Incomes and expenses of each month, for the tooltip of its bar
-  private monthTotals: { income: number, expense: number }[] = []
+  // Incomes, expenses and saved money (deposits - withdrawals) of each month, for the tooltip of its bar
+  private monthTotals: { income: number, expense: number, saved: number }[] = []
   private chartLocale: string = NumberType.English
   protected monthsChart = new ChartModel('bar', [], {
     responsive: true,
@@ -86,17 +87,22 @@ export class AnnualReportComponent implements OnInit {
       tooltip: {
         displayColors: false,
         callbacks: {
-          // "Cobraste 22.200.000", "Gastaste 17.000.000", "Te quedaron 5.200.000"
+          // "Cobraste 22.200.000", "Gastaste 17.000.000", "Ahorraste 1.000.000", "Te quedó 4.200.000"
           label: (item) => {
             const totals = this.monthTotals[item.dataIndex]
             if (!totals) { return '' }
             const format = (amount: number) => new Intl.NumberFormat(this.chartLocale).format(Math.abs(amount))
-            const left = totals.income - totals.expense
-            return [
+            const left = this.getMonthLeft(totals)
+            const lines = [
               this.translateService.instant('months-chart.income', { amount: format(totals.income) }),
-              this.translateService.instant('months-chart.expense', { amount: format(totals.expense) }),
-              this.translateService.instant(left >= 0 ? 'months-chart.left' : 'months-chart.short', { amount: format(left) })
+              this.translateService.instant('months-chart.expense', { amount: format(totals.expense) })
             ]
+            // Only months with savings: money put in leaves less, money taken out leaves more
+            if (totals.saved !== 0) {
+              lines.push(this.translateService.instant(totals.saved > 0 ? 'months-chart.saved' : 'months-chart.withdrawn', { amount: format(totals.saved) }))
+            }
+            lines.push(this.translateService.instant(left >= 0 ? 'months-chart.left' : 'months-chart.short', { amount: format(left) }))
+            return lines
           },
           footer: () => this.translateService.instant('months-chart.open')
         }
@@ -114,6 +120,10 @@ export class AnnualReportComponent implements OnInit {
   protected available: number = 0
   // Everything kept in the savings on December 31 (movements of every year up to then)
   protected savingClosingBalance: number = 0
+  // Carried balance (configuration): on January 1 (or on the first day of its start month, that year) and on
+  // December 31. undefined while it is off, the year is before its start or it could not be read; opening null while reading
+  protected carryOver?: { opening: number | null, closing: number, startMonth?: string }
+  private carryOverYear?: number
   protected numberType = NumberType.English
   protected language = LanguageType.English
   protected incomeAmount: number = 0
@@ -149,7 +159,8 @@ export class AnnualReportComponent implements OnInit {
     private readonly notificationService: NotificationService,
     private readonly themeService: ThemeService,
     private readonly dialog: MatDialog,
-    private readonly relatedMovementService: RelatedMovementService
+    private readonly relatedMovementService: RelatedMovementService,
+    private readonly carryOverService: CarryOverService
   ) {
     // Chart colors come from Chart.defaults and the theme, so the charts on screen are redrawn when it changes
     this.themeService.isDark$.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
@@ -190,15 +201,44 @@ export class AnnualReportComponent implements OnInit {
     this.prepareChartDataForExpenseCategory(expense)
     this.prepareChartDataForIncomeCategory(income)
     this.prepareSavings(saving, savingsUntilYearEnd)
-    this.prepareMonthsChartData(expense, income)
+    this.prepareMonthsChartData(expense, income, saving)
     this.prepareComparison(savingsUntilYearEnd, previous)
     this.balance = this.incomeAmount - this.expenseAmount
     this.available = this.balance - this.savingTotals.saved
+    this.loadCarryOver(expense, income, saving)
     // New references, so the charts already drawn are redrawn with the new values
     this.monthsChartData = { ...this.monthsChartData }
     this.applySearch()
     this.loading = false
     this.refreshing = false
+  }
+
+  // The balance at the end of the year is the opening one plus what was left in the year since the start of the option
+  private loadCarryOver = async (expense: MovementModel[], income: MovementModel[], saving: MovementModel[]): Promise<void> => {
+    const year = this.year
+    const start = this.carryOverService.getStart()
+    if (!start || start.year > year) {
+      this.carryOver = undefined
+      return
+    }
+    const month = start.year === year ? start.month : 0
+    const fromStart = (list: MovementModel[]) => list.filter(x => x.time >= start.time)
+    const left = fromStart(income).reduce((a, b) => a + b.amount, 0)
+      - fromStart(expense).reduce((a, b) => a + b.amount, 0)
+      - HelperService.getSavingTotals(fromStart(saving)).saved
+    const startMonth = month > 0 ? MonthType[month] : undefined
+    // Reloads after editing keep the previous value on screen while reading
+    const keep = this.carryOverYear === year && this.carryOver ? this.carryOver : undefined
+    this.carryOverYear = year
+    this.carryOver = keep ?? { opening: null, closing: 0, startMonth }
+    try {
+      const opening = await this.carryOverService.getOpeningBalance(year, month)
+      if (this.year !== year) { return }
+      this.carryOver = opening === undefined ? undefined : { opening, closing: opening + left, startMonth }
+    } catch (e) {
+      console.error(e)
+      if (this.year === year) { this.carryOver = undefined }
+    }
   }
 
   private prepareChartDataForIncomeCategory = (income: MovementModel[]): void => {
@@ -228,17 +268,26 @@ export class AnnualReportComponent implements OnInit {
     })
   }
 
-  // "In which months did I fall short?": what was left each month (incomes - expenses), the current month stronger
-  private prepareMonthsChartData = (expense: MovementModel[], income: MovementModel[]): void => {
-    const sumOfMonth = (movements: MovementModel[], month: number): number => movements
+  // "In which months did I fall short?": what was left each month, like "Available": incomes - expenses - saved.
+  // The current month stronger
+  private prepareMonthsChartData = (expense: MovementModel[], income: MovementModel[], saving: MovementModel[]): void => {
+    const ofMonth = (movements: MovementModel[], month: number): MovementModel[] => movements
       .filter(x => { const date = new Date(x.time); return date.getFullYear() === this.year && date.getMonth() === month })
-      .reduce((total, x) => total + x.amount, 0)
+    const sumOfMonth = (movements: MovementModel[], month: number): number => ofMonth(movements, month).reduce((total, x) => total + x.amount, 0)
     this.monthTotals = []
     for (let month = 0; month < 12; month++) {
-      this.monthTotals.push({ income: sumOfMonth(income, month), expense: sumOfMonth(expense, month) })
+      this.monthTotals.push({
+        income: sumOfMonth(income, month),
+        expense: sumOfMonth(expense, month),
+        saved: HelperService.getSavingTotals(ofMonth(saving, month)).saved
+      })
     }
     this.paintMonthsChart()
   }
+
+  // The same as "Available" of the month: yields stay inside the saving, so they do not count
+  private getMonthLeft = (totals: { income: number, expense: number, saved: number }): number =>
+    totals.income - totals.expense - totals.saved
 
   // The bars with the colors of the theme: green the months with money left, red the ones that fell short
   private paintMonthsChart = (): void => {
@@ -250,10 +299,10 @@ export class AnnualReportComponent implements OnInit {
     const colors: string[] = []
     const borders: string[] = []
     for (let month = 0; month < 12; month++) {
-      const totals = this.monthTotals[month] ?? { income: 0, expense: 0 }
+      const totals = this.monthTotals[month] ?? { income: 0, expense: 0, saved: 0 }
       // The months still to come of the current year have no bar
       const future = this.year > now.getFullYear() || (currentMonth >= 0 && month > currentMonth)
-      const left = totals.income - totals.expense
+      const left = this.getMonthLeft(totals)
       data.push(future ? null : left)
       const color = left >= 0 ? green : red
       // The current month stronger than the closed ones (a hex color with 99 at the end is 60% opaque)

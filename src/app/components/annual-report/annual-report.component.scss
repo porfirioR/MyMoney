@@ -152,6 +152,43 @@ canvas {
   }
 }
 
+// Carried balance, under the available: on the left how the year started, on the right how it ended
+.carry-over {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  & strong {
+    margin-left: 0.25rem;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .carry-over-closing {
+    margin-left: auto;
+    font-size: 16px;
+  }
+
+  & .negative {
+    color: var(--danger);
+  }
+
+  // While it is being read
+  & .pending {
+    opacity: 0.4;
+    animation: carry-over-pending 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes carry-over-pending {
+  to { opacity: 0.15; }
+}
+
 // Income, expense and saving details: less side padding, so the categories have more room
 ::ng-deep .report-details > .mat-expansion-panel > .mat-expansion-panel-content > .mat-expansion-panel-body {
   padding: 0 10px 16px;

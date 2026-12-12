@@ -636,12 +636,14 @@
   },
   "months-chart": {
     "title": "¿Cuánto te quedó cada mes?",
-    "subtitle": "Lo que cobraste menos lo que gastaste. En rojo, los meses que gastaste más de lo que cobraste",
+    "subtitle": "Lo que cobraste menos lo que gastaste y lo que ahorraste. En rojo, los meses que te faltó",
     "income": "Cobraste: {{amount}}",
     "expense": "Gastaste: {{amount}}",
     "left": "Te quedó: {{amount}}",
     "short": "Te faltó: {{amount}}",
-    "open": "Tocá la barra para ver ese mes"
+    "open": "Tocá la barra para ver ese mes",
+    "saved": "Ahorraste: {{amount}}",
+    "withdrawn": "Sacaste del ahorro: {{amount}}"
   },
   "related-purpose": {
     "saving": {
@@ -767,5 +769,19 @@
     "income": "cobrado",
     "expense": "gastado",
     "saving": "depositado"
+  },
+  "carry-over": {
+    "option": "Arrastrar saldo entre meses",
+    "option-hint": "Lo que te queda cada mes pasa al siguiente, así un mes no arranca en negativo si cobrás a fin de mes. En el inicio vas a ver el saldo anterior y el saldo al cierre, junto al disponible del mes.",
+    "start-month": "Desde el mes",
+    "start-year": "Año",
+    "initial": "Saldo inicial",
+    "initial-hint": "Lo que tenías al empezar ese mes. Puede ser 0 o negativo",
+    "month-available": "Disponible del mes",
+    "previous": "Saldo anterior",
+    "closing": "Saldo al cierre",
+    "year-opening": "Saldo al 1 de enero",
+    "year-opening-from": "Saldo al 1 de {{month}} {{year}}",
+    "year-closing": "Saldo al 31 de diciembre"
   }
 }

@@ -626,12 +626,14 @@
   },
   "months-chart": {
     "title": "How much was left each month?",
-    "subtitle": "What you earned minus what you spent. In red, the months you spent more than you earned",
+    "subtitle": "What you earned minus what you spent and what you saved. In red, the months you fell short",
     "income": "You earned: {{amount}}",
     "expense": "You spent: {{amount}}",
     "left": "Left over: {{amount}}",
     "short": "Short by: {{amount}}",
-    "open": "Tap the bar to see that month"
+    "open": "Tap the bar to see that month",
+    "saved": "You saved: {{amount}}",
+    "withdrawn": "You took from savings: {{amount}}"
   },
   "related-purpose": {
     "saving": {
@@ -757,5 +759,19 @@
     "income": "earned",
     "expense": "spent",
     "saving": "deposited"
+  },
+  "carry-over": {
+    "option": "Carry the balance over between months",
+    "option-hint": "What is left each month goes on to the next one, so a month does not start negative if you get paid at the end of the month. The main screen shows the previous balance and the closing balance, next to the available of the month.",
+    "start-month": "From the month",
+    "start-year": "Year",
+    "initial": "Initial balance",
+    "initial-hint": "What you had when that month started. It can be 0 or negative",
+    "month-available": "Available this month",
+    "previous": "Previous balance",
+    "closing": "Closing balance",
+    "year-opening": "Balance on January 1",
+    "year-opening-from": "Balance on {{month}} 1, {{year}}",
+    "year-closing": "Balance on December 31"
   }
 }
