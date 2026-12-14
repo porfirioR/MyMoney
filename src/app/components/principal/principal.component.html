@@ -44,8 +44,19 @@
         </header>
         <!-- What the user can still spend: incomes - expenses - saved -->
         <footer class="available" id="available">
-          {{'saving-messages.available' | translate}}
+          {{(openingBalance !== undefined ? 'carry-over.month-available' : 'saving-messages.available') | translate}}
           <strong [class.negative]="available < 0">{{hideAmounts ? '••••••' : (available | number:'' : numberType)}}</strong>
+        </footer>
+        <!-- Carried balance (configuration): what was left before + the available of the month = the balance at the end -->
+        <footer class="carry-over" id="carry-over" *ngIf="openingBalance !== undefined">
+          <span class="carry-over-previous">
+            {{'carry-over.previous' | translate}}
+            <span [class.negative]="openingBalance !== null && openingBalance < 0" [class.pending]="openingBalance === null">{{hideAmounts || openingBalance === null ? '••••••' : (openingBalance | number:'' : numberType)}}</span>
+          </span>
+          <span class="carry-over-closing">
+            {{'carry-over.closing' | translate}}
+            <strong [class.negative]="openingBalance !== null && closingBalance < 0" [class.pending]="openingBalance === null">{{hideAmounts || openingBalance === null ? '••••••' : (closingBalance | number:'' : numberType)}}</strong>
+          </span>
         </footer>
       </mat-card>
       <!-- Shown once: savings registered as expenses or incomes can be moved to the saving type -->
@@ -87,7 +98,8 @@
         <mat-icon class="notice-arrow">chevron_right</mat-icon>
       </button>
       </div>
-      <app-search-box *ngIf="groupDateMovementList.length > 0"
+      <!-- Pinned under the toolbar while scrolling, so the list can be filtered from anywhere -->
+      <app-search-box class="sticky-search" *ngIf="groupDateMovementList.length > 0"
         [value]="searchText" (valueChange)="onSearch($event)"
         [count]="searchCount" [total]="searchTotal"
         [numberType]="numberType" [hideAmounts]="hideAmounts">
@@ -105,6 +117,11 @@
       </section>
     </ng-container>
   </main>
+  <!-- Back to the top: appears on the left, away from the add button, once part of the list was scrolled -->
+  <button mat-mini-fab type="button" class="btn-scroll-top" [class.visible]="showScrollTop" [attr.tabindex]="showScrollTop ? null : -1" [attr.aria-hidden]="!showScrollTop"
+    (click)="scrollToTop()" [title]="'scroll-top-button' | translate" [attr.aria-label]="'scroll-top-button' | translate">
+    <mat-icon>keyboard_arrow_up</mat-icon>
+  </button>
   <button mat-fab color="primary" class="btn-add" routerLink="/register-movement" [disabled]="loading" [title]="'add-movement-button' | translate">
     <mat-icon>add</mat-icon>
   </button>

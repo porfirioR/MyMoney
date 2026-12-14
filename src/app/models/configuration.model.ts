@@ -8,6 +8,10 @@ export class ConfigurationModel {
   public theme?: ThemeType
   // The main screen stops suggesting to move the categories used as savings
   public moveToSavingDismissed?: boolean
+  // What is left each month goes on to the next one, from carryOverStart ('YYYY-MM') with carryOverInitial
+  public carryOver?: boolean
+  public carryOverStart?: string
+  public carryOverInitial?: number
   constructor(
     public language: LanguageType,
     public number: NumberType,

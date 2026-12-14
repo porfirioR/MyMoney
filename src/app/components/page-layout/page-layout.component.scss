@@ -29,3 +29,9 @@
 .mat-drawer-content {
   display: unset;
 }
+
+// The page scrolls with the window: clip instead of hidden/auto, so sticky parts (like the search) stick to the window
+.mat-drawer-container,
+.mat-drawer-content {
+  overflow: clip;
+}

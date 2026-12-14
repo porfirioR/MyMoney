@@ -78,6 +78,21 @@
             </span>
           </span>
         </footer>
+        <!-- Carried balance (configuration): what there was when the year (or the option) started and at its end -->
+        <footer class="carry-over" *ngIf="carryOver">
+          <span>
+            {{(carryOver.startMonth ? 'carry-over.year-opening-from' : 'carry-over.year-opening') | translate: { month: ((carryOver.startMonth ?? '') | translate), year: year } }}
+            <strong [class.negative]="carryOver.opening !== null && carryOver.opening < 0" [class.pending]="carryOver.opening === null">
+              {{carryOver.opening === null ? '••••••' : (carryOver.opening | number:'' : numberType)}}
+            </strong>
+          </span>
+          <span class="carry-over-closing">
+            {{'carry-over.year-closing' | translate: { year: year } }}
+            <strong [class.negative]="carryOver.opening !== null && carryOver.closing < 0" [class.pending]="carryOver.opening === null">
+              {{carryOver.opening === null ? '••••••' : (carryOver.closing | number:'' : numberType)}}
+            </strong>
+          </span>
+        </footer>
       </mat-card>
       <!-- Right after the totals: how each month went. Tapping a month opens its report -->
       <mat-card class="months-card">

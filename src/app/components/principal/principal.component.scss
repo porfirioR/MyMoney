@@ -123,6 +123,48 @@ label ~ p {
   }
 }
 
+// Carried balance, under the available: what was left before (small) and the balance at the end of the month
+.carry-over {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+
+  & > span {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  & span span, & strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & strong {
+    font-size: 18px;
+    color: var(--text-primary);
+  }
+
+  & .negative {
+    color: var(--danger);
+  }
+
+  // While it is being read
+  & .pending {
+    opacity: 0.4;
+    animation: carry-over-pending 1.2s ease-in-out infinite alternate;
+  }
+}
+
+.carry-over-previous {
+  font-size: 13px;
+}
+
+@keyframes carry-over-pending {
+  to { opacity: 0.15; }
+}
+
 // The totals open their report, so they look clickable
 #incomes, #expenses, #saved {
   cursor: pointer;
@@ -198,5 +240,33 @@ label ~ p {
   & .mat-icon {
     flex-shrink: 0;
     color: var(--primary);
+  }
+}
+
+// The search stays right below the fixed toolbar; the background hides the cards passing under it
+.sticky-search {
+  position: sticky;
+  top: var(--toolbar-height);
+  z-index: 3;
+  background: var(--bg);
+}
+
+// Small round button on the left, at the height of the add button; it fades in once the list was scrolled
+.btn-scroll-top {
+  position: fixed !important;
+  left: 18px;
+  bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  background: var(--icon-default-background) !important;
+  color: var(--text-primary) !important;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+
+  &.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
   }
 }

@@ -71,6 +71,20 @@
       ]
     },
     {
+      "collectionGroup": "saving",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "direction",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "time",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "user_categories",
       "queryScope": "COLLECTION",
       "fields": [
