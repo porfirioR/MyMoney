@@ -242,3 +242,31 @@ label ~ p {
     color: var(--primary);
   }
 }
+
+// The search stays right below the fixed toolbar; the background hides the cards passing under it
+.sticky-search {
+  position: sticky;
+  top: var(--toolbar-height);
+  z-index: 3;
+  background: var(--bg);
+}
+
+// Small round button on the left, at the height of the add button; it fades in once the list was scrolled
+.btn-scroll-top {
+  position: fixed !important;
+  left: 18px;
+  bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  background: var(--icon-default-background) !important;
+  color: var(--text-primary) !important;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+
+  &.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+}

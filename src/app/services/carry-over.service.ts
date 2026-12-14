@@ -47,12 +47,29 @@ export class CarryOverService {
     const time = new Date(year, month, 1).getTime()
     if (time < start.time) { return undefined }
     if (time === start.time) { return start.initial }
-    const [income, expense, saved] = await Promise.all([
-      this.sum(CategoryType.income, start.time, time),
-      this.sum(CategoryType.expense, start.time, time),
-      this.getSaved(start.time, time)
+    try {
+      const [income, expense, saved] = await Promise.all([
+        this.sum(CategoryType.income, start.time, time),
+        this.sum(CategoryType.expense, start.time, time),
+        this.getSaved(start.time, time)
+      ])
+      return start.initial + income - expense - saved
+    } catch (e) {
+      // If the server sums fail, the movements of the range are read and added here (more reads, same result)
+      console.warn('carry-over: aggregation failed, reading the movements', e)
+      return start.initial + await this.getLeftByReading(start.time, time)
+    }
+  }
+
+  // incomes − expenses − saved between two times, reading every movement of the range
+  private getLeftByReading = async (startTime: number, endTime: number): Promise<number> => {
+    const [incomes, expenses, savings] = await Promise.all([
+      firstValueFrom(this.movementService.getBetween(CategoryType.income, startTime, endTime - 1)),
+      firstValueFrom(this.movementService.getBetween(CategoryType.expense, startTime, endTime - 1)),
+      firstValueFrom(this.movementService.getBetween(CategoryType.saving, startTime, endTime - 1))
     ])
-    return start.initial + income - expense - saved
+    const total = (list: { amount: number }[]) => list.reduce((acc, x) => acc + x.amount, 0)
+    return total(incomes) - total(expenses) - HelperService.getSavingTotals(savings).saved
   }
 
   // Saved = deposits − withdrawals, like the available of each month (yields stay inside the saving).

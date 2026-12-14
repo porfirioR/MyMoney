@@ -43,6 +43,10 @@
     right: calc(50% - var(--column-width) / 2 + 18px) !important;
   }
 
+  .btn-scroll-top {
+    left: calc(50% - var(--column-width) / 2 + 18px) !important;
+  }
+
 }
 
 @media only screen and (min-width: 2560px) {
