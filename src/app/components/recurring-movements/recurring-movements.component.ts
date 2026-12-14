@@ -12,6 +12,7 @@ import { UserService } from '../../services/user.service';
 import { NumberType } from '../../enums/number-type.enum';
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component';
 import { DialogEditRecurringComponent } from '../dialog-edit-recurring/dialog-edit-recurring.component';
+import { ProgressService } from '../../services/progress.service';
 
 // Every fixed movement: change its amount, day or description, pause it or delete it
 @Component({
@@ -28,6 +29,7 @@ export class RecurringMovementsComponent implements OnInit {
   private readonly currentMonth = RecurringMovementService.monthKey(new Date().getFullYear(), new Date().getMonth())
 
   constructor(
+    private readonly progressService: ProgressService,
     private readonly recurringMovementService: RecurringMovementService,
     private readonly userService: UserService,
     private readonly notificationService: NotificationService,
@@ -73,7 +75,7 @@ export class RecurringMovementsComponent implements OnInit {
 
   protected toggleActive = async (recurring: RecurringMovementModel): Promise<void> => {
     try {
-      await this.recurringMovementService.save({ ...recurring, active: !recurring.active })
+      await this.progressService.track(this.recurringMovementService.save({ ...recurring, active: !recurring.active }))
       this.notificationService.message(recurring.active ? 'recurring-messages.paused' : 'recurring-messages.resumed')
       this.load()
     } catch (e) {
@@ -83,7 +85,7 @@ export class RecurringMovementsComponent implements OnInit {
 
   protected remindThisMonth = async (recurring: RecurringMovementModel): Promise<void> => {
     try {
-      await this.recurringMovementService.unskipMonth(recurring.id!, this.currentMonth)
+      await this.progressService.track(this.recurringMovementService.unskipMonth(recurring.id!, this.currentMonth))
       this.notificationService.message('recurring-messages.unskipped')
       this.load()
     } catch (e) {
@@ -103,7 +105,7 @@ export class RecurringMovementsComponent implements OnInit {
     dialogRef.afterClosed().pipe(take(1)).subscribe(async (confirmed: boolean) => {
       if (!confirmed) { return }
       try {
-        await this.recurringMovementService.delete(recurring.id!)
+        await this.progressService.track(this.recurringMovementService.delete(recurring.id!))
         this.notificationService.message('recurring-messages.deleted')
         this.load()
       } catch (e) {

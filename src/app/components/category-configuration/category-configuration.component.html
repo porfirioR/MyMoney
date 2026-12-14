@@ -1,7 +1,6 @@
-<app-page-layout title="Category configuration">
-  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<app-page-layout title="Category configuration" [loading]="loading">
   <app-skeleton *ngIf="loading" [cards]="1" [lines]="6"></app-skeleton>
-  <app-search-box class="category-search" *ngIf="!loading"
+  <app-search-box class="category-search sticky-search" *ngIf="!loading"
     label="search-messages.categories-label"
     countKey="search-messages.categories-count"
     [value]="searchText" (valueChange)="onSearch($event)"

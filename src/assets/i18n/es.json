@@ -170,6 +170,8 @@
   "characters": "caracteres",
   "Concert": "Concierto",
   "Shows": "Espectáculos",
+  "Raffles": "Rifas y sorteos",
+  "Paperwork and fees": "Trámites y comisiones",
   "Pharmacy": "Farmacia",
   "Rent": "Alquiler",
   "Donations": "Donaciones",
@@ -388,6 +390,7 @@
     "all-dates": "Todo",
     "all-dates-hint": "Escribí al menos {{count}} letras para buscar en todas las fechas",
     "result-count": "{{count}} movimientos",
+    "result-count-one": "{{count}} movimiento",
     "goal-reached": "¡Meta alcanzada!",
     "goal-exceeded": "Superaste la meta por {{amount}}",
     "shown-in-movement": "Aparece como opción al registrar movimientos",
@@ -466,6 +469,7 @@
     "hide-empty": "Ocultarlas",
     "restore": "Volver a mostrar el aviso en el inicio",
     "restored": "El aviso va a volver a aparecer en el inicio cuando haya algo para pasar",
+    "restored-nothing": "Listo. Ahora no hay gastos ni ingresos tipo ahorro para pasar: el aviso aparece en el inicio cuando vuelva a haber",
     "delete-title": "Borrar categorías",
     "delete-kept": "No se borraron porque todavía tienen movimientos: {{names}}.",
     "back": "Volver",
@@ -536,9 +540,11 @@
   "search-messages": {
     "movements-label": "Buscar por descripción, categoría o monto",
     "movements-count": "{{count}} movimientos",
+    "movements-count-one": "{{count}} movimiento",
     "categories-label": "Buscar categoría",
     "description-amount-label": "Descripción o monto",
     "categories-count": "{{count}} categorías",
+    "categories-count-one": "{{count}} categoría",
     "clear": "Limpiar",
     "no-results": "No encontramos nada con \"{{text}}\"",
     "no-results-tab": "Ninguna categoría de esta pestaña coincide con la búsqueda"
@@ -761,7 +767,8 @@
   "check-all": {
     "check": "Marcar todos",
     "uncheck": "Desmarcar todos",
-    "count": "{{count}} marcados"
+    "count": "{{count}} marcados",
+    "count-one": "{{count}} marcado"
   },
   "doughnut-chart": {
     "others": "Otras",

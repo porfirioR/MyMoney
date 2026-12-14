@@ -1,5 +1,4 @@
-<app-page-layout [title]="title" [backButton]="true" (back)="exit()">
-<mat-progress-bar mode="indeterminate" *ngIf="saving || deleting"></mat-progress-bar>
+<app-page-layout [title]="title" [backButton]="true" (back)="exit()" [loading]="saving || deleting">
 <main id="main" *ngIf="formGroup">
   <header class="preview">
     <span class="preview-icon" customColor

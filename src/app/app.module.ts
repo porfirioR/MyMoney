@@ -79,6 +79,8 @@ import { DialogCalculatorComponent } from './components/dialog-calculator/dialog
 import { TitleStrategy } from '@angular/router';
 import { PageTitleStrategyService } from './services/page-title-strategy.service';
 import { PageLayoutComponent } from './components/page-layout/page-layout.component';
+import { ScrollTopComponent } from './components/scroll-top/scroll-top.component';
+import { SelectSearchComponent } from './components/select-search/select-search.component';
 import { SkeletonComponent } from './components/skeleton/skeleton.component';
 import { SearchBoxComponent } from './components/search-box/search-box.component';
 import { ComparisonChipComponent } from './components/comparison-chip/comparison-chip.component';
@@ -121,6 +123,8 @@ registerLocaleData(localeEn, 'en')
     DialogGoalMovementsComponent,
     DialogCalculatorComponent,
     PageLayoutComponent,
+    ScrollTopComponent,
+    SelectSearchComponent,
     SkeletonComponent,
     SearchBoxComponent,
     ComparisonChipComponent,

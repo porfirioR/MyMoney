@@ -1,4 +1,4 @@
-<app-page-layout title="Backup">
+<app-page-layout title="Backup" [loading]="exporting || reading || importing || exportingMyEvents">
   <main id="main">
     <!-- Export backup -->
     <mat-card id="export-backup">
@@ -8,7 +8,6 @@
       <mat-card-content>
         <p>{{'backup-messages.export-description' | translate}}</p>
       </mat-card-content>
-      <mat-progress-bar mode="indeterminate" *ngIf="exporting"></mat-progress-bar>
       <mat-card-footer class="form-actions">
         <button mat-flat-button color="primary" type="button" (click)="exportBackup()" [disabled]="busy" [title]="'backup-messages.export-button' | translate">
           {{'backup-messages.export-button' | translate}}
@@ -71,7 +70,6 @@
 
         <p class="done" *ngIf="finished">{{'backup-messages.imported' | translate}}</p>
       </mat-card-content>
-      <mat-progress-bar mode="indeterminate" *ngIf="reading"></mat-progress-bar>
       <ng-container *ngIf="importing">
         <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
         <p class="progress">{{'backup-messages.progress' | translate: { done: done, total: total } }}</p>
@@ -112,7 +110,6 @@
             <mat-datepicker #endDatePicker></mat-datepicker>
           </mat-form-field>
         </mat-card-content>
-        <mat-progress-bar mode="indeterminate" *ngIf="exportingMyEvents"></mat-progress-bar>
         <mat-card-footer class="form-actions">
           <button mat-flat-button color="primary" type="button" (click)="exportForMyEvents()" [disabled]="formGroup.invalid || busy" [title]="'export-my-events-button' | translate">
             {{'Export' | translate}}

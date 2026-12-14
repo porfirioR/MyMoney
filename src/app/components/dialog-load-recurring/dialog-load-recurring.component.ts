@@ -55,8 +55,7 @@ export class DialogLoadRecurringComponent {
   }
 
   // Marcar todos / Desmarcar todos, like the other lists with checkboxes
-  protected toggleAll = (): void => {
-    const select = !this.allSelected
+  protected toggleAll = (select: boolean): void => {
     this.rows.forEach(x => x.selected = select)
   }
 

@@ -1,0 +1,43 @@
+// Stays on top of the panel while the options scroll
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+}
+
+.select-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 48px;
+  padding: 0 0.5rem 0 1rem;
+  border-bottom: 1px solid var(--divider);
+  background: inherit;
+}
+
+.search-icon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  // 16px: phones do not zoom in when it gets the focus
+  font-size: 16px;
+}
+
+.select-empty {
+  margin: 0;
+  padding: 1rem;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

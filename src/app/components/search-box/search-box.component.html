@@ -15,7 +15,8 @@
   </mat-card>
   <ng-container *ngIf="active">
     <p class="summary" *ngIf="count > 0; else empty">
-      <span>{{countKey | translate: { count: count } }}</span>
+      <!-- "1 movimiento", not "1 movimientos": each count key has its -one version -->
+      <span>{{(count === 1 ? countKey + '-one' : countKey) | translate: { count: count } }}</span>
       <strong *ngIf="total !== null">{{hideAmounts ? '••••••' : (total | number:'' : numberType)}}</strong>
     </p>
     <ng-template #empty>

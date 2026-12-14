@@ -1,4 +1,4 @@
-<app-page-layout title="Annual Report" [year]="year">
+<app-page-layout title="Annual Report" [year]="year" [loading]="loading || refreshing">
   <span toolbarActions>
     <button mat-stroked-button [matMenuTriggerFor]="yearList" [title]="'year-button' | translate">
       {{year}}
@@ -9,7 +9,6 @@
       </button>
     </mat-menu>
   </span>
-  <mat-progress-bar mode="indeterminate" *ngIf="loading || refreshing"></mat-progress-bar>
   <main id="main">
     <app-skeleton *ngIf="loading" [cards]="3"></app-skeleton>
     <ng-container *ngIf="!loading">
@@ -105,7 +104,7 @@
         </canvas>
       </mat-card>
       <!-- Below the chart by month: it filters the categories and movements of the details -->
-      <app-search-box
+      <app-search-box class="sticky-search"
         [value]="searchText" (valueChange)="onSearch($event)"
         [count]="searchCount" [total]="searchTotal"
         [numberType]="numberType">

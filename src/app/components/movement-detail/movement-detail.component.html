@@ -1,4 +1,4 @@
-<app-page-layout title="Details" [backButton]="true" (back)="exit()">
+<app-page-layout title="Details" [backButton]="true" (back)="exit()" [loading]="!load || deleting">
   <span toolbarActions *ngIf="load">
     <button mat-icon-button [title]="'edit-button' | translate" [disabled]="deleting" (click)="editMovement()">
       <mat-icon>edit</mat-icon>
@@ -8,7 +8,6 @@
     </button>
   </span>
 
-  <mat-progress-bar mode="indeterminate" *ngIf="!load || deleting"></mat-progress-bar>
   <main id="main" *ngIf="load && movement">
     <mat-card>
       <span class="mat-card-header">

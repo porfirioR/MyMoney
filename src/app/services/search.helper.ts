@@ -1,3 +1,4 @@
+import { CategoryModel } from '../models/category.model';
 import { MovementModel } from '../models/movement.model';
 import { HelperService } from './helper.service';
 
@@ -54,5 +55,15 @@ export class SearchHelper {
     const type = movements[0].type.toLowerCase()
     if (movements.some(x => x.type.toLowerCase() !== type)) { return null }
     return movements.reduce((total, x) => total + (HelperService.isSaving(x.type) ? HelperService.getSavingEffect(x) : x.amount), 0)
+  }
+
+  // The groups of a category select with only the categories whose shown name has the text (from one letter);
+  // groups left empty are not shown
+  static filterCategoryGroups<T extends { categories: CategoryModel[] }>(groups: T[], text: string, nameOf: (category: CategoryModel) => string): T[] {
+    const search = SearchHelper.normalize(text)
+    if (!search) { return groups }
+    return groups
+      .map(group => ({ ...group, categories: group.categories.filter(x => SearchHelper.normalize(nameOf(x)).includes(search)) }))
+      .filter(group => group.categories.length > 0)
   }
 }

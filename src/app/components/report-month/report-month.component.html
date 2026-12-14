@@ -1,4 +1,4 @@
-<app-page-layout title="Report" [backButton]="true" (back)="exit()">
+<app-page-layout title="Report" [backButton]="true" (back)="exit()" [loading]="loading || refreshing">
   <button toolbarActions mat-stroked-button [title]="'year-month-button' | translate" (click)="openYearMonth()">
     {{yearMonth.shortMonth | translate}} {{yearMonth.year}}
   </button>
@@ -18,7 +18,6 @@
           </mat-button-toggle>
         </mat-button-toggle-group>
       </mat-card>
-      <mat-progress-bar mode="indeterminate" *ngIf="loading || refreshing"></mat-progress-bar>
       <app-skeleton *ngIf="loading" [cards]="2"></app-skeleton>
       <ng-container *ngIf="!loading">
         <section class="empty-state" *ngIf="groupMovementCategoryModel.length === 0; else report">
@@ -53,7 +52,7 @@
             </app-category-doughnut>
           </mat-card>
           <!-- Below the chart: it filters the categories and movements of the list -->
-          <app-search-box
+          <app-search-box class="sticky-search"
             [value]="searchText" (valueChange)="onSearch($event)"
             [count]="searchCount" [total]="searchTotal"
             [numberType]="numberType" [hideAmounts]="hideAmounts">
