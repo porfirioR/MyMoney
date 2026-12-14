@@ -35,3 +35,12 @@
 .mat-drawer-content {
   overflow: clip;
 }
+
+// Fixed right under the toolbar, over the content (media-file.scss follows the central column)
+.page-progress {
+  position: fixed;
+  top: var(--toolbar-height);
+  left: 0;
+  right: 0;
+  z-index: 5;
+}

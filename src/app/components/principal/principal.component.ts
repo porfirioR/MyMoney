@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { combineLatest, firstValueFrom, Observable, take } from 'rxjs';
@@ -60,8 +60,6 @@ export class PrincipalComponent implements OnInit {
   protected searchTotal: number | null = null
   // Shown once to who has categories that look like savings ("Ahorro", "Inversiones"...)
   protected showMoveToSaving = false
-  // Shown after scrolling about half a screen, to go back to the totals in one tap
-  protected showScrollTop = false
 
   constructor(
     private readonly dialog: MatDialog,
@@ -83,15 +81,6 @@ export class PrincipalComponent implements OnInit {
     this.numberType = this.userService.item!.userConfiguration.number
     this.moveToSavingService.shouldShowNotice().then(show => this.showMoveToSaving = show)
     this.loadMovements()
-  }
-
-  @HostListener('window:scroll')
-  protected onWindowScroll(): void {
-    this.showScrollTop = window.scrollY > window.innerHeight / 2
-  }
-
-  protected scrollToTop = (): void => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   protected toggleAmountsVisibility = (): void => {

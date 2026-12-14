@@ -1,5 +1,4 @@
-<app-page-layout title="recurring-messages.title">
-  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<app-page-layout title="recurring-messages.title" [loading]="loading">
   <main id="main">
     <p class="intro">{{'recurring-messages.intro' | translate}}</p>
     <app-skeleton *ngIf="loading" [cards]="1" [lines]="4"></app-skeleton>

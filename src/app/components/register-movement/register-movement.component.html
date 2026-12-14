@@ -1,10 +1,11 @@
-<app-page-layout *ngIf="!isDialog; else formContent" [title]="title" [backButton]="true" (back)="exit()">
+<app-page-layout *ngIf="!isDialog; else formContent" [title]="title" [backButton]="true" (back)="exit()" [loading]="loading || saving">
   <ng-container *ngTemplateOutlet="formContent"></ng-container>
 </app-page-layout>
 
 <ng-template #formContent>
   <h1 matDialogTitle *ngIf="isDialog">{{title | translate}}</h1>
-  <mat-progress-bar mode="indeterminate" *ngIf="loading || saving"></mat-progress-bar>
+  <!-- As a screen, the bar is the one under the toolbar; as a dialog, this one -->
+  <mat-progress-bar mode="indeterminate" *ngIf="isDialog && (loading || saving)"></mat-progress-bar>
   <form [formGroup]="formGroup">
     <main id="main" [class.in-dialog]="isDialog">
       <app-skeleton *ngIf="loading" [cards]="1" [lines]="4"></app-skeleton>

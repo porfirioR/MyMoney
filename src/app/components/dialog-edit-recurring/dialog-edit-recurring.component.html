@@ -10,7 +10,7 @@
     </mat-button-toggle-group>
     <mat-form-field appearance="fill" class="w-100">
       <mat-label>{{'recurring-messages.category' | translate}}</mat-label>
-      <mat-select formControlName="categoryId" id="recurring-category">
+      <mat-select formControlName="categoryId" id="recurring-category" (openedChange)="$event ? categorySearch.focus() : categoryText = ''">
         <mat-select-trigger>
           <span class="category-option" *ngIf="selectedCategory as category">
             <span customColor class="category-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">
@@ -19,7 +19,8 @@
             {{category.name | translate}}
           </span>
         </mat-select-trigger>
-        <mat-optgroup *ngFor="let group of categoryGroups" [label]="group.type | translate" [attr.data-type]="group.type">
+        <app-select-search #categorySearch [(value)]="categoryText" [empty]="visibleCategoryGroups.length === 0"></app-select-search>
+        <mat-optgroup *ngFor="let group of visibleCategoryGroups; trackBy: trackByType" [label]="group.type | translate" [attr.data-type]="group.type">
           <mat-option *ngFor="let category of group.categories" [value]="category.id">
             <span class="category-option">
               <span customColor class="category-avatar" [color]="category.color" [backgroundColor]="category.backgroundColor">

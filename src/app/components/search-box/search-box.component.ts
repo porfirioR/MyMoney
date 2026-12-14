@@ -16,7 +16,7 @@ export class SearchBoxComponent {
   @Input() label = 'search-messages.movements-label'
   // How many results there are; the summary is only shown while searching
   @Input() count = 0
-  // Translation key of the count, with {{count}}
+  // Translation key of the count, with {{count}}; the same key ending in -one is used for 1
   @Input() countKey = 'search-messages.movements-count'
   // Sum of the results; null when it makes no sense (results of different types, categories)
   @Input() total: number | null = null

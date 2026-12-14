@@ -135,8 +135,12 @@ export class MoveToSavingService {
 
   public dismissNotice = (): Promise<void> => this.setNoticeDismissed(true)
 
-  // The notice shows again in the main screen (only when there is something to move)
-  public restoreNotice = (): Promise<void> => this.setNoticeDismissed(false)
+  // The notice shows again in the main screen, only when there is something to move: it says whether there is now,
+  // so the screen can tell that nothing is left (otherwise it looks like the notice is broken)
+  public restoreNotice = async (): Promise<boolean> => {
+    await this.setNoticeDismissed(false)
+    return this.shouldShowNotice()
+  }
 
   private setNoticeDismissed = async (dismissed: boolean): Promise<void> => {
     const current = this.userService.item!.userConfiguration

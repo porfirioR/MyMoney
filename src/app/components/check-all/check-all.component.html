@@ -1,3 +1,4 @@
-<mat-checkbox color="primary" [checked]="checked" [indeterminate]="indeterminate" [disabled]="disabled" (change)="toggle.emit()">
-  {{(checked ? 'check-all.uncheck' : 'check-all.check') | translate}}<ng-container *ngIf="count"> · {{'check-all.count' | translate: { count: count } }}</ng-container>
+<!-- With some or all checked, the option unchecks them: so there is always a way to clear what was marked -->
+<mat-checkbox #box color="primary" [checked]="checked" [indeterminate]="indeterminate" [disabled]="disabled" (change)="onChange()">
+  {{(checked || indeterminate ? 'check-all.uncheck' : 'check-all.check') | translate}}<ng-container *ngIf="count"> · {{(count === 1 ? 'check-all.count-one' : 'check-all.count') | translate: { count: count } }}</ng-container>
 </mat-checkbox>

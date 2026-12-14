@@ -1,7 +1,6 @@
-<app-page-layout title="Configuration">
+<app-page-layout title="Configuration" [loading]="saving">
   <form [formGroup]="formGroup">
     <main id="main">
-      <mat-progress-bar mode="indeterminate" *ngIf="saving"></mat-progress-bar>
       <mat-card>
         <mat-card-content>
           <mat-form-field class="w-100">

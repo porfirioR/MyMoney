@@ -218,8 +218,7 @@ export class DialogGoalMovementsComponent implements OnInit {
     return !this.allVisibleSelected && this.filteredMovements.some(x => this.selected.has(x.id!))
   }
 
-  protected toggleAllVisible = (): void => {
-    const select = !this.allVisibleSelected
+  protected toggleAllVisible = (select: boolean): void => {
     this.filteredMovements.forEach(x => select ? this.selected.set(x.id!, x) : this.selected.delete(x.id!))
     this.formGroup.controls.selectedMovement.setValue(this.movements.filter(x => this.selected.has(x.id!)).map(x => x.id!), { emitEvent: false })
   }

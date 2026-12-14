@@ -1,9 +1,8 @@
-<app-page-layout [title]="title" [year]="yearMonth.year">
+<app-page-layout [title]="title" [year]="yearMonth.year" [loading]="loading">
   <button toolbarActions mat-stroked-button [title]="'year-month-button' | translate" (click)="openYearMonth()">
     {{yearMonth.shortMonth | translate}} {{yearMonth.year}}
   </button>
 
-  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
   <main id="main" class="fab-space">
     <app-skeleton *ngIf="loading" [cards]="3"></app-skeleton>
     <ng-container *ngIf="!loading">
@@ -117,11 +116,6 @@
       </section>
     </ng-container>
   </main>
-  <!-- Back to the top: appears on the left, away from the add button, once part of the list was scrolled -->
-  <button mat-mini-fab type="button" class="btn-scroll-top" [class.visible]="showScrollTop" [attr.tabindex]="showScrollTop ? null : -1" [attr.aria-hidden]="!showScrollTop"
-    (click)="scrollToTop()" [title]="'scroll-top-button' | translate" [attr.aria-label]="'scroll-top-button' | translate">
-    <mat-icon>keyboard_arrow_up</mat-icon>
-  </button>
   <button mat-fab color="primary" class="btn-add" routerLink="/register-movement" [disabled]="loading" [title]="'add-movement-button' | translate">
     <mat-icon>add</mat-icon>
   </button>

@@ -1,0 +1,9 @@
+<div class="select-search" (click)="$event.stopPropagation()">
+  <mat-icon class="search-icon">search</mat-icon>
+  <input #input type="text" autocomplete="off" [value]="value" [placeholder]="placeholder | translate"
+    [attr.aria-label]="placeholder | translate" (input)="valueChange.emit(input.value)" (keydown)="onKeydown($event)" />
+  <button mat-icon-button type="button" *ngIf="value" (click)="clear()" [title]="'search-messages.clear' | translate">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<p class="select-empty" *ngIf="empty">{{'search-messages.no-results' | translate: { text: value } }}</p>

@@ -80,3 +80,18 @@ input {
     flex-shrink: 0;
   }
 }
+
+// class="sticky-search": the search of a screen stays right below the fixed toolbar while scrolling, so the list
+// can be filtered from anywhere. The space above is padding (a margin is lost once it sticks) and the background
+// hides the cards passing under it. Its parent must reach the end of the list (it only sticks inside it)
+:host(.sticky-search) {
+  position: sticky;
+  top: var(--toolbar-height);
+  z-index: 3;
+  padding-top: 0.5rem;
+  background: var(--bg);
+
+  .search-box {
+    margin-top: 0;
+  }
+}

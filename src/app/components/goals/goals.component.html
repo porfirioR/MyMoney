@@ -1,6 +1,5 @@
-<app-page-layout title="groups.title">
+<app-page-layout title="groups.title" [loading]="loading">
   <main id="main" class="fab-space">
-    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
     <app-skeleton *ngIf="loading" [cards]="3" [lines]="2"></app-skeleton>
 
     <ng-container *ngIf="!loading">

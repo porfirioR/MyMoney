@@ -113,9 +113,9 @@ export class CategoryConfigurationComponent implements OnInit {
 
   protected restoreNotice = async (): Promise<void> => {
     try {
-      await this.moveToSavingService.restoreNotice()
+      const pending = await this.moveToSavingService.restoreNotice()
       this.noticeDismissed = false
-      this.notificationService.message('move-to-saving.restored')
+      this.notificationService.message(pending ? 'move-to-saving.restored' : 'move-to-saving.restored-nothing')
     } catch (e) {
       this.notificationService.error(e)
     }

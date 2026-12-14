@@ -1,5 +1,4 @@
-<app-page-layout [title]="title" [backButton]="true" (back)="exit()">
-<mat-progress-bar mode="indeterminate" *ngIf="loading || saving || busy"></mat-progress-bar>
+<app-page-layout [title]="title" [backButton]="true" (back)="exit()" [loading]="loading || saving || busy">
 <app-skeleton *ngIf="loading" [cards]="2"></app-skeleton>
 <main id="main" *ngIf="!loading">
   <!-- An existing group: how it is going, before anything else -->

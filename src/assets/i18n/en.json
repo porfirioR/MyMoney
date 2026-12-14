@@ -171,6 +171,8 @@
   "characters": "characters",
   "Concert": "Concert",
   "Shows": "Shows",
+  "Raffles": "Raffles and draws",
+  "Paperwork and fees": "Paperwork and fees",
   "Pharmacy": "Pharmacy",
   "Rent": "Rent",
   "Donations": "Donations",
@@ -388,6 +390,7 @@
     "all-dates": "All",
     "all-dates-hint": "Type at least {{count}} letters to search every date",
     "result-count": "{{count}} movements",
+    "result-count-one": "{{count}} movement",
     "goal-reached": "Goal reached!",
     "goal-exceeded": "You went over the goal by {{amount}}",
     "shown-in-movement": "Shown as an option when registering movements",
@@ -456,6 +459,7 @@
     "hide-empty": "Hide them",
     "restore": "Show the notice on the main screen again",
     "restored": "The notice will show again on the main screen when there is something to move",
+    "restored-nothing": "Done. There are no saving-like expenses or incomes to move now: the notice shows on the main screen when there are again",
     "delete-title": "Delete categories",
     "delete-kept": "They were not deleted because they still have movements: {{names}}.",
     "back": "Back",
@@ -526,9 +530,11 @@
   "search-messages": {
     "movements-label": "Search by description, category or amount",
     "movements-count": "{{count}} movements",
+    "movements-count-one": "{{count}} movement",
     "categories-label": "Search category",
     "description-amount-label": "Description or amount",
     "categories-count": "{{count}} categories",
+    "categories-count-one": "{{count}} category",
     "clear": "Clear",
     "no-results": "Nothing found for \"{{text}}\"",
     "no-results-tab": "No category in this tab matches the search"
@@ -751,7 +757,8 @@
   "check-all": {
     "check": "Check all",
     "uncheck": "Uncheck all",
-    "count": "{{count}} checked"
+    "count": "{{count}} checked",
+    "count-one": "{{count}} checked"
   },
   "doughnut-chart": {
     "others": "Others",

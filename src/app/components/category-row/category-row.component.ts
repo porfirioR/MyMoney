@@ -13,6 +13,7 @@ import { CategoryEvent } from '../../models/category-event.model'
 import { ResourceType } from '../../enums/resource-type.enum'
 import { DialogDeleteComponent } from '../dialog-delete/dialog-delete.component'
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_ICON_COLOR } from '../../constants/category.constants'
+import { ProgressService } from '../../services/progress.service'
 
 @Component({
   selector: 'app-category-row',
@@ -28,6 +29,7 @@ export class CategoryRowComponent implements OnInit {
   protected numberType = 'en'
 
   constructor(
+    private readonly progressService: ProgressService,
     private readonly dialog: MatDialog,
     private readonly userCategoryService: UserCategoryService,
     private readonly movementService: MovementService,
@@ -92,7 +94,7 @@ export class CategoryRowComponent implements OnInit {
         userCategory?.order ?? this.category.order ?? 0,
         userCategory?.budget ?? this.category.budget ?? null
       )
-      const docReference = await this.userCategoryService.upsertCategory(request)
+      const docReference = await this.progressService.track(this.userCategoryService.upsertCategory(request))
       if (docReference) {
         request.id = docReference.id
       }

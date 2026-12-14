@@ -23,5 +23,9 @@
     </span>
   </mat-toolbar>
   <div class="mat-toolbar-block"></div>
+  <!-- Loading, saving, moving...: right under the toolbar, so it is seen wherever the page was scrolled to -->
+  <mat-progress-bar class="page-progress" mode="indeterminate" *ngIf="loading || (progressService.busy$ | async)"></mat-progress-bar>
   <ng-content></ng-content>
+  <!-- Back to the top, on every screen, once part of the page was scrolled -->
+  <app-scroll-top></app-scroll-top>
 </ng-template>

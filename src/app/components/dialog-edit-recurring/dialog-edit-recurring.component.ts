@@ -12,6 +12,7 @@ import { HelperService } from '../../services/helper.service';
 import { NotificationService } from '../../services/notification.service';
 import { RecurringMovementService } from '../../services/recurring-movement.service';
 import { RelatedMovementService } from '../../services/related-movement.service';
+import { SearchHelper } from '../../services/search.helper';
 import { UserService } from '../../services/user.service';
 
 // Everything of a fixed movement: type, category, amount, day, description and goals.
@@ -31,6 +32,8 @@ export class DialogEditRecurringComponent implements OnInit {
   protected saving = false
   // Every category, grouped by type (the chosen type first): picking one of another type changes the type
   protected categoryGroups: { type: CategoryType, categories: CategoryModel[] }[] = []
+  // What is typed in the search at the top of the category list
+  protected categoryText = ''
   // Goals that can take the movements of this type, plus the ones it already had
   protected goals: RelatedMovementModel[] = []
   private allGoals: RelatedMovementModel[] = []
@@ -44,6 +47,13 @@ export class DialogEditRecurringComponent implements OnInit {
     day: new FormControl(this.data.day, Validators.required),
     relatedIds: new FormControl<string[]>(this.data.relatedIds ?? [], { nonNullable: true }),
   })
+
+  // The categories that match the search, by the name the user sees
+  protected get visibleCategoryGroups(): { type: CategoryType, categories: CategoryModel[] }[] {
+    return SearchHelper.filterCategoryGroups(this.categoryGroups, this.categoryText, x => this.translate.instant(x.name))
+  }
+
+  protected trackByType = (_: number, group: { type: CategoryType }): string => group.type
 
   constructor(
     private readonly dialogRef: MatDialogRef<DialogEditRecurringComponent, boolean>,

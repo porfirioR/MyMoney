@@ -29,6 +29,8 @@ interface MoveRow {
   target?: CategoryModel
   // Same type first, then the savings (for expenses and incomes)
   targets: { label: string, categories: CategoryModel[] }[]
+  // What is typed in the search at the top of the "Move to" list
+  targetSearch: string
   direction: SavingDirection
   // Undefined while it is being counted
   count?: number
@@ -107,6 +109,7 @@ export class MoveMovementsComponent implements OnInit {
         suggested: this.savingMode && !HelperService.isSaving(category.type) && this.moveToSavingService.isSavingLike(category),
         selected: false,
         targets: [],
+        targetSearch: '',
         direction: SavingDirection.Deposit,
         checked: new Set<string>(),
         movementSearch: ''
@@ -245,8 +248,7 @@ export class MoveMovementsComponent implements OnInit {
     !this.allChecked(row) && this.visibleMovements(row).some(x => row.checked.has(x.id!))
 
   // Checks or unchecks the ones shown (with a search, only the ones found)
-  protected toggleAll = (row: MoveRow): void => {
-    const check = !this.allChecked(row)
+  protected toggleAll = (row: MoveRow, check: boolean): void => {
     this.visibleMovements(row).forEach(x => check ? row.checked.add(x.id!) : row.checked.delete(x.id!))
   }
 
@@ -258,11 +260,13 @@ export class MoveMovementsComponent implements OnInit {
 
   protected trackById = (_: number, movement: MovementModel): string => movement.id!
 
+  protected trackByLabel = (_: number, group: { label: string }): string => group.label
+
   protected restoreNotice = async (): Promise<void> => {
     try {
-      await this.moveToSavingService.restoreNotice()
+      const pending = await this.moveToSavingService.restoreNotice()
       this.noticeDismissed = false
-      this.notificationService.message('move-to-saving.restored')
+      this.notificationService.message(pending ? 'move-to-saving.restored' : 'move-to-saving.restored-nothing')
     } catch (e) {
       this.notificationService.error(e)
     }
@@ -275,6 +279,10 @@ export class MoveMovementsComponent implements OnInit {
     row.count = row.movements.length
     row.checked = new Set(row.movements.map(x => x.id!))
   }
+
+  // The "Move to" options that match its search, by the name the user sees
+  protected filteredTargets = (row: MoveRow): { label: string, categories: CategoryModel[] }[] =>
+    SearchHelper.filterCategoryGroups(row.targets, row.targetSearch, x => this.translateService.instant(x.name))
 
   protected selectTarget = (row: MoveRow, target: CategoryModel): void => {
     row.target = target

@@ -1,5 +1,4 @@
-<app-page-layout title="move-to-saving.title" [backButton]="true" (back)="exit()">
-  <mat-progress-bar mode="indeterminate" *ngIf="moving"></mat-progress-bar>
+<app-page-layout title="move-to-saving.title" [backButton]="true" (back)="exit()" [loading]="moving">
   <main id="main">
     <ng-container>
       <!-- A withdrawal that brought back more than was put in left the saving below zero: the yield is missing -->
@@ -108,7 +107,7 @@
             </button>
           </footer>
         </mat-card>
-        <app-search-box class="category-search"
+        <app-search-box class="category-search sticky-search"
           label="search-messages.categories-label"
           countKey="search-messages.categories-count"
           [value]="searchText" (valueChange)="searchText = $event"
@@ -142,7 +141,8 @@
               </p>
               <mat-form-field class="w-100">
                 <mat-label>{{'move-to-saving.target' | translate}}</mat-label>
-                <mat-select [value]="row.target" [compareWith]="compareCategories" [disabled]="moving" (selectionChange)="selectTarget(row, $event.value)">
+                <mat-select [value]="row.target" [compareWith]="compareCategories" [disabled]="moving" (selectionChange)="selectTarget(row, $event.value)"
+                  (openedChange)="$event ? targetSearch.focus() : row.targetSearch = ''">
                   <!-- The chosen one also shows its icon -->
                   <mat-select-trigger>
                     <span class="category-option" *ngIf="row.target as target">
@@ -152,7 +152,8 @@
                       {{target.name | translate}}
                     </span>
                   </mat-select-trigger>
-                  <mat-optgroup *ngFor="let group of row.targets" [label]="group.label | translate">
+                  <app-select-search #targetSearch [(value)]="row.targetSearch" [empty]="filteredTargets(row).length === 0"></app-select-search>
+                  <mat-optgroup *ngFor="let group of filteredTargets(row); trackBy: trackByLabel" [label]="group.label | translate">
                     <mat-option *ngFor="let target of group.categories" [value]="target">
                       <span class="category-option">
                         <span customColor class="category-avatar" [color]="target.color" [backgroundColor]="target.backgroundColor">
@@ -181,7 +182,7 @@
                   [count]="visibleMovements(row).length" [numberType]="numberType">
                 </app-search-box>
                 <app-check-all class="check-all" [checked]="allChecked(row)" [indeterminate]="someChecked(row)"
-                  [disabled]="moving || visibleMovements(row).length === 0" (toggle)="toggleAll(row)">
+                  [disabled]="moving || visibleMovements(row).length === 0" (toggle)="toggleAll(row, $event)">
                 </app-check-all>
                 <article class="movement-line" *ngFor="let movement of visibleMovements(row); trackBy: trackById" [class.unchecked]="!row.checked.has(movement.id!)">
                   <mat-checkbox color="primary" [checked]="row.checked.has(movement.id!)" [disabled]="moving"
