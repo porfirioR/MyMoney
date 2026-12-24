@@ -12,6 +12,4 @@ export class ComparisonChipComponent {
   @Input() comparison?: ComparisonModel
   // Name of the previous period: "nov", "2025"
   @Input() period = ''
-  // The period on its own line, centered: under the totals of the header
-  @Input() stacked = false
 }

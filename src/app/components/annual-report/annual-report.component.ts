@@ -1,5 +1,6 @@
 import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { formatNumber } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -36,6 +37,18 @@ interface PreviousYearModel {
   income: MovementModel[]
 }
 
+// A line of the result: "Gastaste − 58.000.000", and below how it went against the year before
+interface ResultRowModel {
+  type: CategoryType
+  label: string
+  title: string
+  sign: '' | '−' | '+'
+  amount: number
+  // Without movements there is no panel to open
+  hasDetails: boolean
+  comparison?: { text: string, good?: boolean }
+}
+
 @Component({
   selector: 'app-annual-report',
   templateUrl: './annual-report.component.html',
@@ -44,11 +57,6 @@ interface PreviousYearModel {
 export class AnnualReportComponent implements OnInit {
   private minValidYear = 2018
   protected year: number = new Date().getFullYear()
-  // The colors of the theme, so they follow the light and dark modes
-  protected redColor = 'var(--danger)'
-  protected greenColor = 'var(--success)'
-  protected neutralColor = 'var(--text-secondary)'
-  protected savingColor = 'var(--saving)'
   // One bar per month with what was left (incomes - expenses): green to the right, red to the left
   protected monthsChartData: ChartConfiguration<'bar'>['data'] = {
     labels: Object.keys(MonthType).filter((v) => isNaN(Number(v))).map(x => this.translateService.instant(x)),
@@ -120,8 +128,8 @@ export class AnnualReportComponent implements OnInit {
   protected available: number = 0
   // Everything kept in the savings on December 31 (movements of every year up to then)
   protected savingClosingBalance: number = 0
-  // Carried balance (configuration): on January 1 (or on the first day of its start month, that year) and on
-  // December 31. undefined while it is off, the year is before its start or it could not be read; opening null while reading
+  // Carried balance (configuration): on January 1 (or on the first day of its start month, that year) and at the
+  // end of the year (today while it runs). undefined while it is off, the year is before its start or it could not be read; opening null while reading
   protected carryOver?: { opening: number | null, closing: number, startMonth?: string }
   private carryOverYear?: number
   protected numberType = NumberType.English
@@ -138,16 +146,14 @@ export class AnnualReportComponent implements OnInit {
   protected visibleSavingGroups: GroupMovementCategoryModel[] = []
   protected searchCount = 0
   protected searchTotal: number | null = null
-  // Against the year before: totals, each category and, if chosen, its bars by month
+  // Against the year before: each category
   protected comparisons = new Map<string, ComparisonModel>()
-  protected incomeComparison?: ComparisonModel
-  protected expenseComparison?: ComparisonModel
-  protected savedComparison?: ComparisonModel
   protected previousYearLabel = ''
-  // While the year runs: "Comparado con el mismo tramo de 2025 (1 ene – 3 dic)"
-  protected partialNote = ''
-  // The answer to "how did the year go?", in a few sentences above the charts
-  protected summaryLines: { text: string, good?: boolean, same?: boolean }[] = []
+  // The result of the year as a bill: incomes - expenses - saved
+  protected resultRows: ResultRowModel[] = []
+  protected biggestExpense = ''
+  // While the year runs: "2025 se cuenta hasta la misma fecha (3 dic)", or that it is too early to compare
+  protected comparisonNote = ''
   private previous?: { year: number, data: PreviousYearModel | null }
 
   constructor(
@@ -192,6 +198,28 @@ export class AnnualReportComponent implements OnInit {
     return !this.savingTotals.isEmpty
   }
 
+  protected get isCurrentYear(): boolean {
+    return this.year === new Date().getFullYear()
+  }
+
+  protected get hasMovements(): boolean {
+    return this.incomeAmount !== 0 || this.expenseAmount !== 0 || this.hasSavings
+  }
+
+  protected get outcome(): 'left' | 'short' | 'even' {
+    return this.available > 0 ? 'left' : this.available < 0 ? 'short' : 'even'
+  }
+
+  // Why there was money left or missing, in a sentence. Breaking even explains itself
+  protected get outcomeReason(): string {
+    if (this.available === 0) { return '' }
+    const saved = this.savingTotals.saved
+    return `annual-summary.reason.${this.outcome}${saved > 0 ? '-saving' : saved < 0 ? '-withdrawing' : ''}`
+  }
+
+  // The sign is told by the words or shown apart
+  protected absolute = (amount: number): number => Math.abs(amount)
+
   private subscribeMovements = (expense: MovementModel[], income: MovementModel[], savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel | null): void => {
     this.expenseAmount = 0
     this.incomeAmount = 0
@@ -202,9 +230,10 @@ export class AnnualReportComponent implements OnInit {
     this.prepareChartDataForIncomeCategory(income)
     this.prepareSavings(saving, savingsUntilYearEnd)
     this.prepareMonthsChartData(expense, income, saving)
-    this.prepareComparison(savingsUntilYearEnd, previous)
+    this.prepareSummary(savingsUntilYearEnd, previous)
     this.balance = this.incomeAmount - this.expenseAmount
-    this.available = this.balance - this.savingTotals.saved
+    // Without the noise of adding decimals (0.1 + 0.2), so breaking even is exactly 0
+    this.available = Math.round((this.balance - this.savingTotals.saved) * 100) / 100
     this.loadCarryOver(expense, income, saving)
     // New references, so the charts already drawn are redrawn with the new values
     this.monthsChartData = { ...this.monthsChartData }
@@ -226,7 +255,7 @@ export class AnnualReportComponent implements OnInit {
     const left = fromStart(income).reduce((a, b) => a + b.amount, 0)
       - fromStart(expense).reduce((a, b) => a + b.amount, 0)
       - HelperService.getSavingTotals(fromStart(saving)).saved
-    const startMonth = month > 0 ? MonthType[month] : undefined
+    const startMonth = month > 0 ? ComparisonHelper.monthName(new Date(year, month, 1), this.language) : undefined
     // Reloads after editing keep the previous value on screen while reading
     const keep = this.carryOverYear === year && this.carryOver ? this.carryOver : undefined
     this.carryOverYear = year
@@ -368,38 +397,43 @@ export class AnnualReportComponent implements OnInit {
     )
   }
 
-  // The savings of the year before come from the same reading (every saving up to the end of this year)
-  private prepareComparison = (savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel | null): void => {
+  private prepareSummary = (savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel | null): void => {
     this.comparisons = new Map()
-    this.incomeComparison = this.expenseComparison = this.savedComparison = undefined
-    this.partialNote = ''
-    this.summaryLines = []
+    this.comparisonNote = ''
+    const saved = this.savingTotals.saved
+    this.resultRows = [
+      { type: CategoryType.income, label: 'annual-summary.row.income', title: 'Income details', sign: '', amount: this.incomeAmount, hasDetails: true },
+      { type: CategoryType.expense, label: 'annual-summary.row.expense', title: 'Expense details', sign: '−', amount: this.expenseAmount, hasDetails: true },
+      // Taking out more than what was put in adds to the result
+      {
+        type: CategoryType.saving,
+        label: saved < 0 ? 'annual-summary.row.withdrawn' : 'annual-summary.row.saving',
+        title: 'saving-messages.details',
+        sign: saved < 0 ? '+' : '−',
+        amount: saved,
+        hasDetails: this.hasSavings
+      }
+    ]
     if (previous) {
       this.compareWithPreviousYear(savingsUntilYearEnd, previous)
     }
+    // Who does not save does not need the row, unless the year before did
+    this.resultRows = this.resultRows.filter(x => x.type !== CategoryType.saving || x.hasDetails || x.comparison)
     // The groups are sorted by amount: the first one is the biggest expense
     const biggest = this.expenseGroupMovementCategoryModel[0]
-    if (biggest) {
-      this.summaryLines.push({ text: this.translateService.instant('compare-messages.biggest-expense', {
-        category: this.translateService.instant(biggest.categoryName),
-        amount: ComparisonHelper.rounded(biggest.amount, this.numberType)
-      }) })
-    }
+    this.biggestExpense = biggest ? this.translateService.instant('annual-summary.biggest-expense', {
+      category: this.translateService.instant(biggest.categoryName),
+      amount: formatNumber(biggest.amount, this.numberType)
+    }) : ''
   }
 
+  // The savings of the year before come from the same reading (every saving up to the end of this year)
   private compareWithPreviousYear = (savingsUntilYearEnd: MovementModel[], previous: PreviousYearModel): void => {
     const period = ComparisonHelper.previousYear(this.year)
     this.previousYearLabel = String(this.year - 1)
     if (period.tooEarly) {
-      this.summaryLines.push({ text: this.translateService.instant('compare-messages.too-early-year') })
+      this.comparisonNote = this.translateService.instant('compare-messages.too-early-year')
       return
-    }
-    if (period.partial) {
-      this.partialNote = this.translateService.instant('compare-messages.partial-year', {
-        year: this.year - 1,
-        start: ComparisonHelper.dayName(period.date, this.language),
-        end: ComparisonHelper.dayName(period.cutDate, this.language)
-      })
     }
     const inPeriod = (x: MovementModel) => x.time >= period.start && x.time <= period.end
     const before: Record<string, MovementModel[]> = {
@@ -407,43 +441,59 @@ export class AnnualReportComponent implements OnInit {
       [CategoryType.income]: previous.income.filter(inPeriod),
       [CategoryType.saving]: savingsUntilYearEnd.filter(inPeriod)
     }
-    // Same order as the main screen: incomes, expenses, savings
-    const now: [CategoryType, GroupMovementCategoryModel[], number][] = [
-      [CategoryType.income, this.incomeGroupMovementCategoryModel, this.incomeAmount],
-      [CategoryType.expense, this.expenseGroupMovementCategoryModel, this.expenseAmount],
-      [CategoryType.saving, this.savingGroupMovementCategoryModel, this.savingTotals.saved]
-    ]
-    const results = now.map(([type, groups, amount]) => {
-      const previousTotals = ComparisonHelper.totalsByCategory(before[type])
+    const groupsByType: Record<string, GroupMovementCategoryModel[]> = {
+      [CategoryType.expense]: this.expenseGroupMovementCategoryModel,
+      [CategoryType.income]: this.incomeGroupMovementCategoryModel,
+      [CategoryType.saving]: this.savingGroupMovementCategoryModel
+    }
+    this.resultRows.forEach(row => {
+      const groups = groupsByType[row.type]
+      const previousTotals = ComparisonHelper.totalsByCategory(before[row.type])
       groups.forEach(group => {
-        const comparison = ComparisonHelper.compare(group.amount, previousTotals.get(group.categoryId!) ?? 0, type)
+        const comparison = ComparisonHelper.compare(group.amount, previousTotals.get(group.categoryId!) ?? 0, row.type)
         if (comparison && group.categoryId) {
           this.comparisons.set(group.categoryId, comparison)
         }
       })
-      const total = ComparisonHelper.compare(amount, ComparisonHelper.total(before[type], type), type)
+      // "Sacaste del ahorro, menos de la mitad que en 2025" would compare different things
+      const total = row.amount < 0 ? undefined : ComparisonHelper.compare(row.amount, ComparisonHelper.total(before[row.type], row.type), row.type)
       if (total) {
-        const currentTotals = new Map(groups.map(x => [x.categoryId!, x.amount]))
-        const causeId = ComparisonHelper.cause(currentTotals, previousTotals, total.kind)
-        const cause = causeId ? this.userService.getAllCategories().find(x => x.id === causeId)?.name : undefined
-        this.summaryLines.push({
-          text: ComparisonHelper.sentence(
-            (key, params) => this.translateService.instant(key, params),
-            total, type, period.partial ? 'partial-year' : 'closed', String(this.year), String(this.year - 1),
-            cause ? this.translateService.instant(cause) : undefined,
-            ComparisonHelper.rounded(amount, this.numberType)
-          ),
-          good: total.good,
-          same: total.kind === 'same'
-        })
+        row.comparison = this.describeComparison(total, new Map(groups.map(x => [x.categoryId!, x.amount])), previousTotals)
       }
-      return total
     })
-    ;[this.incomeComparison, this.expenseComparison, this.savedComparison] = results
+    if (period.partial && this.resultRows.some(x => x.comparison)) {
+      this.comparisonNote = this.translateService.instant('annual-summary.same-date', {
+        year: this.previousYearLabel,
+        date: ComparisonHelper.dayName(period.cutDate, this.language)
+      })
+    }
   }
 
-  // A total of the header opens its details below and scrolls to them
-  protected openDetails = (panel: MatExpansionPanel | undefined, id: string): void => {
+  // "Menos de la mitad que en 2025 (9.000.000), sobre todo por Viajes". The amount is always the one of the year before.
+  // Only the big changes have a color and a cause
+  private describeComparison = (comparison: ComparisonModel, current: Map<string, number>, previous: Map<string, number>): ResultRowModel['comparison'] => {
+    const isBig = ComparisonHelper.isBigChange(comparison)
+    const causeId = isBig ? ComparisonHelper.cause(current, previous, comparison.kind) : undefined
+    const cause = causeId ? this.userService.getAllCategories().find(x => x.id === causeId)?.name : undefined
+    const text = this.translateService.instant('annual-summary.versus', {
+      words: this.translateService.instant(`compare-messages.words.${comparison.word}`, { times: comparison.times }),
+      period: this.previousYearLabel,
+      amount: formatNumber(comparison.previous, this.numberType)
+    })
+    return {
+      text: ComparisonHelper.capitalize(text)
+        + (cause ? this.translateService.instant('compare-messages.because', { category: this.translateService.instant(cause) }) : ''),
+      good: isBig ? comparison.good : undefined
+    }
+  }
+
+  protected trackByRow = (_: number, row: ResultRowModel): string => row.type
+
+  // A row of the result opens its details below and scrolls to them
+  protected openDetails = (type: CategoryType): void => {
+    const [panel, id] = type === CategoryType.income ? [this.incomePanel, 'income-details']
+      : type === CategoryType.expense ? [this.expensePanel, 'expense-details']
+      : [this.savingPanel, 'saving-details']
     if (!panel) { return }
     panel.open()
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
@@ -545,8 +595,6 @@ export class AnnualReportComponent implements OnInit {
   // Incomes and expenses are shown positive; savings with their effect on the balance
   protected getAmount = (movement: MovementModel): number =>
     HelperService.isSaving(movement.type) ? HelperService.getSavingEffect(movement) : movement.amount
-
-  protected getBalanceColor = (): string => this.available > 0 ? this.greenColor : this.available < 0 ? this.redColor : this.neutralColor
 
   private groupByCategoryName = (movements: MovementModel[]): GroupMovementCategoryModel[] => {
     const groups: GroupMovementCategoryModel[] = []

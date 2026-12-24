@@ -607,18 +607,15 @@
     "sentence": {
       "expense": {
         "closed": "In {{current}} you spent {{words}} in {{period}}",
-        "partial-month": "So far you spent {{words}} at this point of {{period}}",
-        "partial-year": "So far in {{current}} you spent {{words}} in the same part of {{period}}"
+        "partial-month": "So far you spent {{words}} at this point of {{period}}"
       },
       "income": {
         "closed": "In {{current}} you earned {{words}} in {{period}}",
-        "partial-month": "So far you earned {{words}} at this point of {{period}}",
-        "partial-year": "So far in {{current}} you earned {{words}} in the same part of {{period}}"
+        "partial-month": "So far you earned {{words}} at this point of {{period}}"
       },
       "saving": {
         "closed": "In {{current}} you saved {{words}} in {{period}}",
-        "partial-month": "So far you saved {{words}} at this point of {{period}}",
-        "partial-year": "So far in {{current}} you saved {{words}} in the same part of {{period}}"
+        "partial-month": "So far you saved {{words}} at this point of {{period}}"
       }
     },
     "because": ", mostly because of {{category}}",
@@ -626,10 +623,46 @@
     "chip": "{{words}} in",
     "too-early-month": "The month has just started, it is too early to compare.",
     "too-early-year": "The year has just started, it is too early to compare.",
-    "partial-year": "Compared with the same part of {{year}} ({{start}} – {{end}}).",
-    "biggest-expense": "Your biggest expense was {{category}} ({{amount}}).",
-    "summary-title": "Summary",
     "amounts-partial": "So far: {{current}} · Same part of {{periodName}}: {{previous}}"
+  },
+  "annual-summary": {
+    "title-current": "So far in {{year}}",
+    "title-closed": "In {{year}}",
+    "empty": "There are no movements in this year.",
+    "outcome": {
+      "left": "You had {{amount}} left",
+      "short": "You were {{amount}} short",
+      "even": "You broke even"
+    },
+    "reason": {
+      "left": "You earned more than you spent.",
+      "left-saving": "This is what was left after spending and saving.",
+      "left-withdrawing": "Including what you took out of your savings.",
+      "short": "You spent more than you earned.",
+      "short-saving": "You spent and saved more than you earned.",
+      "short-withdrawing": "You spent more than you earned and took money out of your savings."
+    },
+    "row": {
+      "income": "You earned",
+      "expense": "You spent",
+      "saving": "You saved",
+      "withdrawn": "Taken out of savings"
+    },
+    "total": {
+      "left": "Left",
+      "short": "Short by",
+      "even": "Left"
+    },
+    "versus": "{{words}} in {{period}} ({{amount}})",
+    "same-date": "{{year}} is counted up to the same date ({{date}}).",
+    "biggest-expense": "Your biggest expense: {{category}} ({{amount}})",
+    "balance": {
+      "title": "Your balance",
+      "opening": "At the start of {{period}}",
+      "today": "Today",
+      "closing": "At the end of {{year}}",
+      "start-note": "It counts from {{month}}, so it may not match the result of the year."
+    }
   },
   "months-chart": {
     "title": "How much was left each month?",
@@ -777,9 +810,6 @@
     "initial-hint": "What you had when that month started. It can be 0 or negative",
     "month-available": "Available this month",
     "previous": "Previous balance",
-    "closing": "Closing balance",
-    "year-opening": "Balance on January 1",
-    "year-opening-from": "Balance on {{month}} 1, {{year}}",
-    "year-closing": "Balance on December 31"
+    "closing": "Closing balance"
   }
 }

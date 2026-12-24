@@ -20,13 +20,4 @@
   &.bad {
     color: var(--danger);
   }
-
-  // "Bastante más que en" and the year below, both centered
-  &.stacked {
-    text-align: center;
-
-    & .period {
-      display: block;
-    }
-  }
 }

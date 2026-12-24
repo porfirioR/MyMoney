@@ -1,8 +1,7 @@
 <span class="comparison" *ngIf="comparison && comparison.kind !== 'same'"
   [class.good]="comparison.good === true"
-  [class.bad]="comparison.good === false"
-  [class.stacked]="stacked">
+  [class.bad]="comparison.good === false">
   {{'compare-messages.chip' | translate: {
     words: (('compare-messages.words.' + comparison.word) | translate: { times: comparison.times })
-  } }} <span class="period">{{period}}</span>
+  } }} {{period}}
 </span>

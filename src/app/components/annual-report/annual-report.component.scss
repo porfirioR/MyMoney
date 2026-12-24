@@ -1,9 +1,3 @@
-.mat-card-header {
-  display: flex;
-  flex-direction: column;
-  margin: 1rem;
-}
-
 .mat-card, .mat-accordion { 
   margin: 1rem;
 }
@@ -86,14 +80,6 @@ li:last-child .movement-row {
   color: var(--warn) !important;
 }
 
-.icon-rotate-270 {
-  -webkit-transform: rotate(270deg);
-  -moz-transform: rotate(270deg);
-  -ms-transform: rotate(270deg);
-  -o-transform: rotate(270deg);
-  transform: rotate(270deg);
-}
-
 .mat-mini-fab {
   box-shadow: unset;
 }
@@ -125,68 +111,144 @@ canvas {
   }
 }
 
-// Yields and available money of the year, under the totals
-.saving-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--divider);
-  font-size: 14px;
-  color: var(--text-secondary);
-
-  & strong {
-    margin-left: 0.25rem;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
+// The result of the year and the carried balance: the text on the left, the amounts in a column on the right
+.year-result, .year-balance {
+  & h2 {
+    margin: 0 0 0.75rem;
+    font-size: 16px;
+    font-weight: 500;
   }
 
-  & .available {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-    font-size: 16px;
+  & p {
+    margin: 0;
+  }
+
+  & .good {
+    color: var(--success-soft);
+  }
+
+  & .bad {
+    color: var(--danger-soft);
+  }
+
+  & .no-movements, & .comparison-note {
+    font-size: 13px;
+    color: var(--text-secondary);
   }
 }
 
-// Carried balance, under the available: on the left how the year started, on the right how it ended
-.carry-over {
+// "Te faltaron 2.000.000": the first thing to read
+.outcome {
   display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--active-bg);
+
+  &.good {
+    background: var(--success-bg);
+  }
+
+  &.bad {
+    background: var(--danger-bg);
+  }
+
+  & strong {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  & span {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+}
+
+// Each row is a full-width tap target; the arrow has its own column, so the amounts stay aligned with the total
+.result-row {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled), &:focus-visible {
+    background: var(--active-bg);
+    outline: none;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.result-more {
+  position: absolute;
+  top: 0.6rem;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--text-secondary);
+}
+
+.result-line {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.5rem;
-  font-size: 14px;
-  color: var(--text-secondary);
+  gap: 0 1rem;
+  font-size: 16px;
+}
 
-  & strong {
-    margin-left: 0.25rem;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  & .carry-over-closing {
-    margin-left: auto;
-    font-size: 16px;
-  }
-
-  & .negative {
-    color: var(--danger);
-  }
+.result-amount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 
   // While it is being read
-  & .pending {
+  &.pending {
     opacity: 0.4;
-    animation: carry-over-pending 1.2s ease-in-out infinite alternate;
+    animation: amount-pending 1.2s ease-in-out infinite alternate;
   }
 }
 
-@keyframes carry-over-pending {
+@keyframes amount-pending {
   to { opacity: 0.15; }
+}
+
+.result-comparison {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.result-total {
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  border-top: 1px solid var(--divider);
+  font-weight: 500;
+}
+
+.result-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 14px;
+}
+
+.year-balance .result-line {
+  padding: 0.25rem 0;
 }
 
 // Income, expense and saving details: less side padding, so the categories have more room
@@ -194,76 +256,10 @@ canvas {
   padding: 0 10px 16px;
 }
 
-// Space between each title and its icon in the totals
-// Under each total: "+8% vs 2025"
-// Away from the dividers, so the text does not touch them
-.amount-header app-comparison-chip {
-  justify-content: center;
-  width: 100%;
-  margin-top: -0.5rem;
-  padding: 0 0.5rem;
-  box-sizing: border-box;
-}
-
-// "En 2026 gastaste bastante menos que en 2025, sobre todo por Salud." A colored mark tells good from bad news
-.year-summary h2 {
-  margin: 0 0 0.75rem;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.year-summary p {
-  margin: 0 0 0.5rem;
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--divider);
-  font-size: 15px;
-
-  &.good {
-    border-left-color: var(--success);
-  }
-
-  &.bad {
-    border-left-color: var(--danger);
-  }
-
-  // About the same: neither good nor bad news
-  &.same {
-    border-left-color: var(--saving);
-  }
-
-  &.comparison-note {
-    margin: 0;
-    padding-left: 0;
-    border-left: none;
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
-}
-
 // Under the amount of the category, aligned to the right like the amount
 .group-header app-comparison-chip {
   align-self: flex-end;
   text-align: right;
-}
-
-// Each total is centered in its block and opens its details below
-.amount-header article {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  border-radius: 8px;
-  text-align: center;
-  cursor: pointer;
-
-  & strong.flex-center {
-    justify-content: center;
-  }
-}
-
-.amount-header strong.flex-center {
-  gap: 0.25rem;
 }
 
 // Months inside a category: a block per month, its title and total over its movements

@@ -12,86 +12,57 @@
   <main id="main">
     <app-skeleton *ngIf="loading" [cards]="3"></app-skeleton>
     <ng-container *ngIf="!loading">
-      <!-- How the year went, in words, before any chart -->
-      <mat-card class="year-summary" *ngIf="summaryLines.length > 0">
-        <h2>{{'compare-messages.summary-title' | translate}}</h2>
-        <p *ngFor="let line of summaryLines" [class.good]="line.good === true" [class.bad]="line.good === false" [class.same]="line.same">{{line.text}}</p>
-        <p class="comparison-note" *ngIf="partialNote">{{partialNote}}</p>
-      </mat-card>
-      <mat-card class="mat-card-header">
-        <main class="amount-header">
-          <article matRipple role="button" tabindex="0" [title]="'Income details' | translate"
-            (click)="openDetails(incomePanel, 'income-details')" (keydown.enter)="openDetails(incomePanel, 'income-details')">
-            <strong class="flex-center">
-              {{'Incomes' | translate}}
-              <span customColor [color]="greenColor" [backgroundColor]="'transparent'">
-                <i class="material-icons-outlined notranslate">trending_up</i>
-              </span>
-            </strong>
-            <p>
-              {{incomeAmount | number:'' : numberType}}
-            </p>
-            <app-comparison-chip [comparison]="incomeComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
-          </article>
-          <hr>
-          <article matRipple role="button" tabindex="0" [title]="'Expense details' | translate"
-            (click)="openDetails(expensePanel, 'expense-details')" (keydown.enter)="openDetails(expensePanel, 'expense-details')">
-            <strong class="flex-center">
-              {{'Expenses' | translate}}
-              <span customColor [color]="redColor" [backgroundColor]="'transparent'">
-                <i class="material-icons-outlined notranslate">trending_down</i>
-              </span>
-            </strong>
-            <p>
-              {{expenseAmount | number:'' : numberType}}
-            </p>
-            <app-comparison-chip [comparison]="expenseComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
-          </article>
-          <hr>
-          <!-- Savings are not expenses, but that money is no longer available to spend -->
-          <article matRipple role="button" tabindex="0" [title]="'saving-messages.details' | translate"
-            (click)="openDetails(savingPanel, 'saving-details')" (keydown.enter)="openDetails(savingPanel, 'saving-details')">
-            <strong class="flex-center">
-              {{'saving-messages.saved' | translate}}
-              <span customColor [color]="savingColor" [backgroundColor]="'transparent'">
-                <i class="material-icons-outlined notranslate">savings</i>
-              </span>
-            </strong>
-            <p>
-              {{savingTotals.saved | number:'' : numberType}}
-            </p>
-            <app-comparison-chip [comparison]="savedComparison" [period]="previousYearLabel" [stacked]="true"></app-comparison-chip>
-          </article>
-        </main>
-        <!-- What was left to spend: incomes - expenses - saved -->
-        <footer class="saving-summary">
-          <span *ngIf="savingTotals.yields">
-            {{(savingTotals.yields > 0 ? 'saving-messages.yields-earned' : 'saving-messages.yields-lost') | translate}}
-            <strong>{{(savingTotals.yields > 0 ? savingTotals.yields : -savingTotals.yields) | number:'' : numberType}}</strong>
-          </span>
-          <span class="available">
-            {{'saving-messages.available' | translate}}
-            <strong>{{available | number:'' : numberType}}</strong>
-            <span customColor [color]="getBalanceColor()" [backgroundColor]="'transparent'">
-              <i class="material-icons-outlined notranslate icon-rotate-270">import_export</i>
+      <!-- How the year went, read from top to bottom like a bill: the result first, then where it comes from -->
+      <mat-card class="year-result">
+        <h2>{{(isCurrentYear ? 'annual-summary.title-current' : 'annual-summary.title-closed') | translate: { year: year } }}</h2>
+        <p class="no-movements" *ngIf="!hasMovements; else yearResult">{{'annual-summary.empty' | translate}}</p>
+        <ng-template #yearResult>
+          <div class="outcome" [class.good]="available > 0" [class.bad]="available < 0">
+            <strong>{{'annual-summary.outcome.' + outcome | translate: { amount: (absolute(available) | number:'' : numberType) } }}</strong>
+            <span *ngIf="outcomeReason">{{outcomeReason | translate}}</span>
+          </div>
+          <!-- Incomes - expenses - saved = the result. Tapping a row opens its details -->
+          <button type="button" matRipple class="result-row" *ngFor="let row of resultRows; trackBy: trackByRow"
+            [disabled]="!row.hasDetails" [title]="row.title | translate" (click)="openDetails(row.type)">
+            <span class="result-line">
+              <span>{{row.label | translate}}</span>
+              <span class="result-amount">{{row.sign}} {{absolute(row.amount) | number:'' : numberType}}</span>
             </span>
+            <span class="result-comparison" *ngIf="row.comparison as comparison"
+              [class.good]="comparison.good === true" [class.bad]="comparison.good === false">{{comparison.text}}</span>
+            <mat-icon class="result-more" *ngIf="row.hasDetails">chevron_right</mat-icon>
+          </button>
+          <p class="result-line result-total">
+            <span>{{'annual-summary.total.' + outcome | translate}}</span>
+            <strong class="result-amount" [class.good]="available > 0" [class.bad]="available < 0">{{absolute(available) | number:'' : numberType}}</strong>
+          </p>
+          <div class="result-notes">
+            <p *ngIf="biggestExpense">{{biggestExpense}}</p>
+            <!-- Apart: the yields stay inside the savings, so they are not part of the result -->
+            <p *ngIf="savingTotals.yields">
+              {{(savingTotals.yields > 0 ? 'saving-messages.yields-earned' : 'saving-messages.yields-lost') | translate}}
+              {{absolute(savingTotals.yields) | number:'' : numberType}}
+            </p>
+            <p class="comparison-note" *ngIf="comparisonNote">{{comparisonNote}}</p>
+          </div>
+        </ng-template>
+      </mat-card>
+      <!-- Carried balance (configuration): what there was when the year (or the option) started and what there is now -->
+      <mat-card class="year-balance" *ngIf="carryOver">
+        <h2>{{'annual-summary.balance.title' | translate}}</h2>
+        <p class="result-line">
+          <span>{{'annual-summary.balance.opening' | translate: { period: carryOver.startMonth ?? year } }}</span>
+          <span class="result-amount" [class.pending]="carryOver.opening === null">
+            {{carryOver.opening === null ? '••••••' : (carryOver.opening | number:'' : numberType)}}
           </span>
-        </footer>
-        <!-- Carried balance (configuration): what there was when the year (or the option) started and at its end -->
-        <footer class="carry-over" *ngIf="carryOver">
-          <span>
-            {{(carryOver.startMonth ? 'carry-over.year-opening-from' : 'carry-over.year-opening') | translate: { month: ((carryOver.startMonth ?? '') | translate), year: year } }}
-            <strong [class.negative]="carryOver.opening !== null && carryOver.opening < 0" [class.pending]="carryOver.opening === null">
-              {{carryOver.opening === null ? '••••••' : (carryOver.opening | number:'' : numberType)}}
-            </strong>
-          </span>
-          <span class="carry-over-closing">
-            {{'carry-over.year-closing' | translate: { year: year } }}
-            <strong [class.negative]="carryOver.opening !== null && carryOver.closing < 0" [class.pending]="carryOver.opening === null">
-              {{carryOver.opening === null ? '••••••' : (carryOver.closing | number:'' : numberType)}}
-            </strong>
-          </span>
-        </footer>
+        </p>
+        <p class="result-line">
+          <span>{{(isCurrentYear ? 'annual-summary.balance.today' : 'annual-summary.balance.closing') | translate: { year: year } }}</span>
+          <strong class="result-amount" [class.bad]="carryOver.opening !== null && carryOver.closing < 0" [class.pending]="carryOver.opening === null">
+            {{carryOver.opening === null ? '••••••' : (carryOver.closing | number:'' : numberType)}}
+          </strong>
+        </p>
+        <p class="comparison-note" *ngIf="carryOver.startMonth">{{'annual-summary.balance.start-note' | translate: { month: carryOver.startMonth } }}</p>
       </mat-card>
       <!-- Right after the totals: how each month went. Tapping a month opens its report -->
       <mat-card class="months-card">
