@@ -59,6 +59,11 @@ export class ComparisonHelper {
     return { ...base, kind: 'up', word, good }
   }
 
+  // "A bit more" or "a bit less" is a normal variation, not news
+  static isBigChange(comparison: ComparisonModel): boolean {
+    return !['same', 'up-little', 'down-little'].includes(comparison.word)
+  }
+
   // The category that explains the change the most: the one that went up the most when the total went up
   static cause(current: Map<string, number>, previous: Map<string, number>, kind: ComparisonKind): string | undefined {
     if (kind === 'same') { return undefined }
@@ -138,7 +143,7 @@ export class ComparisonHelper {
     translate: (key: string, params?: object) => string,
     comparison: ComparisonModel,
     type: string,
-    form: 'closed' | 'partial-month' | 'partial-year',
+    form: 'closed' | 'partial-month',
     current: string,
     period: string,
     cause?: string,

@@ -101,12 +101,15 @@ $my-dark-theme: mat.define-dark-theme((
   --primary: #82b366;
   --success: #2e7d32;
   --success-bg: #e8f5e9;
+  // Softer, for results told in words
+  --success-soft: #39754a;
   // Savings are neither expense (red) nor income (green)
   --saving: #1565c0;
   --saving-bg: #e3f2fd;
   --danger: #c62828;
   --warn: #f44336;
   --danger-bg: #ffebee;
+  --danger-soft: #ad4640;
   --caution: #ef6c00;
   --active-bg: #f0f6ed;
   --skeleton-base: #eeeeee;
@@ -126,11 +129,13 @@ $my-dark-theme: mat.define-dark-theme((
   --primary: #a8ca94;
   --success: #81c784;
   --success-bg: rgb(129 199 132 / 16%);
+  --success-soft: #9ccc9f;
   --saving: #90caf9;
   --saving-bg: rgb(144 202 249 / 16%);
   --danger: #ef9a9a;
   --warn: #ef5350;
   --danger-bg: rgb(239 154 154 / 16%);
+  --danger-soft: #efaaa6;
   --caution: #ffb74d;
   --active-bg: rgb(130 179 102 / 18%);
   --skeleton-base: #3a3a3a;

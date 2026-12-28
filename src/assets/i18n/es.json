@@ -617,18 +617,15 @@
     "sentence": {
       "expense": {
         "closed": "En {{current}} gastaste {{words}} en {{period}}",
-        "partial-month": "Hasta hoy gastaste {{words}} a esta altura de {{period}}",
-        "partial-year": "En lo que va de {{current}} gastaste {{words}} en el mismo tramo de {{period}}"
+        "partial-month": "Hasta hoy gastaste {{words}} a esta altura de {{period}}"
       },
       "income": {
         "closed": "En {{current}} cobraste {{words}} en {{period}}",
-        "partial-month": "Hasta hoy cobraste {{words}} a esta altura de {{period}}",
-        "partial-year": "En lo que va de {{current}} cobraste {{words}} en el mismo tramo de {{period}}"
+        "partial-month": "Hasta hoy cobraste {{words}} a esta altura de {{period}}"
       },
       "saving": {
         "closed": "En {{current}} guardaste {{words}} en {{period}}",
-        "partial-month": "Hasta hoy guardaste {{words}} a esta altura de {{period}}",
-        "partial-year": "En lo que va de {{current}} guardaste {{words}} en el mismo tramo de {{period}}"
+        "partial-month": "Hasta hoy guardaste {{words}} a esta altura de {{period}}"
       }
     },
     "because": ", sobre todo por {{category}}",
@@ -636,10 +633,46 @@
     "chip": "{{words}} en",
     "too-early-month": "Recién empieza el mes, todavía es pronto para comparar.",
     "too-early-year": "Recién empieza el año, todavía es pronto para comparar.",
-    "partial-year": "Comparado con el mismo tramo de {{year}} ({{start}} – {{end}}).",
-    "biggest-expense": "Tu mayor gasto fue {{category}} ({{amount}}).",
-    "summary-title": "Resumen",
     "amounts-partial": "Hasta hoy: {{current}} · Mismo tramo de {{periodName}}: {{previous}}"
+  },
+  "annual-summary": {
+    "title-current": "En lo que va de {{year}}",
+    "title-closed": "En {{year}}",
+    "empty": "No hay movimientos en este año.",
+    "outcome": {
+      "left": "Te quedaron {{amount}}",
+      "short": "Te faltaron {{amount}}",
+      "even": "Quedaste justo"
+    },
+    "reason": {
+      "left": "Cobraste más de lo que gastaste.",
+      "left-saving": "Es lo que quedó después de gastar y guardar.",
+      "left-withdrawing": "Contando lo que sacaste del ahorro.",
+      "short": "Gastaste más de lo que cobraste.",
+      "short-saving": "Gastaste y guardaste más de lo que cobraste.",
+      "short-withdrawing": "Gastaste más de lo que cobraste y sacaste del ahorro."
+    },
+    "row": {
+      "income": "Cobraste",
+      "expense": "Gastaste",
+      "saving": "Guardaste",
+      "withdrawn": "Sacaste del ahorro"
+    },
+    "total": {
+      "left": "Te quedó",
+      "short": "Te faltó",
+      "even": "Te quedó"
+    },
+    "versus": "{{words}} en {{period}} ({{amount}})",
+    "same-date": "{{year}} se cuenta hasta la misma fecha ({{date}}).",
+    "biggest-expense": "Tu mayor gasto: {{category}} ({{amount}})",
+    "balance": {
+      "title": "Tu saldo",
+      "opening": "Al empezar {{period}}",
+      "today": "Hoy",
+      "closing": "Al terminar {{year}}",
+      "start-note": "Cuenta desde {{month}}, por eso puede no coincidir con el resultado del año."
+    }
   },
   "months-chart": {
     "title": "¿Cuánto te quedó cada mes?",
@@ -787,9 +820,6 @@
     "initial-hint": "Lo que tenías al empezar ese mes. Puede ser 0 o negativo",
     "month-available": "Disponible del mes",
     "previous": "Saldo anterior",
-    "closing": "Saldo al cierre",
-    "year-opening": "Saldo al 1 de enero",
-    "year-opening-from": "Saldo al 1 de {{month}} {{year}}",
-    "year-closing": "Saldo al 31 de diciembre"
+    "closing": "Saldo al cierre"
   }
 }
