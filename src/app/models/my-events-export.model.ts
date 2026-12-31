@@ -16,6 +16,9 @@ export interface MyEventsExportCategoryModel {
   active: boolean
   // Only saving categories: true when the money generates interest (CDA, plazo fijo, fondo mutuo...)
   earnsInterest?: boolean
+  // Only expense categories: monthly spending limit (whole guaraníes), null when there is none.
+  // Optional, so the version does not change: an older my-events just ignores it
+  budget?: number | null
 }
 
 export interface MyEventsExportMovementModel {
