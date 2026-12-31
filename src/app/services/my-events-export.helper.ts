@@ -8,7 +8,7 @@ import {
 
 // Plain data (no Angular): what the Firestore collections return
 export interface MyEventsExportSource {
-  categories: { id: string, name: string, type: string, active?: boolean, earnsInterest?: boolean }[]
+  categories: { id: string, name: string, type: string, active?: boolean, earnsInterest?: boolean, budget?: number | null }[]
   movements: { id?: string, type: string, categoryId: string, time: number, amount: number, memorandum?: string, direction?: string }[]
   relatedGroups: { id?: string, name: string, progressType?: string, totalAmount: number, related: { id: string }[] }[]
   // Inclusive range as local dates (YYYY-MM-DD)
@@ -54,6 +54,8 @@ export class MyEventsExportHelper {
           type,
           active: c.active !== false,
           ...(type === 'saving' ? { earnsInterest: c.earnsInterest === true } : {}),
+          // null tells my-events the limit was removed, so it does not keep an old one
+          ...(type === 'expense' ? { budget: MyEventsExportHelper.toBudget(c.budget) } : {}),
         }
       })
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name))
@@ -89,6 +91,11 @@ export class MyEventsExportHelper {
     const month = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
     return `${date.getFullYear()}-${month}-${day}`
+  }
+
+  // Whole guaraníes; no limit (missing, zero or negative) is null
+  static toBudget(budget: number | null | undefined): number | null {
+    return typeof budget === 'number' && budget > 0 ? Math.round(budget) : null
   }
 
   // Movements store 'Expense'/'Income'/'Saving' and categories 'expense'/'income'/'saving' (or capitalized)
